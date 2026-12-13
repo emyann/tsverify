@@ -19,8 +19,8 @@ In rough order:
   all, and whether linked specs agree (`docs/design-2026-11-01-spec-checks.md`, proposed for 0.5.0). Says-anything is
   asked of the spec alone already; next, its answer kept by the spec's text, and asked again only when the spec changes
   (`docs/design-2026-11-05-routing.md`, Phase 4).
-- Folds on the proof side: `.join`, known there only of none or one element, and `.filter`'s count, only none or some,
-  so their laws are bounded; a fold read by induction over the array, as a loop is read through its invariants.
+- Folds on the proof side: `.join`, known there only of none or one element, so its laws are bounded; a fold read by
+  induction over the array, as a loop is read through its invariants.
 - A `requires` that leaves out a path, found where it is written: the ends of a result say so today (`reaches:`, an end
   `unreachable`), for a union of strings or of records told apart by a tag; the same of each branch of the code.
 - `Object.keys` of a record whose type names its fields, where the record is one the code built; a `Map` or a `Set` the

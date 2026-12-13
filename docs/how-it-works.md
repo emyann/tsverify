@@ -80,7 +80,8 @@ A counterexample's `where names.get gave ""` is the part of w the model chose.
 
 Each contract is lowered twice:
 - The **proof side** keeps arrays of any length and real quantifiers. It may over-approximate: a filtered array is known
-  element by element, but its length only as "none or some", and numbers as reals. Its `unsat` is a proof. Its models aren't trusted once an
+  element by element and counted, but its count is compared only with counts of the same array by the same condition,
+  and numbers are reals. Its `unsat` is a proof. Its models aren't trusted once an
   approximation was used.
 - The **search side** holds the arrays a contract is given to 4 elements, and an array the code makes from them to as
   many as it can hold (`[...xs, x]`, five), writes quantifiers out element by element over all of them, counts filtered
