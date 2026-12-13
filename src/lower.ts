@@ -102,6 +102,11 @@ export interface Lowering extends Typing {
    * site the memo serves, since each site takes them only where it runs.
    */
   readonly opaqueLaws: Map<string, Bool>
+  /**
+   * Where the declared call whose laws are being read runs (`assumedCall`): a call written in one of those laws runs only
+   * there, so its own laws are taken there and nowhere else. `true` outside any.
+   */
+  callGuard: Bool
   /** Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index. */
   readonly searches: Map<string, { readonly found: Bool; readonly k: Arith }>
   readonly trust: Trust
@@ -172,6 +177,7 @@ export const lowering = (typing: Typing, adapters: ReadonlyArray<Adapter>, trust
   constants: new Map(),
   opaque: new Map(),
   opaqueLaws: new Map(),
+  callGuard: typing.u.z3.Bool.val(true),
   searches: new Map(),
   trust,
   mode: "exec",

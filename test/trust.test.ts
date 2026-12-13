@@ -258,6 +258,34 @@ describe("a function that implements a spec", () => {
     }
   })
 
+  it("a call written in a part's law is taken only where the part's call runs, one call deeper", async () => {
+    // `g`'s two laws contradict each other at kind "b", and `part`'s law calls `g`: taken where `part`'s law is read
+    // rather than where `part` is called, they would assume `false` at kind "b" and `seven` would read as proved.
+    const dir = projectOf({
+      "use.ts":
+        `import { assume, contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        `type Shape = { readonly kind: "a"; readonly x: bigint } | { readonly kind: "b"; readonly y: string }\n` +
+        `export const g = (s: Extract<Shape, { kind: "a" }>): bigint => s.x\n` +
+        `export const gAssumed = assume(g, {\n  pure: true,\n  ensures: {\n` +
+        `    one: ({ input: [s], output }) => s.kind === "a" || output === 1n,\n` +
+        `    two: ({ input: [s], output }) => s.kind === "a" || output === 2n,\n  },\n})\n` +
+        `const partSpec = spec<(s: Extract<Shape, { kind: "a" }>) => bigint>({\n` +
+        `  ensures: { same: ({ input: [s], output }) => output === g(s) },\n})\n` +
+        `export type PartSpec = typeof partSpec\n` +
+        `export const part: Implementation<PartSpec> = (s) => g(s)\n\n` +
+        `export const whole = (s: Shape): bigint => (s.kind === "a" ? part(s) : 0n)\n` +
+        `export const wholeSeven = contract(whole, { ensures: { seven: ({ input: [s], output }) => s.kind === "a" || output === 7n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeSeven")
+      const seven = v.laws.find((l) => l.name === "seven")
+      assert.equal(seven?.status, "counterexample")
+      assert.equal((seven?.args?.[0] as { kind?: string } | undefined)?.kind, "b")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it("a pure declared function called with the same arguments on two branches keeps its laws on both", async () => {
     const dir = projectOf({
       "use.ts":

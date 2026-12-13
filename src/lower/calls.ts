@@ -108,8 +108,9 @@ export const assumedFn = (L: Lowering, a: AssumedFn): Val => ({
 const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts.Node): Val => {
   const { u, checker } = L
   // The branches that reach the call: its laws are taken there and nowhere else. Elsewhere its arguments may lie outside
-  // the types its views were chosen by, where the laws may contradict each other and assume `false`.
-  const reached = L.guard
+  // the types its views were chosen by, where the laws may contradict each other and assume `false`. A call written in
+  // another declared call's law runs only where that call runs (`callGuard`), whatever branch of the law reads it.
+  const reached = u.z3.isTrue(L.callGuard) ? L.guard : u.z3.And(L.callGuard, L.guard)
   const where = (fact: Bool): Bool => (u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
   if (L.mode === "spec" && !a.pure)
     throw new Unsupported(
@@ -175,6 +176,8 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   L.trust.used.add(a)
   u.opaqueCalls.add(a.name)
   L.assuming.push(a)
+  const outer = L.callGuard
+  L.callGuard = reached
   const laws: Array<Bool> = []
   try {
     inSpec(L, () => {
@@ -206,6 +209,7 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
     })
   } finally {
     L.assuming.pop()
+    L.callGuard = outer
   }
   const all = laws.length === 1 ? laws[0]! : u.z3.And(...laws)
   if (laws.length > 0) {
