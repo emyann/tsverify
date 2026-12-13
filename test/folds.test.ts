@@ -41,6 +41,13 @@ checkFixture(
       [settings, "changed"],
       [settings.slice(0, 1), "changed"],
     ],
+    addedBelow: [
+      [[], 0],
+      [[1, 2], 2],
+      [[2, 1e300], 1],
+      [[1e-20], 0],
+    ],
+    once: strings,
   },
   [
     { id: "F1", what: "zero counted", change: ["x > 0n ? [x]", "x >= 0n ? [x]"], contract: "countedByFlatMap" },
@@ -50,24 +57,31 @@ checkFixture(
     { id: "F5", what: "the first other one found", change: ["(x) => x === s", "(x) => x !== s"], contract: "firstAt" },
     { id: "F6", what: "the later ones kept", change: ["=== i ?", "!== i ?"], contract: "firstsByIndex" },
     { id: "F7", what: "an empty heading kept", change: ["names.length > 0 ?", "names.length >= 0 ?"], contract: "headings" },
+    { id: "F8", what: "the sum said smaller", change: ["y + 1 > y", "y + 1 < y"], contract: "addedBelow" },
+    { id: "F9", what: "a repeated one kept", change: ["(y) => y === x).length === 1", "(y) => y === x).length >= 1"], contract: "once" },
   ],
 )
 
-describe("folds.ts: a count is shared only by the same predicate", () => {
+describe("folds.ts: a reading is taken only where it says the same", () => {
   let z3: Ctx
   let close: () => Promise<void>
   before(async () => {
     ;({ z3, close } = await openZ3())
   })
   after(() => close())
-  it("a count by `x > 0n` said equal to one by `x >= 0n` is refuted, never proved", async () => {
-    const root = path.resolve(import.meta.dirname, "..")
-    const file = path.join(root, "fixtures", "folds.ts")
-    const v = await verify(z3, loadProject([file], path.join(root, "tsconfig.json")), file, "countedByAnother")
-    assert.equal(v.unsupported, undefined)
-    assert.deepEqual(
-      v.laws.map((l) => [l.name, l.status]),
-      [["counted", "counterexample"]],
-    )
-  })
+  const root = path.resolve(import.meta.dirname, "..")
+  const file = path.join(root, "fixtures", "folds.ts")
+  for (const [contract, what] of [
+    ["countedByAnother", "a count by `x > 0n` said equal to one by `x >= 0n`"],
+    ["boundOfTheElement", "an `.every` whose bound reads the element, `j >= y.length`"],
+    ["countedFromOne", "a count of `xs.slice(1)` said equal to the whole array's"],
+  ] as const)
+    it(`${what}: refuted, never proved`, async () => {
+      const v = await verify(z3, loadProject([file], path.join(root, "tsconfig.json")), file, contract)
+      assert.equal(v.unsupported, undefined)
+      assert.ok(
+        v.laws.length > 0 && v.laws.every((l) => l.status === "counterexample"),
+        JSON.stringify(v.laws.map((l) => [l.name, l.status])),
+      )
+    })
 })

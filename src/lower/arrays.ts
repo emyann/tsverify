@@ -5,7 +5,7 @@ import { isNullish, ite, strictEq, truthy } from "../ops.ts"
 import { narrowedField } from "../narrow.ts"
 import { symbolicOf } from "../symbolic.ts"
 import { type Env, NUM, UNDEFINED, Unsupported, type Val, jsString, listed, memoElems, termId } from "../value.ts"
-import { type Lowering, bindParameters, bool, cond, later, lowerCall, lowerExpr, member, optionally } from "../lower.ts"
+import { type Lowering, bindParameters, bool, cond, later, onBranch, lowerCall, lowerExpr, member, optionally } from "../lower.ts"
 import { atIndex, indexOf, relativePosition, shown } from "./strings.ts"
 import { PROTO, dictionaryRead } from "./records.ts"
 import { fresh } from "./numbers.ts"
@@ -660,8 +660,17 @@ const firstFailing = (L: Lowering, arr: Extract<Val, { kind: "array" }>, e: ts.C
   const fn = lowerExpr(L, a, env)
   if (fn.kind !== "fn") return undefined
   const at = (i: Arith) => bindParameters(L, fn.node, fn.env, [arr.elem(i), { kind: "int", origin: "count", term: i }])
-  const { has, k } = firstIndex(L, arr, (i) => z3.Not(cond(L, or.right, at(i))))
-  return z3.Or(z3.Not(has), cond(L, left, at(k)))
+  // As JavaScript runs it: `j >= e` at every index, and `R` only where it is false, so that what `R` obliges is
+  // obliged there alone; `e` read again at the index found, only where there is one.
+  const { has, k } = firstIndex(L, arr, (i) => {
+    const scope = at(i)
+    const before = z3.Not(cond(L, left, scope))
+    return z3.Not(onBranch(L, before, () => cond(L, or.right, scope)))
+  })
+  return z3.Or(
+    z3.Not(has),
+    onBranch(L, has, () => cond(L, left, at(k))),
+  )
 }
 
 /**

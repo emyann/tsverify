@@ -93,3 +93,39 @@ export const headings = contract(headingsOf, {
 export const countedByAnother = contract(countByFlatMap, {
   ensures: { counted: ({ input: [xs], output }) => output === xs.filter((x) => x >= 0n).length },
 })
+
+/**
+ * Whether each element before `k` is less than itself plus one: an addition exact where an element is 1 or 2, which only
+ * those before `k` are, and which JavaScript runs only there.
+ */
+export function risingBelow(xs: ReadonlyArray<number>, k: number): boolean {
+  return xs.every((y, j) => j >= k || y + 1 > y)
+}
+export const addedBelow = contract(risingBelow, {
+  requires: ({ input: [xs, k] }) => xs.every((y, j) => j >= k || y === 1 || y === 2),
+  ensures: { always: ({ output }) => output },
+})
+
+/** The strings that stand once: a filter's count read inside another filter's callback. */
+export function onceOf(xs: ReadonlyArray<string>): Array<string> {
+  return xs.filter((x) => xs.filter((y) => y === x).length === 1)
+}
+export const once = contract(onceOf, {
+  ensures: { eachOnce: ({ input: [xs], output }) => output.every((x) => xs.filter((z) => z === x).length === 1) },
+})
+
+/** Not a law that holds: a bound read of the element, `j >= y.length`, read as a first index of the whole. Never proved. */
+export function shortAt(xs: ReadonlyArray<string>): boolean {
+  return xs.every((y, j) => j >= y.length || j < 0)
+}
+export const boundOfTheElement = contract(shortAt, {
+  ensures: { firstOnly: ({ input: [xs], output }) => output === (xs.at(0) === undefined || xs.at(0) === "") },
+})
+
+/** Not a law that holds: a slice from 1 counted as the whole array. Never proved. */
+export function countFromOne(xs: ReadonlyArray<bigint>): number {
+  return xs.slice(1).filter((x) => x > 0n).length
+}
+export const countedFromOne = contract(countFromOne, {
+  ensures: { counted: ({ input: [xs], output }) => output === xs.filter((x) => x > 0n).length },
+})
