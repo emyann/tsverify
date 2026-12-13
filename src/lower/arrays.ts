@@ -1,11 +1,11 @@
 // Arrays: an element at an index, an array literal, and an array's methods, each said of every element.
 import ts from "typescript"
-import type { Arith, Bool } from "z3-solver"
+import type { Arith, Bool, Expr } from "z3-solver"
 import { isNullish, ite, strictEq, truthy } from "../ops.ts"
 import { narrowedField } from "../narrow.ts"
 import { symbolicOf } from "../symbolic.ts"
-import { type Env, UNDEFINED, Unsupported, type Val, jsString, listed, memoElems, termId } from "../value.ts"
-import { type Lowering, bool, later, lowerCall, lowerExpr, member, optionally } from "../lower.ts"
+import { type Env, NUM, UNDEFINED, Unsupported, type Val, jsString, listed, memoElems, termId } from "../value.ts"
+import { type Lowering, bool, later, lowerCall, lowerExpr, member, optionally, quietly } from "../lower.ts"
 import { atIndex, indexOf, relativePosition, shown } from "./strings.ts"
 import { PROTO, dictionaryRead } from "./records.ts"
 import { fresh } from "./numbers.ts"
@@ -240,6 +240,23 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
       ? z3.Exists([i], z3.And(inRange, ...facts, result))
       : z3.ForAll([i], z3.Implies(z3.And(inRange, ...facts), result))
   }
+  /**
+   * On the proof side, the elements `keep` holds at, in order, element `j` `element` of the place it is kept from
+   * (`filtered`). A prefix (`xs.slice(0, i)`) is read as its array's filter, counted below its end. Its models are
+   * still not evidence: counterexamples come from the search side.
+   */
+  const filterOf = (keep: (i: Arith) => Bool, element: (at: Arith) => Val): Extract<Val, { kind: "array" }> => {
+    const f = filtered(L, arr.prefixOf?.of ?? arr, keep)
+    u.abstracted = true
+    u.approximations.add(
+      `\`${e.getText()}\` is counted on the proof side only against counts of the same array by the same condition: write each count with that condition`,
+    )
+    return {
+      kind: "array",
+      length: arr.prefixOf === undefined ? f.count : f.prefix(arr.prefixOf.end),
+      elem: memoElems((j) => element(f.positionOf(j))),
+    }
+  }
   if (!readArrayMethod(name)) throw new Unsupported(`array method \`.${name}\` is not modeled: ${listed(ARRAY_METHODS)} are`, e)
   switch (name) {
     case "at": {
@@ -405,15 +422,37 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
           }),
         }
       }
+      // A callback that gives none or one element (`c ? [x] : []`) is a filter: by whether it gives one, each kept
+      // element the one it gives.
+      const one = (i: Arith): Bool => {
+        const length = segment(i).length
+        return isIte(z3, length) && isLiteral(z3, length.arg(1), 1) && isLiteral(z3, length.arg(2), 0)
+          ? (length.arg(0) as Bool)
+          : length.ge(1)
+      }
+      // How many it gives at most, read at an element of the array: what that read obliges is obliged by `eachCall`.
+      let narrow: number | undefined
+      const some = z3.Int.const(u.fresh("i"))
+      quietly(L, () =>
+        elementwise(
+          L,
+          some,
+          z3.And(some.ge(0), some.lt(arr.length)),
+          () => {
+            narrow = segment(some).maxSize
+            return z3.Bool.val(true)
+          },
+          true,
+        ),
+      )
+      if (narrow !== undefined && narrow <= 1) return filterOf(one, (k) => segment(k).elem(z3.Int.val(0)))
       return flatExact(L, arr.length, segment)
     }
     case "filter": {
       // The kept elements, in order. Written out (the search side, and an array of known bound), exactly: element k is
       // kept where it is in range and the predicate holds there, and the j-th kept is the k with j kept before it. On
-      // the proof side, the j-th kept element an element at an index where the predicate holds, the indices rising
-      // with j, and every index where it holds one of them: the kept elements exactly, in order. Only the count is not
-      // read as a number, but as "none or some", so a model there proves nothing.
-      if (u.depth > 0) throw new Unsupported("`.filter` inside a quantifier (`.some`, `.every`, another `.filter`) is not modeled", e)
+      // the proof side, the filter's reading (`filtered`): its count shared by every count of the same array by the
+      // same predicate.
       const p = predicate()
       const bounds = arr.maxSize === undefined ? {} : { maxSize: arr.maxSize }
       if (writtenOut !== undefined) {
@@ -439,35 +478,7 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
           }),
         }
       }
-      const count = z3.Int.const(u.fresh("filtered"))
-      u.assume(z3.And(count.ge(0), count.le(arr.length), count.ge(1).eq(quantify("exists", p))))
-      const position = z3.Function.declare(u.fresh("kept"), z3.Int.sort(), z3.Int.sort())
-      const positionOf = (j: Arith): Arith => position.call(j)
-      const j = z3.Int.const(u.fresh("j"))
-      const inRange = z3.And(j.ge(0), j.lt(count))
-      // Where the kept indices lie holds of every j in range, whatever is said of the element there; that the predicate
-      // holds there leans on what its elements are (their facts), as any statement of every element does.
-      u.assume(z3.ForAll([j], z3.Implies(inRange, z3.And(positionOf(j).ge(0), positionOf(j).lt(arr.length)))))
-      // Rising, said of any two places, not of neighbours: `j - 1` inside `kept`, which the solver matches on, would
-      // make it read `j - 2`, and so on without end, from each place `rank` gives.
-      const a = z3.Int.const(u.fresh("a"))
-      const b = z3.Int.const(u.fresh("b"))
-      u.assume(z3.ForAll([a, b], z3.Implies(z3.And(a.ge(0), a.lt(b), b.lt(count)), positionOf(a).lt(positionOf(b)))))
-      const { result, facts } = elementwise(L, j, inRange, () => p(positionOf(j)), true)
-      u.assume(z3.ForAll([j], z3.Implies(z3.And(inRange, ...facts), result)))
-      // And every element the predicate holds of is kept, at the place `rank` gives: the kept indices are exactly those
-      // the predicate holds at, so a law that every passing element is found among the kept ones is proved.
-      const rank = z3.Function.declare(u.fresh("rank"), z3.Int.sort(), z3.Int.sort())
-      const i = z3.Int.const(u.fresh("i"))
-      const inArr = z3.And(i.ge(0), i.lt(arr.length))
-      const passes = elementwise(L, i, inArr, () => p(i), true)
-      const at = rank.call(i)
-      u.assume(
-        z3.ForAll([i], z3.Implies(z3.And(inArr, ...passes.facts, passes.result), z3.And(at.ge(0), at.lt(count), positionOf(at).eq(i)))),
-      )
-      u.abstracted = true
-      u.approximations.add(`\`${e.getText()}\` is known on the proof side element by element, and its count only as none or some`)
-      return { kind: "array", length: count, ...bounds, elem: memoElems((k) => arr.elem(positionOf(k))) }
+      return { ...filterOf(p, (k) => arr.elem(k)), ...bounds }
     }
   }
 }
@@ -608,6 +619,102 @@ export const flatExact = (
   return { kind: "array", length, elem: memoElems((x) => segment(S(x)).elem(O(x))) }
 }
 
+/** Z3's kind of an `if-then-else` term (`Z3_OP_ITE`). */
+const OP_ITE = 260
+const isIte = (z3: Lowering["u"]["z3"], t: Expr): boolean => z3.isAppOf(t, OP_ITE)
+const isLiteral = (z3: Lowering["u"]["z3"], t: Expr, n: number): boolean => z3.isIntVal(t) && t.value() === BigInt(n)
+
+/**
+ * A proof-side filter of an array: how many elements pass (`count`), the place the `j`-th of them is kept from
+ * (`positionOf`), and how many pass below a place `t` (`prefix`).
+ */
+export interface Filtered {
+  readonly count: Arith
+  readonly positionOf: (j: Arith) => Arith
+  readonly prefix: (t: Arith) => Arith
+}
+
+/**
+ * The elements of `arr` `keep` holds at, in order, on the proof side, exactly: the `j`-th kept is at a place `keep`
+ * holds, the places rising with `j`, and every place `keep` holds at is one of them, at its `rank`. How many pass
+ * below each place is `c`, `c(0) = 0`, and the count is `c` at the array's length; each read of `c` at a place says,
+ * there and at no other place, how it steps to the next and from the one before: what a loop that counts as it goes
+ * needs, and no fact a solver can chain without end. The same array filtered by the same condition (the code's and a
+ * law's, a `.filter` and a `.flatMap` of none or one each) is one filter, keyed as `firstIndex` keys its searches.
+ */
+export const filtered = (L: Lowering, arr: Extract<Val, { kind: "array" }>, keep: (i: Arith) => Bool): Filtered => {
+  const { u } = L
+  const z3 = u.z3
+  const n = arr.length
+  const bounds = u.openBounds()
+  const some = z3.Int.const(u.fresh("i"))
+  const inArr = (i: Arith) => z3.And(i.ge(0), i.lt(n))
+  const at = elementwise(L, some, inArr(some), () => keep(some), true)
+  const SEARCHED = z3.Int.const("searched~i")
+  const key =
+    arr.id === undefined
+      ? undefined
+      : `${arr.id}[${bounds.map(termId).join(",")}]:${termId(z3.substitute(z3.And(at.result, ...at.facts), [some, SEARCHED]))}`
+  const known = key === undefined ? undefined : L.filters.get(key)
+  if (known !== undefined) return known
+  const name = u.fresh("filter")
+  const ints = Array.from({ length: bounds.length + 1 }, () => z3.Int.sort())
+  const keptAt = z3.Function.declare(`${name}.kept`, ...ints, z3.Int.sort())
+  const rankOf = z3.Function.declare(`${name}.rank`, ...ints, z3.Int.sort())
+  const below = z3.Function.declare(`${name}.count`, ...ints, z3.Int.sort())
+  const positionOf = (j: Arith): Arith => keptAt.call(...bounds, j)
+  const rank = (i: Arith): Arith => rankOf.call(...bounds, i)
+  const c = (t: Arith): Arith => below.call(...bounds, t)
+  const count = c(n)
+  const found = z3.Exists([some], z3.And(inArr(some), ...at.facts, at.result))
+  u.assume(z3.And(c(z3.Int.val(0)).eq(0), count.ge(0), count.le(n), count.ge(1).eq(found)), bounds)
+  const j = z3.Int.const(u.fresh("j"))
+  const inRange = z3.And(j.ge(0), j.lt(count))
+  // Where the kept places lie holds of every j in range, whatever is said of the element there; that `keep` holds
+  // there leans on what its elements are (their facts), as any statement of every element does.
+  u.assume(z3.ForAll([j], z3.Implies(inRange, z3.And(positionOf(j).ge(0), positionOf(j).lt(n)))), bounds)
+  // Rising, said of any two places, not of neighbours: `j - 1` inside `kept`, which the solver matches on, would
+  // make it read `j - 2`, and so on without end, from each place `rank` gives.
+  const a = z3.Int.const(u.fresh("a"))
+  const b = z3.Int.const(u.fresh("b"))
+  u.assume(z3.ForAll([a, b], z3.Implies(z3.And(a.ge(0), a.lt(b), b.lt(count)), positionOf(a).lt(positionOf(b)))), bounds)
+  const held = elementwise(L, j, inRange, () => keep(positionOf(j)), true)
+  u.assume(z3.ForAll([j], z3.Implies(z3.And(inRange, ...held.facts), held.result)), bounds)
+  // And every place `keep` holds at is kept, at the place `rank` gives: the kept places are exactly those it holds at.
+  const i = z3.Int.const(u.fresh("i"))
+  const passes = elementwise(L, i, inArr(i), () => keep(i), true)
+  const r = rank(i)
+  u.assume(
+    z3.ForAll([i], z3.Implies(z3.And(inArr(i), ...passes.facts, passes.result), z3.And(r.ge(0), r.lt(count), positionOf(r).eq(i)))),
+    bounds,
+  )
+  // Each read of `c` at `t`: its range, and its step there, ground. `keep` is read at `t` and `t - 1` as an element
+  // is read where it is written out (`elementwise`, unquantified), under the place being in the array.
+  const stepped = new Set<string>()
+  const one = (holds: Bool): Arith => z3.If(holds, z3.Int.val(1), z3.Int.val(0))
+  const prefix = (t: Arith): Arith => {
+    const id = termId(t)
+    if (stepped.has(id)) return c(t)
+    stepped.add(id)
+    const here = elementwise(L, t, inArr(t), () => keep(t), false).result
+    const prev = t.sub(1)
+    const before = elementwise(L, prev, inArr(prev), () => keep(prev), false).result
+    u.assume(
+      z3.And(
+        z3.Implies(z3.And(t.ge(0), t.le(n)), z3.And(c(t).ge(0), c(t).le(t), c(t).le(count))),
+        z3.Implies(inArr(t), c(t.add(1)).eq(c(t).add(one(here)))),
+        z3.Implies(inArr(prev), c(t).eq(c(prev).add(one(before)))),
+      ),
+      [...bounds, t],
+    )
+    return c(t)
+  }
+  prefix(n)
+  const out = { count, positionOf, prefix }
+  if (key !== undefined) L.filters.set(key, out)
+  return out
+}
+
 /**
  * The first index below the array's length where `p` holds, and whether there is one: written out where the array's
  * bound is known, else a fresh index defined by quantifiers (it holds there, and nowhere before it).
@@ -670,16 +777,36 @@ export const firstIndex = (
 export const slice = (L: Lowering, arr: Extract<Val, { kind: "array" }>, args: ReadonlyArray<Val>, at: ts.Node): Val => {
   const z3 = L.u.z3
   if (args.length > 2) throw new Unsupported("`.slice` takes a start and an end", at)
-  const lo = relativePosition(L, arr.length, args[0], z3.Int.val(0), at)
   const hi = relativePosition(L, arr.length, args[1], arr.length, at)
+  const ids = arr.id === undefined ? {} : (lo: Arith) => ({ id: `slice(${arr.id},${termId(lo)},${termId(hi)})` })
+  const bounded = arr.maxSize === undefined ? {} : { maxSize: arr.maxSize }
+  // From a literal 0: the array's own elements, the same terms, below `hi`; a prefix of it.
+  if (isZero(z3, args[0])) {
+    const lo = z3.Int.val(0)
+    return {
+      kind: "array",
+      length: hi,
+      elem: arr.elem,
+      prefixOf: { of: arr, end: hi },
+      ...bounded,
+      ...(typeof ids === "function" ? ids(lo) : {}),
+    }
+  }
+  const lo = relativePosition(L, arr.length, args[0], z3.Int.val(0), at)
   return {
     kind: "array",
     length: z3.If(hi.ge(lo), hi.sub(lo), z3.Int.val(0)),
     elem: memoElems((i) => arr.elem(i.add(lo))),
-    ...(arr.maxSize === undefined ? {} : { maxSize: arr.maxSize }),
-    ...(arr.id === undefined ? {} : { id: `slice(${arr.id},${termId(lo)},${termId(hi)})` }),
+    ...bounded,
+    ...(typeof ids === "function" ? ids(lo) : {}),
   }
 }
+
+/** Whether `v` is the literal 0: a count's or a `number`'s. */
+const isZero = (z3: Lowering["u"]["z3"], v: Val | undefined): boolean =>
+  v !== undefined &&
+  ((v.kind === "int" && v.origin === "count" && isLiteral(z3, v.term, 0)) ||
+    (v.kind === "num" && v.int !== undefined && isLiteral(z3, v.int, 0) && isLiteral(z3, v.cls, NUM.finite)))
 
 /** An array literal: its items and the elements of what it spreads, in order. */
 export const arrayLiteral = (L: Lowering, e: ts.ArrayLiteralExpression, env: Env): Val => {

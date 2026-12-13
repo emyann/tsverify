@@ -140,6 +140,11 @@ export type Val =
       readonly id?: string
       readonly size?: number
       readonly maxSize?: number
+      /**
+       * Of a slice from the start (`xs.slice(0, e)`): the array it is a prefix of, and its end there. Its element `i` is
+       * the term of that array's element `i`, so a fold of it is read as the same fold of that array, below `end`.
+       */
+      readonly prefixOf?: { readonly of: Extract<Val, { kind: "array" }>; readonly end: Arith }
       /** Of an array a loop builds, as one pass sees it: what the pass pushed onto it, each under its branch (`exec.ts`). */
       readonly pushes?: {
         readonly base: Extract<Val, { kind: "array" }>

@@ -63,7 +63,7 @@ import {
 } from "./value.ts"
 import { bind, defaulted } from "./lower/patterns.ts"
 import { template } from "./lower/strings.ts"
-import { arrayLiteral, elementAccess } from "./lower/arrays.ts"
+import { type Filtered, arrayLiteral, elementAccess } from "./lower/arrays.ts"
 import { assumedFn, call } from "./lower/calls.ts"
 import { callable, closureCheck } from "./lower/closures.ts"
 import { dictionaryRead, keyIn, objectLiteral } from "./lower/records.ts"
@@ -99,6 +99,8 @@ export interface Lowering extends Typing {
   readonly opaque: Map<string, Val>
   /** Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index. */
   readonly searches: Map<string, { readonly found: Bool; readonly k: Arith }>
+  /** Filters of an array by a predicate on the proof side, keyed as `searches` are: the same filter, the same count. */
+  readonly filters: Map<string, Filtered>
   readonly trust: Trust
   /** The mode of the code being lowered now. */
   mode: Mode
@@ -167,6 +169,7 @@ export const lowering = (typing: Typing, adapters: ReadonlyArray<Adapter>, trust
   constants: new Map(),
   opaque: new Map(),
   searches: new Map(),
+  filters: new Map(),
   trust,
   mode: "exec",
   exact: undefined,
