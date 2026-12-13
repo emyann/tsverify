@@ -97,6 +97,11 @@ export interface Lowering extends Typing {
   readonly adapters: ReadonlyArray<Adapter>
   /** Results of declared pure functions and template strings, by callee and arguments' identities: the same call, the same value. */
   readonly opaque: Map<string, Val>
+  /**
+   * The laws assumed of a declared function's result in `opaque`, by the same key: assumed again, under its guard, at each
+   * site the memo serves, since each site takes them only where it runs.
+   */
+  readonly opaqueLaws: Map<string, Bool>
   /** Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index. */
   readonly searches: Map<string, { readonly found: Bool; readonly k: Arith }>
   readonly trust: Trust
@@ -166,6 +171,7 @@ export const lowering = (typing: Typing, adapters: ReadonlyArray<Adapter>, trust
   stack: [],
   constants: new Map(),
   opaque: new Map(),
+  opaqueLaws: new Map(),
   searches: new Map(),
   trust,
   mode: "exec",

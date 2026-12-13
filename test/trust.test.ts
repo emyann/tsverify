@@ -233,6 +233,51 @@ describe("a function that implements a spec", () => {
     }
   })
 
+  it("a part's laws assume nothing outside its parameter's type: taken only on the branch that calls it", async () => {
+    // At kind "b" the part's two laws would say its result is 1n and 2n at once: assumed there, they assume `false`, and
+    // `seven`, false at kind "b", would read as proved.
+    const dir = projectOf({
+      "use.ts":
+        `import { contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        `type Shape = { readonly kind: "a"; readonly x: bigint } | { readonly kind: "b"; readonly y: string }\n` +
+        `const partSpec = spec<(s: Extract<Shape, { kind: "a" }>) => bigint>({\n  ensures: {\n` +
+        `    one: ({ input: [s], output }) => s.kind === "a" || output === 1n,\n` +
+        `    two: ({ input: [s], output }) => s.kind === "a" || output === 2n,\n  },\n})\n` +
+        `export type PartSpec = typeof partSpec\n` +
+        `export const part: Implementation<PartSpec> = (s) => s.x\n\n` +
+        `export const whole = (s: Shape): bigint => (s.kind === "a" ? part(s) : 0n)\n` +
+        `export const wholeSeven = contract(whole, { ensures: { seven: ({ input: [s], output }) => s.kind === "a" || output === 7n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeSeven")
+      const seven = v.laws.find((l) => l.name === "seven")
+      assert.equal(seven?.status, "counterexample")
+      assert.equal((seven?.args?.[0] as { kind?: string } | undefined)?.kind, "b")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a pure declared function called with the same arguments on two branches keeps its laws on both", async () => {
+    const dir = projectOf({
+      "use.ts":
+        `import { assume, contract } from "@emyann/tsverify"\n\n` +
+        `export const f = (x: bigint): bigint => (x < 0n ? -x : x)\n` +
+        `export const fAssumed = assume(f, { pure: true, ensures: { nonNegative: ({ output }) => output >= 0n } })\n` +
+        `export const both = (s: boolean, x: bigint): bigint => (s ? f(x) : f(x))\n` +
+        `export const bothNonNegative = contract(both, { ensures: { nonNegative: ({ output }) => output >= 0n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "bothNonNegative")
+      assert.deepEqual(
+        v.laws.map((l) => [l.name, l.status]),
+        [["nonNegative", "proved"]],
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it("its laws are read only where its spec's `requires` holds: a key they read is the spec's to keep", async () => {
     const dir = projectOf({
       "use.ts":
