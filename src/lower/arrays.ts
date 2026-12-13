@@ -150,6 +150,7 @@ export const elementwise = (
 export const ARRAY_METHODS = [
   "at",
   "find",
+  "findIndex",
   "toReversed",
   "reverse",
   "toSorted",
@@ -263,6 +264,11 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
     case "find": {
       const { found, k } = firstIndex(L, arr, predicate())
       return { kind: "maybe", isNull: z3.Bool.val(false), isUndefined: z3.Not(found), value: arr.elem(k) }
+    }
+    case "findIndex": {
+      // The same search as `.find`'s of the same array by the same predicate: its index, or -1 where none passes.
+      const { found, k } = firstIndex(L, arr, predicate())
+      return { kind: "int", origin: "count", term: z3.If(found, k, z3.Int.val(-1)) }
     }
     case "toReversed":
     case "reverse": {
