@@ -290,8 +290,8 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
     }
     case "findIndex": {
       // The same search as `.find`'s of the same array by the same predicate: its index, or -1 where none passes.
-      const { found, k } = firstIndex(L, arr, predicate())
-      return { kind: "int", origin: "count", term: z3.If(found, k, z3.Int.val(-1)) }
+      const { has, k } = firstIndex(L, arr, predicate())
+      return { kind: "int", origin: "count", term: z3.If(has, k, z3.Int.val(-1)) }
     }
     case "toReversed":
     case "reverse": {
@@ -660,8 +660,8 @@ const firstFailing = (L: Lowering, arr: Extract<Val, { kind: "array" }>, e: ts.C
   const fn = lowerExpr(L, a, env)
   if (fn.kind !== "fn") return undefined
   const at = (i: Arith) => bindParameters(L, fn.node, fn.env, [arr.elem(i), { kind: "int", origin: "count", term: i }])
-  const { found, k } = firstIndex(L, arr, (i) => z3.Not(cond(L, or.right, at(i))))
-  return z3.Or(z3.Not(found), cond(L, left, at(k)))
+  const { has, k } = firstIndex(L, arr, (i) => z3.Not(cond(L, or.right, at(i))))
+  return z3.Or(z3.Not(has), cond(L, left, at(k)))
 }
 
 /**
@@ -787,14 +787,20 @@ export const filtered = (
 }
 
 /**
+ * A search: whether `p` holds anywhere, said as an existential (`found`) and as a term of no quantifier (`has`), the
+ * same truth; and the first index it holds at (`k`), where it does.
+ */
+export interface Search {
+  readonly found: Bool
+  readonly has: Bool
+  readonly k: Arith
+}
+
+/**
  * The first index below the array's length where `p` holds, and whether there is one: written out where the array's
  * bound is known, else a fresh index defined by quantifiers (it holds there, and nowhere before it).
  */
-export const firstIndex = (
-  L: Lowering,
-  arr: Extract<Val, { kind: "array" }>,
-  p: (i: Arith) => Bool,
-): { readonly found: Bool; readonly k: Arith } => {
+export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p: (i: Arith) => Bool): Search => {
   const { u } = L
   const z3 = u.z3
   const bound = arr.maxSize ?? u.bound
@@ -806,7 +812,7 @@ export const firstIndex = (
       k = z3.If(hit, z3.Int.val(j), k)
       found = z3.Or(hit, found)
     }
-    return { found, k }
+    return { found, has: found, k }
   }
   // Inside a quantifier the index is one per element the quantifier binds, and so are the facts that define it.
   const indices = u.openBounds()
@@ -825,7 +831,10 @@ export const firstIndex = (
       ? u.leaf([name, "$"], "int", args as ReadonlyArray<Arith>, "count")
       : z3.Function.declare(`${name}$`, ...args.map((a) => a.sort), z3.Int.sort()).call(...args)
   ) as Arith
-  const found = (
+  // Whether there is one, twice: as it is said (`found`, the same term as a `.some` of the same array by the same
+  // predicate), and as a function (`has`), for a reading to put inside each element's facts with no quantifier in it.
+  const found = z3.Exists([some], z3.And(some.ge(0), some.lt(arr.length), ...hasOne.facts, hasOne.result))
+  const has = (
     ints
       ? u.leaf([name, "?"], "bool", args as ReadonlyArray<Arith>)
       : z3.Function.declare(`${name}?`, ...args.map((a) => a.sort), z3.Bool.sort()).call(...args)
@@ -834,10 +843,11 @@ export const firstIndex = (
   // so it is the first, and there is one exactly where `p` holds somewhere. No fact names another inside it, so none
   // is read of each element a quantifier binds. `p` at `k` is `p` as read at `some`, `k` put for it: read again
   // there, a callback would make anew what it reads (a search, a fold).
-  u.assume(z3.Implies(found, z3.And(k.ge(0), k.lt(arr.length), substituted(z3, hasOne.result, some, k))), args)
-  u.assume(z3.ForAll([some], z3.Implies(z3.And(some.ge(0), some.lt(arr.length), hasOne.result), z3.And(found, k.le(some)))), args)
-  if (key !== undefined) L.searches.set(key.read, { found, k })
-  return { found, k }
+  u.assume(z3.Implies(has, z3.And(k.ge(0), k.lt(arr.length), substituted(z3, hasOne.result, some, k))), args)
+  u.assume(z3.ForAll([some], z3.Implies(z3.And(some.ge(0), some.lt(arr.length), hasOne.result), z3.And(has, k.le(some)))), args)
+  const out = { found, has, k }
+  if (key !== undefined) L.searches.set(key.read, out)
+  return out
 }
 
 /**
