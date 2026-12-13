@@ -58,7 +58,8 @@ part as a harmless one.
   JavaScript's positions: truncated, counted from the end where `at` and `slice` count so, `""` or `undefined` outside;
   and `trim`, `trimStart` and `trimEnd`, of the white space and line ends JavaScript takes off;
 - on arrays: `.length`, an element at any index, `xs[i]` and `.at(i)` (*Indexes*, below), `.some`, `.every`, `.includes`
-  (of a string, a boolean, a bigint or a count), `.find`, inside a `.some` or an `.every` too, `.slice` with
+  (of a string, a boolean, a bigint or a count), `.find` and `.findIndex` (the first index whose element passes, else
+  -1), inside a `.some` or an `.every` too, `.slice` with
   JavaScript's positions, `.map`, `.toReversed()`,
   `.reverse()` of a copy made where it is called (`[...xs].reverse()`), `.sort()` with no comparator of strings, on such
   a copy or as `.toSorted()`, and `.filter`, `.join` and `.flatMap` (*Folds*, below);
@@ -147,8 +148,25 @@ element and holds them in order, and the proof side reads the result as the same
 `.filter` keeps its elements in order. The search side writes it out: element `k` is kept where the predicate holds of
 it, and the `j`-th kept is the one with `j` kept before it, so `xs.filter(p)[0]` and `.at(-1)` are exact. The proof side
 knows the kept elements exactly: the `j`-th kept is an element the predicate holds of, at an index that rises with `j`,
-and every element the predicate holds of is kept, so a law that each passing element is in the result is proved. Only
-the count is not read as a number but as none or some, so a law of `.filter(p).length` is bounded at best.
+and every element the predicate holds of is kept, so a law that each passing element is in the result is proved.
+
+It counts them exactly too, and one count is shared by every count of the same array by the same condition: the code's
+`.filter(p).length` and a law's, a `.flatMap` whose callback gives none or one element (`(x) => (p(x) ? [x] : [])`,
+read as a filter by whether it gives one), and the count of a prefix, `xs.slice(0, i)`, filtered by `p`. The prefix's
+count is known to step by one at each element `p` holds of, which is what a loop that counts as it goes needs of its
+invariant, `n === xs.slice(0, i).filter((x) => p(x)).length`. A count by another condition, or of another array, is not
+compared with it: a law `output === xs.filter((x) => q(x)).length` of code that counts by `p` is bounded, its reason
+naming the call, even where `p` and `q` agree. Write both counts with the same condition, of the same array. A model
+of the proof side is still no counterexample: counterexamples come from the search side.
+
+A fold or a search read inside a callback (`.some`, `.every`, `.flatMap`) is one for each value its condition reads
+of the outer element, so the code's and a law's, read at two elements of the same value, are the same.
+
+An `.every((y, j) => j >= i || R)`, or `i <= j || R`, with `i` read of neither parameter, says that `R` holds at every
+index below `i`. The proof side reads it as where `R` first fails, if anywhere, being at `i` or later, which gives the
+solver the first index it does not find of the first form: each element where it first stands,
+`xs.flatMap((x, i) => (xs.every((y, j) => j >= i || y !== x) ? [x] : []))`, is proved to list every element, and so is
+`xs.flatMap((x, i) => (xs.findIndex((y) => y === x) === i ? [x] : []))`.
 
 ### Collections
 

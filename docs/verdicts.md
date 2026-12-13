@@ -216,7 +216,8 @@ stands in the way:
   [Loops and proof code](proofs.md) writes. The guessed invariants are listed under `proof code:`.
 - **a loop of steps** over an array of unknown length in a computation, which the proof side runs at most 4 times. Its
   whole contract is bounded at best ([Effect programs](effect.md), *Loops of steps*).
-- **a filtered array**, `.filter(p).length`, known on the proof side only as none or some;
+- **a count of a filtered array** compared with a count by another condition, or of another array, which the proof side
+  does not compare: write both counts with the same condition, of the same array ([what it reads](reads.md), *Folds*);
 - **a `number`**, any real on the proof side, where only the search side keeps to doubles;
 - **an operation on `number` that may not be exact**, or **an element written outside the array**: the law is judged
   on the runs where neither happens, and its obligation, under `arithmetic:` or `element writes:`, gives the input;

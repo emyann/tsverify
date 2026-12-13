@@ -115,7 +115,7 @@ export class Universe {
    * binds one of them (a fact about element `i` of a quantifier is that
    * quantifier's), else in the global scope.
    */
-  assume(fact: Bool, indices: ReadonlyArray<Arith> = []): void {
+  assume(fact: Bool, indices: ReadonlyArray<Expr> = []): void {
     if (this.scopes.length > 1 && indices.length > 0) {
       const seen = new Set<number>()
       const found = new Set<number>()
