@@ -101,6 +101,8 @@ export interface Lowering extends Typing {
   readonly searches: Map<string, { readonly found: Bool; readonly k: Arith }>
   /** Filters of an array by a predicate on the proof side, keyed as `searches` are: the same filter, the same count. */
   readonly filters: Map<string, Filtered>
+  /** The name of the functions of a search or a filter, by its key with the open quantifier indices put as their places. */
+  readonly named: Map<string, string>
   readonly trust: Trust
   /** The mode of the code being lowered now. */
   mode: Mode
@@ -170,6 +172,7 @@ export const lowering = (typing: Typing, adapters: ReadonlyArray<Adapter>, trust
   opaque: new Map(),
   searches: new Map(),
   filters: new Map(),
+  named: new Map(),
   trust,
   mode: "exec",
   exact: undefined,

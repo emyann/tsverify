@@ -46,7 +46,7 @@ checkFixture(
     { id: "F1", what: "zero counted", change: ["x > 0n ? [x]", "x >= 0n ? [x]"], contract: "countedByFlatMap" },
     { id: "F2", what: "zero kept", change: ["xs.filter((y) => y > 0n)", "xs.filter((y) => y >= 0n)"], contract: "countedByFilter" },
     { id: "F3", what: "zero counted in the loop", change: ["if (x > 0n) n += 1", "if (x >= 0n) n += 1"], contract: "countedByLoop" },
-    { id: "F4", what: "the element itself counted as before it", change: ["j >= i ||", "j > i ||"], contract: "firsts" },
+    { id: "F4", what: "the element itself counted as before it", change: ["j >= i || y !== x", "j > i || y !== x"], contract: "firsts" },
     { id: "F5", what: "the first other one found", change: ["(x) => x === s", "(x) => x !== s"], contract: "firstAt" },
     { id: "F6", what: "the later ones kept", change: ["=== i ?", "!== i ?"], contract: "firstsByIndex" },
     { id: "F7", what: "an empty heading kept", change: ["names.length > 0 ?", "names.length >= 0 ?"], contract: "headings" },
