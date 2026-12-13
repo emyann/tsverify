@@ -2,8 +2,8 @@
 // the bump a set of labels gives, the next version, and the version written into the three files a release moves. Each verb is run
 // as `node tools/release.ts <verb>` in a scratch repository whose `origin` is a local bare repository, so git is real and stubbed only
 // at its remote, with a stub `gh` and a stub `npm` first on PATH: each logs its calls and answers from a state file. The stub
-// `npm stage publish` keeps the staged versions in its state and answers as npm 11.21.2 does: `+ <name>@<v> (staged with id <id>)`,
-// and E409 `Cannot stage previously published version` for a version staged already. What is asserted is the exit code, the calls
+// `npm publish` adds the version to the versions npm has, in its state, and answers as npm 11.21.2 does: `+ <name>@<v>`, and E403
+// `You cannot publish over the previously published versions` for a version npm has already. What is asserted is the exit code, the calls
 // made, the refs and files git holds, and facts (ids, commands, URLs) by `includes`, never a sentence.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -167,11 +167,7 @@ if (args[0] === "workflow" && args[1] === "run") {
 fail("stub gh: no answer for " + args.join(" "), 9)
 `
 
-/** The stage id the stub npm answers, in the shape npm's API gives one. */
-const STAGE_ID = "f8e7a45b-7a5f-4f31-8e6d-9dd1c6ef38c0"
-
 const STUB_NPM = `
-const STAGE_ID = "${STAGE_ID}"
 const fs = require("node:fs")
 const args = process.argv.slice(2)
 fs.appendFileSync(process.env.STUB_LOG, JSON.stringify({ bin: "npm", args }) + "\\n")
@@ -183,15 +179,15 @@ if (args[0] === "view") {
   process.stdout.write(version + "\\n"); process.exit(0)
 }
 if (args[0] === "--version") { process.stdout.write((state.npmVersion || process.env.STUB_NPM_PIN) + "\\n"); process.exit(0) }
-if (args[0] === "stage" && args[1] === "publish") {
-  if (state.stageFails) fail(state.stageFails)
+if (args[0] === "publish") {
+  if (state.publishFails) fail(state.publishFails)
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"))
-  state.staged = state.staged || []
-  if (state.staged.includes(pkg.version) || (state.npm || []).includes(pkg.version))
-    fail("npm error code E409\\nnpm error 409 Conflict - POST https://registry.npmjs.org/-/stage/package/@emyann%2ftsverify - Cannot stage previously published version \\"" + pkg.version + "\\"\\n")
-  state.staged.push(pkg.version)
+  state.npm = state.npm || []
+  if (state.npm.includes(pkg.version))
+    fail("npm error code E403\\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/@emyann%2ftsverify - You cannot publish over the previously published versions: " + pkg.version + ".\\n")
+  state.npm.push(pkg.version)
   fs.writeFileSync(process.env.STUB_STATE, JSON.stringify(state))
-  process.stdout.write("+ " + pkg.name + "@" + pkg.version + " (staged with id " + STAGE_ID + ")\\n")
+  process.stdout.write("+ " + pkg.name + "@" + pkg.version + "\\n")
   process.exit(0)
 }
 fail("stub npm: no answer for " + args.join(" "), 9)
@@ -216,9 +212,8 @@ type State = {
   releases?: string[]
   createRefused?: boolean
   npm?: string[]
-  staged?: string[]
   npmVersion?: string
-  stageFails?: string
+  publishFails?: string
 }
 type Call = { bin: "gh" | "npm"; args: string[]; stdin?: string }
 
@@ -563,72 +558,70 @@ describe("release.ts pr, tag and publish, one release from its first labelled me
     const file = path.join(w.dir, `summary-${(summaries += 1)}.md`)
     const ran = w.run("publish", { GITHUB_REF: ref, GITHUB_STEP_SUMMARY: file }, at)
     const summary = readFileSync(file, { encoding: "utf8", flag: "a+" })
-    assert.deepEqual([...npm(ran.calls, "stage", "approve"), ...npm(ran.calls, "stage", "reject")], [], "approval is a maintainer's")
+    assert.deepEqual(npm(ran.calls, "stage"), [], "never a stage: a release tag publishes")
     return { ...ran, summary }
   }
 
-  it("publish: a tag stages its version, and prints the stage id and the approve line, in the log and the run's summary", () => {
+  it("publish: a tag publishes its version with npm publish, and the log and the run's summary name it", () => {
     const at = publishIn("v0.8.0")
-    w.state({ ...w.now(), npm: ["0.7.0"], staged: [] })
+    w.state({ ...w.now(), npm: ["0.7.0"] })
     const ran = publish(at)
     assert.equal(ran.status, 0, ran.out)
-    assert.equal(npm(ran.calls, "stage", "publish").length, 1)
-    assert.deepEqual(npm(ran.calls, "publish"), [], "never a direct publish")
-    assert.deepEqual(w.now().staged, ["0.8.0"])
+    assert.deepEqual(npm(ran.calls, "publish"), [["publish"]], "one npm publish, no flag: provenance is npm's own")
+    assert.deepEqual(w.now().npm, ["0.7.0", "0.8.0"])
     for (const text of [ran.out, ran.summary]) {
-      assert.ok(text.includes(STAGE_ID), "names the stage id")
-      assert.ok(text.includes(`npm stage approve ${STAGE_ID}`), "names the approve command")
+      assert.ok(text.includes("@emyann/tsverify@0.8.0"), "names the version published")
       assert.ok(text.includes("https://www.npmjs.com/package/@emyann/tsverify"), "names the package's page on npmjs.com")
     }
   })
 
-  it("publish: a version staged already stages nothing again, and says how to find and approve it", () => {
+  it("publish: a version on npm already publishes nothing, and the summary says nothing is left", () => {
     const at = path.join(w.dir, "publish-v0.8.0")
     const ran = publish(at)
     assert.equal(ran.status, 0, ran.out)
-    assert.deepEqual(w.now().staged, ["0.8.0"], "staged once")
-    for (const text of [ran.out, ran.summary]) {
-      assert.ok(text.includes("npm stage list @emyann/tsverify"), "says how to find the id")
-      assert.ok(text.includes("npm stage approve"), "says how to approve it")
-      assert.ok(!text.includes(STAGE_ID), "invents no id")
-    }
-  })
-
-  it("publish: a version on npm already stages nothing, and the summary says nothing is left", () => {
-    const at = path.join(w.dir, "publish-v0.8.0")
-    w.state({ ...w.now(), npm: ["0.7.0", "0.8.0"] })
-    const ran = publish(at)
-    assert.equal(ran.status, 0, ran.out)
-    assert.deepEqual(npm(ran.calls, "stage"), [])
+    assert.deepEqual(npm(ran.calls, "publish"), [])
     assert.ok(ran.summary.includes("0.8.0"), "the summary names the version")
-    assert.ok(!ran.summary.includes("npm stage approve"), "nothing to approve")
   })
 
-  it("REFUSED: an npm that is not the pin, before anything is read or staged", () => {
+  it("publish: a version npm's view had not yet when npm publish refuses it as published already is read as published", () => {
     const at = path.join(w.dir, "publish-v0.8.0")
-    w.state({ ...w.now(), npm: ["0.7.0"], staged: [], npmVersion: "11.13.0" })
+    w.state({ ...w.now(), npm: ["0.7.0"] })
+    // npm's view answers 404, and its publish then finds the version: the registry's read lagging its write.
+    const s = w.now()
+    s.publishFails =
+      "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/@emyann%2ftsverify - You cannot publish over the previously published versions: 0.8.0.\n"
+    w.state(s)
+    const ran = publish(at)
+    assert.equal(ran.status, 0, ran.out)
+    assert.ok(!ran.out.includes("/access"), "not read as the trusted publisher")
+    w.state({ ...w.now(), publishFails: undefined })
+  })
+
+  it("REFUSED: an npm that is not the pin, before anything is read or published", () => {
+    const at = path.join(w.dir, "publish-v0.8.0")
+    w.state({ ...w.now(), npm: ["0.7.0"], npmVersion: "11.13.0" })
     const ran = publish(at)
     assert.equal(ran.status, 1)
-    assert.deepEqual(npm(ran.calls, "stage"), [])
+    assert.deepEqual(npm(ran.calls, "publish"), [])
     assert.deepEqual(npm(ran.calls, "view"), [])
     assert.ok(ran.out.includes("11.13.0") && ran.out.includes(NPM_PIN), "names both versions")
     w.state({ ...w.now(), npmVersion: undefined })
   })
 
   it("REFUSED: publish of a ref that is no release tag, or a tag that disagrees with package.json", () => {
-    w.state({ ...w.now(), npm: [], staged: [] })
+    w.state({ ...w.now(), npm: [] })
     const at = publishIn("main")
     for (const ref of ["refs/heads/main", "refs/tags/v0.9.0"]) {
       const ran = publish(at, ref)
       assert.equal(ran.status, 1, ref)
-      assert.deepEqual(npm(ran.calls, "stage"), [])
+      assert.deepEqual(npm(ran.calls, "publish"), [])
     }
     w.git(w.seed, "tag", "-a", "v0.9.0", "-m", "tsverify 0.9.0")
     w.git(w.seed, "push", "--quiet", "origin", "v0.9.0")
     const wrong = publishIn("v0.9.0")
     const ran = publish(wrong, "refs/tags/v0.9.0")
     assert.equal(ran.status, 1)
-    assert.deepEqual(npm(ran.calls, "stage"), [])
+    assert.deepEqual(npm(ran.calls, "publish"), [])
   })
 
   it("REFUSED: publish of a tag whose commit is not on main", () => {
@@ -644,49 +637,47 @@ describe("release.ts pr, tag and publish, one release from its first labelled me
     const at = publishIn("v0.8.1")
     const ran = publish(at, "refs/tags/v0.8.1")
     assert.equal(ran.status, 1)
-    assert.deepEqual(npm(ran.calls, "stage"), [])
+    assert.deepEqual(npm(ran.calls, "publish"), [])
   })
 
-  it("REFUSED: a stage npm will not authenticate, naming where the trusted publisher is configured", () => {
+  it("REFUSED: a publish npm refuses the trusted publisher, naming the box to tick and the connection to remake, never staging", () => {
     const at = path.join(w.dir, "publish-v0.8.0")
     for (const failure of [
+      "npm error code E_STAGE_REQUIRED\nnpm error This package requires staged publishing: use npm stage publish\n",
+      "npm error code E403\nnpm error 403 403 Forbidden - PUT https://registry.npmjs.org/@emyann%2ftsverify - npm publish is not allowed for this trusted publisher\n",
       "npm error code ENEEDAUTH\nnpm error need auth\n",
-      "npm error code E404\nnpm error 404 Not Found - POST https://registry.npmjs.org/-/stage/package/@emyann%2ftsverify\n",
+      "npm error code E404\nnpm error 404 Not Found - PUT https://registry.npmjs.org/@emyann%2ftsverify\n",
     ]) {
-      w.state({ ...w.now(), npm: [], staged: [], stageFails: failure })
+      w.state({ ...w.now(), npm: [], publishFails: failure })
       const ran = publish(at)
-      assert.equal(ran.status, 1)
-      for (const fact of ["https://www.npmjs.com/package/@emyann/tsverify/access", "publish.yml", "emyann", "tsverify", "v0.8.0"])
-        assert.ok(ran.out.includes(fact), `names ${fact}`)
-      assert.ok(/trusted publisher/i.test(ran.out))
+      assert.equal(ran.status, 1, failure)
+      assert.equal(npm(ran.calls, "publish").length, 1, "one publish, and no fallback")
+      for (const fact of [
+        "https://www.npmjs.com/package/@emyann/tsverify/access",
+        '"Allow npm publish"',
+        "publish.yml",
+        "emyann",
+        "v0.8.0",
+        "delete",
+      ])
+        assert.ok(ran.out.includes(fact), `names ${fact}: ${failure}`)
+      assert.ok(!ran.summary.includes("Published"), "nothing said published")
     }
+    w.state({ ...w.now(), publishFails: undefined })
   })
 
-  it("REFUSED: a stage the trusted publisher may not make, naming where to remake it and the box to leave unticked", () => {
-    const at = path.join(w.dir, "publish-v0.8.0")
-    w.state({
-      ...w.now(),
-      npm: [],
-      staged: [],
-      stageFails: "npm error code E403\nnpm error 403 Forbidden - POST https://registry.npmjs.org/-/stage/package/@emyann%2ftsverify\n",
-    })
-    const ran = publish(at)
-    assert.equal(ran.status, 1)
-    assert.ok(ran.out.includes("https://www.npmjs.com/package/@emyann/tsverify/access"), "names where it is configured")
-    assert.ok(ran.out.includes("Allow npm publish"), "names the box")
-  })
-
-  it("REFUSED: a stage that fails for another reason, another 409 too, is read neither as staged nor as the trusted publisher", () => {
+  it("REFUSED: a publish that fails for another reason is read neither as published nor as the trusted publisher", () => {
     const at = path.join(w.dir, "publish-v0.8.0")
     for (const failure of [
       "npm error code E500\nnpm error 500 Internal Server Error\n",
       "npm error code E409\nnpm error 409 Conflict - something else\n",
     ]) {
-      w.state({ ...w.now(), npm: [], staged: [], stageFails: failure })
+      w.state({ ...w.now(), npm: [], publishFails: failure })
       const ran = publish(at)
       assert.equal(ran.status, 1, failure)
       assert.ok(!ran.out.includes("/access"))
     }
+    w.state({ ...w.now(), publishFails: undefined })
   })
 })
 
@@ -724,20 +715,19 @@ describe("release.ts pr refusals", () => {
 describe("the release workflows", () => {
   const yml = (file: string) => read(path.join(".github", file))
 
-  it("publish.yml: OIDC, the pinned Node and npm, and no token and no approval", () => {
+  it("publish.yml: OIDC, the pinned Node and npm, no token, and nothing staged", () => {
     const publish = yml("workflows/publish.yml")
     assert.match(publish, /id-token: write/)
     assert.match(publish, /node-version: '24\.16\.0'/)
     assert.ok(publish.includes(`npm install --global npm@${NPM_PIN}\n`), "installs the npm the tool pins")
     assert.match(publish, /https:\/\/docs\.npmjs\.com\/trusted-publishers/)
-    assert.match(publish, /https:\/\/docs\.npmjs\.com\/staged-publishing/)
-    assert.match(publish, /node tools\/release\.ts publish/)
+    assert.match(publish, /node tools\/release\.ts publish\n/)
     const code = publish
       .split("\n")
       .filter((line) => !/^\s*#/.test(line))
       .join("\n")
     assert.match(code, /id-token: write/, "the permission is in the YAML, not only in the header")
-    assert.doesNotMatch(code, /NPM_TOKEN|NODE_AUTH_TOKEN:|--provenance|secrets\.|stage approve|11\.13\.0/)
+    assert.doesNotMatch(code, /NPM_TOKEN|NODE_AUTH_TOKEN:|--provenance|secrets\.|\bstage|11\.13\.0/i)
   })
 
   it("release.yml: labels, tag, pr, one group never cancelled", () => {
