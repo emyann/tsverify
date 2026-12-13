@@ -103,10 +103,15 @@ export const assumedFn = (L: Lowering, a: AssumedFn): Val => ({
 
 /**
  * A call to a declared function: an unknown result of the call's type, the same for the same arguments when the
- * function is pure, of which every law of every view covering the call is assumed.
+ * function is pure, of which every law of every view covering the call is assumed where the call runs.
  */
 const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts.Node): Val => {
   const { u, checker } = L
+  // The branches that reach the call: its laws are taken there and nowhere else. Elsewhere its arguments may lie outside
+  // the types its views were chosen by, where the laws may contradict each other and assume `false`. A call written in
+  // another declared call's law runs only where that call runs (`callGuard`), whatever branch of the law reads it.
+  const reached = u.z3.isTrue(L.callGuard) ? L.guard : u.z3.And(L.callGuard, L.guard)
+  const where = (fact: Bool): Bool => (u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
   if (L.mode === "spec" && !a.pure)
     throw new Unsupported(
       `spec code is deterministic, and \`${a.name}\` is declared \`pure: false\`: call it from the program and pass its result to the law`,
@@ -154,7 +159,12 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
       ? `assumed:${a.views[0]!.where}(${ids.join(",")})[${indices.map(termId).join(",")}]`
       : undefined
   const known = key === undefined ? undefined : L.opaque.get(key)
-  if (known !== undefined) return known
+  if (known !== undefined) {
+    // The same result at another site: its laws, assumed where the first site ran, are assumed where this one runs too.
+    const laws = L.opaqueLaws.get(key!)
+    if (laws !== undefined) u.assume(where(laws), indices)
+    return known
+  }
   const result = symbolicOf(
     L,
     checker.getTypeAtLocation(at),
@@ -166,10 +176,13 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   L.trust.used.add(a)
   u.opaqueCalls.add(a.name)
   L.assuming.push(a)
+  const outer = L.callGuard
+  L.callGuard = reached
+  const laws: Array<Bool> = []
   try {
     inSpec(L, () => {
-      // A law holds of the call's arguments and result wherever the call is written, reached or not: read where the code
-      // that reaches the call runs, a law's own branches would be cut by it, and what is assumed of every run with them.
+      // A law is read whole, as if everywhere: read under the branches that reach the call, a law's own branches would be
+      // cut by them. What it says is then assumed only where the call runs (`reached`).
       const everywhere = u.z3.Bool.val(true)
       for (const v of views) {
         // An implementation's laws are what its spec proves, which is nothing where the spec's `requires` fails.
@@ -186,7 +199,7 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
         for (const law of v.ensures) {
           try {
             const holds = under(L, pre ?? everywhere, () => truthy(u, lowerCall(L, law.law, EMPTY, [runOf(u, at, args, result)], law.law)))
-            u.assume(pre === undefined ? holds : u.z3.Implies(pre, holds), indices)
+            laws.push(pre === undefined ? holds : u.z3.Implies(pre, holds))
           } catch (err) {
             if (!(err instanceof Unsupported)) throw err
             throw new Unsupported(`the law \`${law.name}\` of \`${a.name}\` (${v.where}) cannot be read: ${err.message}`, at)
@@ -196,6 +209,12 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
     })
   } finally {
     L.assuming.pop()
+    L.callGuard = outer
+  }
+  const all = laws.length === 1 ? laws[0]! : u.z3.And(...laws)
+  if (laws.length > 0) {
+    u.assume(where(all), indices)
+    if (key !== undefined) L.opaqueLaws.set(key, all)
   }
   return result
 }
