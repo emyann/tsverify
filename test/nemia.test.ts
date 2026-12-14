@@ -1,6 +1,6 @@
 // Thirteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
-// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.1 leaves 20 of them bounded or unknown, each
-// a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
+// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.1 left 20 of them bounded or unknown. Each
+// still unproved is a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
 // runs: its verdict is printed, and `ok … # TODO` says it is proved again. A law this release proves that stops being proved fails
 // the file. A bug planted in each function is refuted, so no proof is vacuous.
 import assert from "node:assert/strict"
@@ -25,13 +25,12 @@ type Pinned = {
   readonly plant: Plant
 }
 
-// The change each of the 20 bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
+// The change each todo bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
 // aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
 const CALL_GUARD = "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it"
 const ONE_FILTER = "5d93085, first index: a filter's count is one reading, shared by a .flatMap of none or one each and by a prefix's count"
-const FOLDS_IN_A_QUANTIFIER = "67274b3, first index: folds read inside a quantifier as one function of what they read there"
 const SEARCH_FOUND =
   "5d93085, first index: a filter's count is one reading; proved again at 67274b3, and bounded again from 6c3e762: a search says whether it found one, and as a function for the readings inside each element"
 const SEARCH_BY_INDICES =
@@ -78,12 +77,7 @@ const PINNED: readonly Pinned[] = [
     stem: "harness-needs",
     name: "harnessesOfRun",
     laws: ["aSessionStepsHarnessIsNeeded", "onlyAHarnessASessionRunsOn", "onlyAHarnessThatDeclaresNeeds", "eachOnce"],
-    todo: {
-      aSessionStepsHarnessIsNeeded: row("harnessesOfRun.aSessionStepsHarnessIsNeeded", "bounded", ONE_FILTER),
-      onlyAHarnessASessionRunsOn: row("harnessesOfRun.onlyAHarnessASessionRunsOn", "bounded", ONE_FILTER),
-      onlyAHarnessThatDeclaresNeeds: row("harnessesOfRun.onlyAHarnessThatDeclaresNeeds", "bounded", ONE_FILTER),
-      eachOnce: row("harnessesOfRun.eachOnce", "bounded", ONE_FILTER),
-    },
+    todo: {},
     plant: {
       what: "a script step's harness needed",
       law: "onlyAHarnessASessionRunsOn",
@@ -95,11 +89,7 @@ const PINNED: readonly Pinned[] = [
     stem: "harness-needs",
     name: "runsHoldingRemoval",
     laws: ["aRunThatNeedsItHolds", "onlyARunThatNeedsItHolds", "eachOnce"],
-    todo: {
-      aRunThatNeedsItHolds: row("runsHoldingRemoval.aRunThatNeedsItHolds", "bounded", ONE_FILTER),
-      onlyARunThatNeedsItHolds: row("runsHoldingRemoval.onlyARunThatNeedsItHolds", "bounded", ONE_FILTER),
-      eachOnce: row("runsHoldingRemoval.eachOnce", "bounded", ONE_FILTER),
-    },
+    todo: {},
     plant: {
       what: "every run named",
       law: "onlyARunThatNeedsItHolds",
@@ -111,7 +101,7 @@ const PINNED: readonly Pinned[] = [
     stem: "harness-needs",
     name: "upgradeCarries",
     laws: ["anActivatedHarnessMoves", "aBundledHarnessIsKept", "nothingThePersonNeverHad", "onlyAPinnedHarness", "eachOnce"],
-    todo: { eachOnce: row("upgradeCarries.eachOnce", "bounded", FOLDS_IN_A_QUANTIFIER) },
+    todo: {},
     plant: {
       what: "the bundled left behind",
       law: "aBundledHarnessIsKept",

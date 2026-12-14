@@ -166,8 +166,9 @@ export const ARRAY_METHODS = [
 ] as const
 const readArrayMethod = (name: string): name is (typeof ARRAY_METHODS)[number] => (ARRAY_METHODS as ReadonlyArray<string>).includes(name)
 
-export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, name: string, e: ts.CallExpression, env: Env): Val => {
+export const arrayMethod = (L: Lowering, read: Extract<Val, { kind: "array" }>, name: string, e: ts.CallExpression, env: Env): Val => {
   const { u } = L
+  const arr = foldView(L, read, name)
   const z3 = u.z3
   const arg = (k: number): ts.Expression => {
     const a = e.arguments[k]
@@ -1043,19 +1044,32 @@ export const slice = (L: Lowering, arr: Extract<Val, { kind: "array" }>, args: R
   const z3 = L.u.z3
   if (args.length > 2) throw new Unsupported("`.slice` takes a start and an end", at)
   const hi = relativePosition(L, arr.length, args[1], arr.length, at)
-  // From a literal 0, a prefix: the array's own elements, the same terms, below `hi`, which a fold of it reads as the
-  // same fold of the array (`prefixOf`).
+  const lo = relativePosition(L, arr.length, args[0], z3.Int.val(0), at)
+  // From a literal 0, a prefix, below `hi`, which a filter of it reads as the same filter of the array (`prefixOf`,
+  // `foldView`). Its elements are still those of any slice, read at `i + lo`, not the array's own terms: as those, every
+  // statement of the prefix (`.includes`, `.some`, `.every`) is matched at every element of the array, and the
+  // array's at the prefix's, which a loop's guessed invariant (`xs.slice(0, i)`) leaves past the solver's work.
   const prefix = isZero(z3, args[0])
-  const lo = prefix ? z3.Int.val(0) : relativePosition(L, arr.length, args[0], z3.Int.val(0), at)
   return {
     kind: "array",
-    ...(prefix
-      ? { length: hi, elem: arr.elem, prefixOf: { of: arr, end: hi } }
-      : { length: z3.If(hi.ge(lo), hi.sub(lo), z3.Int.val(0)), elem: memoElems((i) => arr.elem(i.add(lo))) }),
+    length: z3.If(hi.ge(lo), hi.sub(lo), z3.Int.val(0)),
+    elem: memoElems((i) => arr.elem(i.add(lo))),
+    ...(prefix ? { prefixOf: { of: arr, end: hi } } : {}),
     ...(arr.maxSize === undefined ? {} : { maxSize: arr.maxSize }),
     ...(arr.id === undefined ? {} : { id: `slice(${arr.id},${termId(lo)},${termId(hi)})` }),
   }
 }
+
+/**
+ * The array a method reads: a prefix (`xs.slice(0, i)`) filtered on the proof side (`.filter`, a `.flatMap` of none or
+ * one each) read with its array's own elements, the same terms, so that its filter is that array's (`filterOf`) and
+ * its count that filter's below the prefix's end, shared with the code's count of the array (a loop that counts as it
+ * goes). Any other array, and a prefix read by any other method, as it is.
+ */
+const foldView = (L: Lowering, arr: Extract<Val, { kind: "array" }>, name: string): Extract<Val, { kind: "array" }> =>
+  arr.prefixOf !== undefined && (name === "filter" || name === "flatMap") && (arr.maxSize ?? L.u.bound) === undefined
+    ? { ...arr, elem: arr.prefixOf.of.elem }
+    : arr
 
 /** Whether `v` is the literal 0: a count's or a `number`'s. */
 const isZero = (z3: Lowering["u"]["z3"], v: Val | undefined): boolean =>
