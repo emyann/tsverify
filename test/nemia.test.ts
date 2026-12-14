@@ -148,7 +148,7 @@ const PINNED: readonly Pinned[] = [
       "theFirstAreShown",
       "shownInTheOrderHanded",
     ],
-    todo: { noHarnessShowsNone: row("picturesShown.noHarnessShowsNone", "bounded", ONE_FILTER) },
+    todo: {},
     plant: {
       what: "one more shown than a message shows",
       law: "asManyAsAMessageShows",
@@ -170,7 +170,7 @@ const PINNED: readonly Pinned[] = [
       "noOtherRepository",
       "onlySources",
     ],
-    todo: { dependencyOnlyBySwitch: row("offeredSkillFolders.dependencyOnlyBySwitch", "bounded", ONE_FILTER) },
+    todo: {},
     plant: {
       what: "another repository offered by its switch",
       law: "noOtherRepository",

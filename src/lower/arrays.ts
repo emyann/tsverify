@@ -882,7 +882,9 @@ export const filtered = (
     )
     return c(t)
   }
-  prefix(n)
+  // The count is not stepped at the array's length until something counts below it (`prefix`): stepped there, it
+  // reads `keep` at the last element, a ground element every statement of the array is matched at, which leaves
+  // a filter whose count no loop reads (Nemia's `picturesShown`, `offeredSkillFolders`) past the solver's work.
   const out = { count, positionOf, prefix }
   if (key !== undefined) L.filters.set(key.read, out)
   return out
