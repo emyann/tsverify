@@ -161,8 +161,7 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   const known = key === undefined ? undefined : L.opaque.get(key)
   if (known !== undefined) {
     // The same result at another site: its laws, assumed where the first site ran, are assumed where this one runs too.
-    const laws = L.opaqueLaws.get(key!)
-    if (laws !== undefined) u.assume(where(laws), indices)
+    for (const law of L.opaqueLaws.get(key!) ?? []) u.assume(where(law), indices)
     return known
   }
   const result = symbolicOf(
@@ -182,7 +181,8 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   try {
     inSpec(L, () => {
       // A law is read whole, as if everywhere: read under the branches that reach the call, a law's own branches would be
-      // cut by them. What it says is then assumed only where the call runs (`reached`).
+      // cut by them. What it says is then assumed only where the call runs (`reached`), each law as it is read: one
+      // conjunction assumed after every fact the reading made says the same, and costs Z3's search far more (d807de2).
       const everywhere = u.z3.Bool.val(true)
       for (const v of views) {
         // An implementation's laws are what its spec proves, which is nothing where the spec's `requires` fails.
@@ -199,7 +199,9 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
         for (const law of v.ensures) {
           try {
             const holds = under(L, pre ?? everywhere, () => truthy(u, lowerCall(L, law.law, EMPTY, [runOf(u, at, args, result)], law.law)))
-            laws.push(pre === undefined ? holds : u.z3.Implies(pre, holds))
+            const fact = pre === undefined ? holds : u.z3.Implies(pre, holds)
+            u.assume(where(fact), indices)
+            laws.push(fact)
           } catch (err) {
             if (!(err instanceof Unsupported)) throw err
             throw new Unsupported(`the law \`${law.name}\` of \`${a.name}\` (${v.where}) cannot be read: ${err.message}`, at)
@@ -211,10 +213,6 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
     L.assuming.pop()
     L.callGuard = outer
   }
-  const all = laws.length === 1 ? laws[0]! : u.z3.And(...laws)
-  if (laws.length > 0) {
-    u.assume(where(all), indices)
-    if (key !== undefined) L.opaqueLaws.set(key, all)
-  }
+  if (key !== undefined && laws.length > 0) L.opaqueLaws.set(key, laws)
   return result
 }
