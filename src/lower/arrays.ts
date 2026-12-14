@@ -1027,7 +1027,9 @@ const readingKey = (
   const value = whole && byValue
   const by: ReadonlyArray<Expr> = value ? args : bounds
   const put: Array<[Expr, Expr]> = value ? places : bounds.map((b, d): [Expr, Expr] => [b, z3.Int.const(`bound~${d}`)])
-  const named = `${arr.id ?? ""}:${termId(z3.substitute(term, ...put))}`
+  // Its functions are applied to `by`: the same key read at another arity (outside a quantifier and inside one) is
+  // another function.
+  const named = `${arr.id ?? ""}(${by.map((b) => b.sort.name()).join(",")}):${termId(z3.substitute(term, ...put))}`
   return { read: `${named}@${by.map(termId).join(",")}`, named, args: by }
 }
 
