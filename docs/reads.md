@@ -160,9 +160,8 @@ read as a filter by whether it gives one, where it is read outside a callback), 
 is its array only to a filter: read any other way (`.includes`, `.some`, `.every`), it is a slice like any other. The
 prefix's count is known to step by one at each element `p` holds of, which is what a loop that counts as it goes needs
 of its invariant, `n === xs.slice(0, i).filter((x) => p(x)).length`; a count no prefix reads is known from the elements
-kept alone, not stepped at each element. A filter or a search of an array the code makes (a `.map`'s, `Object.keys(o)`,
-the entries a dictionary is searched in) is keyed as one of an array the code is given, by its condition: the same
-condition of the same terms is the same filter, or the same search. A count by another condition, or of another array, is not
+kept alone, not stepped at each element. A filter of an array the code makes (a `.map`'s, `Object.keys(o)`) is one
+for each time it is written: two counts of it are not compared. A count by another condition, or of another array, is not
 compared with it: a law `output === xs.filter((x) => q(x)).length` of code that counts by `p` is bounded, its reason
 naming the call, even where `p` and `q` agree. Write both counts with the same condition, of the same array. A model
 of the proof side is still no counterexample: counterexamples come from the search side.

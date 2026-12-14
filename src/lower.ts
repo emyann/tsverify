@@ -107,10 +107,7 @@ export interface Lowering extends Typing {
    * there, so its own laws are taken there and nowhere else. `true` outside any.
    */
   callGuard: Bool
-  /**
-   * Searches of an array by a predicate, by the array's identity, where it has one, and the predicate's term (`readingKey`):
-   * the same search, the same index.
-   */
+  /** Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index. */
   readonly searches: Map<string, Search>
   /** Filters of an array by a predicate on the proof side, keyed as `searches` are: the same filter, the same count. */
   readonly filters: Map<string, Filtered>

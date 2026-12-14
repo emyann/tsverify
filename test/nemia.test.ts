@@ -29,6 +29,8 @@ type Pinned = {
 // aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
+const NO_IDENTITY =
+  "5d93085, first index: a filter's count is one reading; a filter or search of an array with no identity (Object.keys, a dictionary's entries) is still a reading of its own at each read. Keyed by its condition (or a dictionary's entries by the dictionary's identity), it is proved again, and inheritedLabels' leftOutNamesEachRun (test/maps.test.ts) is bounded: each search of a map the code builds is then one function across its quantifiers"
 const FLATMAP_IN_A_QUANTIFIER =
   "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap. Read there as a filter again (change (3) reverted; only where the callback reads the index; keyed by the callback's indices; only where a spec reads it), it is proved, and listedOf.eachIdOnce and theFirstRowsFacts are bounded: the filter's facts are assumed for every law of the function"
 const CALL_GUARD_PATH =
@@ -66,7 +68,7 @@ const PINNED: readonly Pinned[] = [
     stem: "workflow-graph",
     name: "nodeOf",
     laws: ["namedByItsStep", "kindOfItsFile", "namesItsCard", "namesItsWorkflow", "onceForEachPart", "endsOnlyOnACondition"],
-    todo: {},
+    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", NO_IDENTITY) },
     plant: { what: "a node named by its kind", law: "namedByItsStep", find: "  name: step.name,", replace: "  name: step.kind," },
   },
   {
@@ -178,7 +180,7 @@ const PINNED: readonly Pinned[] = [
     stem: "label-required",
     name: "labelsMissing",
     laws: ["everyMissingAnswered", "onlyRequiredAndAbsent", "eachKeyOnce", "saysWhatTheKeyTakes"],
-    todo: {},
+    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", NO_IDENTITY) },
     plant: { what: "a key named twice answered twice", law: "eachKeyOnce", find: "[...new Set(keys)]", replace: "[...keys]" },
   },
   {

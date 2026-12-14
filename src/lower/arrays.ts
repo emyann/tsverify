@@ -831,10 +831,10 @@ export const filtered = (
   // of it said of every element there.
   const at = read === undefined ? elementwise(L, some, inArr(some), () => keep(some), true) : { result: read.result, facts: [] }
   const key = readingKey(L, arr, z3.And(at.result, ...at.facts), some, bounds)
-  const known = L.filters.get(key.read)
+  const known = key === undefined ? undefined : L.filters.get(key.read)
   if (known !== undefined) return known
   const name = named(L, key, "filter")
-  const args = key.args
+  const args = key?.args ?? bounds
   const sorts = [...args.map((a) => a.sort), z3.Int.sort()]
   const keptAt = z3.Function.declare(`${name}.kept`, ...sorts, z3.Int.sort())
   const rankOf = z3.Function.declare(`${name}.rank`, ...sorts, z3.Int.sort())
@@ -886,7 +886,7 @@ export const filtered = (
   // reads `keep` at the last element, a ground element every statement of the array is matched at, which leaves
   // a filter whose count no loop reads (Nemia's `picturesShown`, `offeredSkillFolders`) past the solver's work.
   const out = { count, positionOf, prefix }
-  L.filters.set(key.read, out)
+  if (key !== undefined) L.filters.set(key.read, out)
   return out
 }
 
@@ -927,10 +927,10 @@ export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p:
   // of a value, its facts, each a quantifier over the array, are matched at every value any search reads, its own and
   // every other's (Nemia's `hiresOf`, whose rows each search the template and the factory by their step).
   const key = readingKey(L, arr, z3.And(hasOne.result, ...hasOne.facts), some, indices, false)
-  const known = L.searches.get(key.read)
+  const known = key === undefined ? undefined : L.searches.get(key.read)
   if (known !== undefined) return known
   const name = named(L, key, "first")
-  const args = key.args
+  const args = key?.args ?? indices
   // The index, and whether there is one, each a function of what the search reads of the open quantifiers' indices.
   const ints = args.every((a) => a.sort.name() === "Int")
   const k = (
@@ -953,7 +953,7 @@ export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p:
   u.assume(z3.Implies(has, z3.And(k.ge(0), k.lt(arr.length), substituted(z3, hasOne.result, some, k))), args)
   u.assume(z3.ForAll([some], z3.Implies(z3.And(some.ge(0), some.lt(arr.length), hasOne.result), z3.And(has, k.le(some)))), args)
   const out = { found, has, k }
-  L.searches.set(key.read, out)
+  if (key !== undefined) L.searches.set(key.read, out)
   return out
 }
 
@@ -972,10 +972,7 @@ const substituted = (z3: Lowering["u"]["z3"], read: Bool, from: Arith, to: Arith
  * quantifier's range. Where a part that names one names `some` too inside a quantifier of its own, or where the
  * caller asks it not to be read by value (`byValue`, a search's: `firstIndex` says why), the reading is a function
  * of the indices themselves. `named` is its key wherever it is made, those parts put as places; `read`, of this reading.
- * What a reading says (a filter's count and kept places, a search's first index) is of its condition at each index and
- * of the array's length alone, both in the key: an array with no identity (a `.map`'s, `Object.keys`', the entries a
- * dictionary is searched in) is keyed by them alone, so two reads of the same terms are one reading (Nemia's `nodeOf`,
- * whose `endingRoutes(step)` is filtered twice, each filter searching `step.routes` for each route).
+ * `undefined` for an array with no identity.
  */
 const readingKey = (
   L: Lowering,
@@ -984,7 +981,8 @@ const readingKey = (
   some: Arith,
   bounds: ReadonlyArray<Arith>,
   byValue = true,
-): { readonly read: string; readonly named: string; readonly args: ReadonlyArray<Expr> } => {
+): { readonly read: string; readonly named: string; readonly args: ReadonlyArray<Expr> } | undefined => {
+  if (arr.id === undefined) return undefined
   const z3 = L.u.z3
   const searched = z3.Int.const("searched~i")
   const term = z3.And(z3.substitute(at, [some, searched]) as Bool, z3.Int.const("length~n").eq(arr.length))
@@ -1027,18 +1025,16 @@ const readingKey = (
   const value = whole && byValue
   const by: ReadonlyArray<Expr> = value ? args : bounds
   const put: Array<[Expr, Expr]> = value ? places : bounds.map((b, d): [Expr, Expr] => [b, z3.Int.const(`bound~${d}`)])
-  // Its functions are applied to `by`: the same key read at another arity (outside a quantifier and inside one) is
-  // another function.
-  const named = `${arr.id ?? ""}(${by.map((b) => b.sort.name()).join(",")}):${termId(z3.substitute(term, ...put))}`
+  const named = `${arr.id}:${termId(z3.substitute(term, ...put))}`
   return { read: `${named}@${by.map(termId).join(",")}`, named, args: by }
 }
 
-/** The name of a reading's functions: one per `named` key. */
-const named = (L: Lowering, key: { readonly named: string }, prefix: string): string => {
-  const known = L.named.get(key.named)
+/** The name of a reading's functions: one per `named` key, fresh where there is none. */
+const named = (L: Lowering, key: { readonly named: string } | undefined, prefix: string): string => {
+  const known = key === undefined ? undefined : L.named.get(key.named)
   if (known !== undefined) return known
   const name = L.u.fresh(prefix)
-  L.named.set(key.named, name)
+  if (key !== undefined) L.named.set(key.named, name)
   return name
 }
 
