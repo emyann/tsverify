@@ -30,13 +30,8 @@ type Pinned = {
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
 const CALL_GUARD = "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it"
-const ONE_FILTER = "5d93085, first index: a filter's count is one reading, shared by a .flatMap of none or one each and by a prefix's count"
 const SEARCH_FOUND =
   "5d93085, first index: a filter's count is one reading; proved again at 67274b3, and bounded again from 6c3e762: a search says whether it found one, and as a function for the readings inside each element"
-const SEARCH_BY_INDICES =
-  "817e342, its change (1), reverted alone proves it: a search inside a quantifier keyed by the quantifier's indices"
-const FLATMAP_IN_A_QUANTIFIER =
-  "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap"
 
 /** A todo's reason: the law's verdict on 0.10.1, the change it bisects to, and its row of bisection.md. */
 const row = (law: string, status: "bounded" | "unknown", cause: string) => `${status} on 0.10.1: ${cause} — bisection.md row ${law}`
@@ -46,7 +41,7 @@ const PINNED: readonly Pinned[] = [
     stem: "watch-changes",
     name: "watchChanges",
     laws: ["addedOnlyTheNew", "modifiedOnlyTheChanged", "deletedOnlyTheGone"],
-    todo: { modifiedOnlyTheChanged: row("watchChanges.modifiedOnlyTheChanged", "bounded", SEARCH_BY_INDICES) },
+    todo: {},
     plant: {
       what: "an object sent said ADDED",
       law: "addedOnlyTheNew",
@@ -70,7 +65,7 @@ const PINNED: readonly Pinned[] = [
     stem: "workflow-graph",
     name: "nodeOf",
     laws: ["namedByItsStep", "kindOfItsFile", "namesItsCard", "namesItsWorkflow", "onceForEachPart", "endsOnlyOnACondition"],
-    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", ONE_FILTER) },
+    todo: {},
     plant: { what: "a node named by its kind", law: "namedByItsStep", find: "  name: step.name,", replace: "  name: step.kind," },
   },
   {
@@ -182,7 +177,7 @@ const PINNED: readonly Pinned[] = [
     stem: "label-required",
     name: "labelsMissing",
     laws: ["everyMissingAnswered", "onlyRequiredAndAbsent", "eachKeyOnce", "saysWhatTheKeyTakes"],
-    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", ONE_FILTER) },
+    todo: {},
     plant: { what: "a key named twice answered twice", law: "eachKeyOnce", find: "[...new Set(keys)]", replace: "[...keys]" },
   },
   {
@@ -196,13 +191,7 @@ const PINNED: readonly Pinned[] = [
       "onlyAWordThatResolvesToIt",
       "theFirstRowsFacts",
     ],
-    todo: {
-      anAliasNamesItsModel: row(
-        "listedOf.anAliasNamesItsModel",
-        "bounded",
-        `${CALL_GUARD}; proved again at cc0418a, and bounded again by ${FLATMAP_IN_A_QUANTIFIER}`,
-      ),
-    },
+    todo: {},
     plant: { what: "a model named by its id", law: "theFirstRowsFacts", find: "name: first?.displayName ?? id,", replace: "name: id," },
   },
   {
