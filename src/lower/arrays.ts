@@ -264,6 +264,31 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
     }
   }
   if (!readArrayMethod(name)) throw new Unsupported(`array method \`.${name}\` is not modeled: ${listed(ARRAY_METHODS)} are`, e)
+  // An array joined of parts (`[...xs, ...ys]`), on the proof side, by a callback that reads no index: a `.map` of it is
+  // the map of each part, joined, and a `.some` or an `.every` of it one of each part. Each element is then the part's
+  // own term, where read as the whole's it is a choice among the parts by its place: a law that every element is
+  // found in it (Nemia's `hiresOf`, `everyStepOnce`) is found where it stands in its part, not searched for there.
+  if (writtenOut === undefined && arr.parts !== undefined && (name === "map" || name === "some" || name === "every")) {
+    const f = e.arguments.length === 1 ? lowerExpr(L, arg(0), env) : undefined
+    if (f?.kind === "fn" && f.node.parameters.length <= 1 && f.node.parameters.every((p) => p.dotDotDotToken === undefined)) {
+      const each = arr.parts.map(({ offset, part }) => ({ offset, v: arrayMethod(L, part, name, e, env) }))
+      if (name === "map")
+        return joined(
+          L,
+          each.map(({ offset, v }) => {
+            if (v.kind !== "array") throw new Error(`a part's .map read as a ${v.kind}`)
+            return { offset, part: v }
+          }),
+          arr.length,
+          e,
+        )
+      const terms = each.map(({ v }) => {
+        if (v.kind !== "bool") throw new Error(`a part's .${name} read as a ${v.kind}`)
+        return v.term
+      })
+      return bool(name === "some" ? z3.Or(...terms) : z3.And(...terms))
+    }
+  }
   switch (name) {
     case "at": {
       if (e.arguments.length !== 1) throw new Unsupported("`.at` with other than one argument", e)
@@ -333,8 +358,11 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
     case "some":
       return bool(quantify("exists", predicate()))
     case "every": {
-      // On the proof side, `(y, j) => j >= e || R`: R holds before e, which is where R first fails being at e or later.
-      const guarded = writtenOut === undefined ? firstFailing(L, arr, e, env) : undefined
+      // On the proof side, `(y, j) => j >= e || R` in the code: R holds before e, which is where R first fails being at e
+      // or later. In a spec (a `requires`, a law) it is read as every `.every` is: assumed of every element, a first
+      // index is a quantifier inside each, which the solver instantiates for every pair (Nemia's `hiresOf`, whose
+      // `requires` says each step is hired once); asked, R before e is where the code's own reading says.
+      const guarded = writtenOut === undefined && L.mode !== "spec" ? firstFailing(L, arr, e, env) : undefined
       return bool(guarded ?? quantify("forall", predicate()))
     }
     case "includes": {
@@ -442,10 +470,15 @@ export const arrayMethod = (L: Lowering, arr: Extract<Val, { kind: "array" }>, n
       // How many it gives at most, and the one it gives, as `eachCall` read them at every element, what is known of them
       // said of each. The one kept from a place is that one, the place put for the index: read again at the place, the
       // callback would make anew what it reads there (a search, a fold), with nothing to tie it to the first.
+      // Inside a quantifier (a callback's, a law's), not: as a filter there, its kept places, their order and their rank
+      // are said again of every element the quantifier binds, and outweigh whatever the law asks (Nemia's
+      // `settingsShown`, fixtures/inspector.ts, whose headings each filter the settings by their group). Its count and
+      // its elements are read as any `.flatMap`'s, and a kept one read where it is kept by substitution (`placed`).
       const seg = segment(each!)
-      if (seg.maxSize !== undefined && seg.maxSize <= 1) {
+      if (seg.maxSize !== undefined && seg.maxSize <= 1 && u.openBounds().length === 0) {
         const given = seg.elem(z3.Int.val(0))
-        return filterOf(one, (k) => placed(z3, given, each!, k) ?? segment(k).elem(z3.Int.val(0)), { some: each!, result: one(each!) })
+        const anew = (k: Arith) => segment(k).elem(z3.Int.val(0))
+        return filterOf(one, (k) => placed(z3, given, each!, k, () => anew(k)) ?? anew(k), { some: each!, result: one(each!) })
       }
       return flatExact(L, arr.length, segment)
     }
@@ -675,11 +708,70 @@ const firstFailing = (L: Lowering, arr: Extract<Val, { kind: "array" }>, e: ts.C
 
 /**
  * `v`, read at the index `from`, read at `to` instead: of a string, a boolean, an integer, nothing, or one of those
- * that may be missing. `undefined` for any other kind, which is read again at `to`.
+ * that may be missing; and, where `again` reads it anew at `to`, of an object or an array of them, field by field and
+ * element by element, a part that cannot be put so read anew. `undefined` for any other kind, which is read again at
+ * `to`. An object or an array put so is the one read at `from`, its count and its parts the same terms there: a
+ * heading the code kept (`[{ group, names }]`) has, where a law reads it, the names the code counted.
  */
-const placed = (z3: Lowering["u"]["z3"], v: Val, from: Arith, to: Arith): Val | undefined => {
+const placed = (z3: Lowering["u"]["z3"], v: Val, from: Arith, to: Arith, again?: () => Val): Val | undefined => {
   const at = <T extends Expr>(t: T): T => z3.substitute(t, [from, to]) as T
   switch (v.kind) {
+    case "record": {
+      if (again === undefined || v.split !== undefined || v.entries !== undefined || v.table !== undefined) return undefined
+      const anew = (): Extract<Val, { kind: "record" }> => {
+        const w = again()
+        if (w.kind !== "record") throw new Error(`a record read anew as a ${w.kind}`)
+        return w
+      }
+      const fields = new Map<string, Val | undefined>()
+      const field = (name: string): Val | undefined => {
+        if (!fields.has(name)) {
+          const f = v.field(name)
+          fields.set(name, f === undefined ? undefined : (placed(z3, f, from, to, () => anew().field(name)!) ?? anew().field(name)))
+        }
+        return fields.get(name)
+      }
+      const own = v.own
+      const has = v.has
+      return {
+        kind: "record",
+        field,
+        ...(v.declares === undefined ? {} : { declares: v.declares }),
+        ...(has === undefined
+          ? {}
+          : {
+              has: (name: string) => {
+                const h = has(name)
+                return h === undefined ? undefined : at(h)
+              },
+            }),
+        ...(own === undefined
+          ? {}
+          : {
+              own: () => {
+                const o = own()
+                const keys = placed(z3, o.keys, from, to, () => anew().own!().keys)
+                const values = placed(z3, o.values, from, to, () => anew().own!().values)
+                return keys === undefined || values === undefined ? anew().own!() : { keys, values }
+              },
+            }),
+      }
+    }
+    case "array": {
+      if (again === undefined || v.prefixOf !== undefined || v.pushes !== undefined || v.keyed !== undefined) return undefined
+      const anew = (): Extract<Val, { kind: "array" }> => {
+        const w = again()
+        if (w.kind !== "array") throw new Error(`an array read anew as a ${w.kind}`)
+        return w
+      }
+      return {
+        kind: "array",
+        length: at(v.length),
+        elem: memoElems((i) => placed(z3, v.elem(i), from, to, () => anew().elem(i)) ?? anew().elem(i)),
+        ...(v.size === undefined ? {} : { size: v.size }),
+        ...(v.maxSize === undefined ? {} : { maxSize: v.maxSize }),
+      }
+    }
     case "str":
       return { kind: "str", term: at(v.term) }
     case "bool":
@@ -828,7 +920,10 @@ export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p:
   const some = z3.Int.const(u.fresh("i"))
   const hasOne = elementwise(L, some, z3.And(some.ge(0), some.lt(arr.length)), () => p(some), true)
   // The same array searched by the same predicate twice (the code's `.find` and a law's) is one search (`readingKey`).
-  const key = readingKey(L, arr, z3.And(hasOne.result, ...hasOne.facts), some, indices)
+  // Inside a quantifier, a search is one of the quantifier's indices, not of the values it reads there: as a function
+  // of a value, its facts, each a quantifier over the array, are matched at every value any search reads, its own and
+  // every other's (Nemia's `hiresOf`, whose rows each search the template and the factory by their step).
+  const key = readingKey(L, arr, z3.And(hasOne.result, ...hasOne.facts), some, indices, false)
   const known = key === undefined ? undefined : L.searches.get(key.read)
   if (known !== undefined) return known
   const name = named(L, key, "first")
@@ -871,9 +966,9 @@ const substituted = (z3: Lowering["u"]["z3"], read: Bool, from: Arith, to: Arith
  * each largest part of the condition, or of the array's length, that names one of them and not `some` (`xs[i]`, of
  * `.every((y, j) => j >= i || y !== xs[i])`). The same fold of the same array by the same condition, read inside one
  * quantifier and inside another (a law's), is so one function, each reading saying what it is over its own
- * quantifier's range; and a search for `xs[i]` from the place it found is a search for the same value, the same
- * place. Where a part that names one names `some` too inside a quantifier of its own, the reading is a function of the
- * indices themselves. `named` is its key wherever it is made, those parts put as places; `read`, of this reading.
+ * quantifier's range. Where a part that names one names `some` too inside a quantifier of its own, or where the
+ * caller asks it not to be read by value (`byValue`, a search's: `firstIndex` says why), the reading is a function
+ * of the indices themselves. `named` is its key wherever it is made, those parts put as places; `read`, of this reading.
  * `undefined` for an array with no identity.
  */
 const readingKey = (
@@ -882,6 +977,7 @@ const readingKey = (
   at: Bool,
   some: Arith,
   bounds: ReadonlyArray<Arith>,
+  byValue = true,
 ): { readonly read: string; readonly named: string; readonly args: ReadonlyArray<Expr> } | undefined => {
   if (arr.id === undefined) return undefined
   const z3 = L.u.z3
@@ -923,8 +1019,9 @@ const readingKey = (
     else whole = false
   }
   collect(term)
-  const by: ReadonlyArray<Expr> = whole ? args : bounds
-  const put: Array<[Expr, Expr]> = whole ? places : bounds.map((b, d): [Expr, Expr] => [b, z3.Int.const(`bound~${d}`)])
+  const value = whole && byValue
+  const by: ReadonlyArray<Expr> = value ? args : bounds
+  const put: Array<[Expr, Expr]> = value ? places : bounds.map((b, d): [Expr, Expr] => [b, z3.Int.const(`bound~${d}`)])
   const named = `${arr.id}:${termId(z3.substitute(term, ...put))}`
   return { read: `${named}@${by.map(termId).join(",")}`, named, args: by }
 }
@@ -965,6 +1062,27 @@ const isZero = (z3: Lowering["u"]["z3"], v: Val | undefined): boolean =>
   v !== undefined &&
   ((v.kind === "int" && v.origin === "count" && isLiteral(z3, v.term, 0)) ||
     (v.kind === "num" && v.int !== undefined && isLiteral(z3, v.int, 0) && isLiteral(z3, v.cls, NUM.finite)))
+
+/**
+ * The array `parts` are, one after another, `length` long: element `i` the part's whose range holds it, below the next
+ * part's offset and not in an earlier part. Of more than one part, it keeps them (`parts`).
+ */
+const joined = (
+  L: Lowering,
+  parts: NonNullable<Extract<Val, { kind: "array" }>["parts"]>,
+  length: Arith,
+  e: ts.Node,
+): Extract<Val, { kind: "array" }> => ({
+  kind: "array",
+  length,
+  ...(parts.length > 1 ? { parts } : {}),
+  elem: memoElems((i) => {
+    const here = (k: number): Val => parts[k]!.part.elem(i.sub(parts[k]!.offset))
+    let v = here(parts.length - 1)
+    for (let k = parts.length - 2; k >= 0; k--) v = ite(L.u, i.lt(parts[k + 1]!.offset), here(k), v, e)
+    return v
+  }),
+})
 
 /** An array literal: its items and the elements of what it spreads, in order. */
 export const arrayLiteral = (L: Lowering, e: ts.ArrayLiteralExpression, env: Env): Val => {
@@ -1035,20 +1153,13 @@ export const arrayLiteral = (L: Lowering, e: ts.ArrayLiteralExpression, env: Env
   // A spread alone copies its keys, each still once.
   const only = parts.length === 1 ? parts[0]! : undefined
   const keyed = only !== undefined && "spread" in only ? only.spread.keyed : undefined
+  const joinedOf = parts.map((p, k) => ({
+    offset: offsets[k]!,
+    part: "item" in p ? ({ kind: "array", length: z3.Int.val(1), size: 1, maxSize: 1, elem: () => p.item } as const) : p.spread,
+  }))
   return {
-    kind: "array",
-    length,
+    ...joined(L, joinedOf, length, e),
     ...(maxSize === undefined ? {} : { maxSize }),
     ...(keyed === undefined ? {} : { keyed }),
-    elem: memoElems((i) => {
-      // Element i is the part's whose range holds it: below the next part's offset, and not in an earlier part.
-      const here = (k: number): Val => {
-        const p = parts[k]!
-        return "item" in p ? p.item : p.spread.elem(i.sub(offsets[k]!))
-      }
-      let v = here(parts.length - 1)
-      for (let k = parts.length - 2; k >= 0; k--) v = ite(u, i.lt(offsets[k + 1]!), here(k), v, e)
-      return v
-    }),
   }
 }

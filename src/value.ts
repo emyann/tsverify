@@ -145,6 +145,12 @@ export type Val =
        * the term of that array's element `i`, so a fold of it is read as the same fold of that array, below `end`.
        */
       readonly prefixOf?: { readonly of: Extract<Val, { kind: "array" }>; readonly end: Arith }
+      /**
+       * Of an array the code joins of others (`[...xs, ...ys]`, and a `.map` of one): the arrays it is, one after
+       * another, each from its place (`offset`). Element `offset + j` is element `j` of the part, so a `.some` or an
+       * `.every` of it is read as one of each part (`arrayMethod`), each element the part's own term.
+       */
+      readonly parts?: ReadonlyArray<{ readonly offset: Arith; readonly part: Extract<Val, { kind: "array" }> }>
       /** Of an array a loop builds, as one pass sees it: what the pass pushed onto it, each under its branch (`exec.ts`). */
       readonly pushes?: {
         readonly base: Extract<Val, { kind: "array" }>
