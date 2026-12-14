@@ -142,6 +142,10 @@ reads `.flatMap` exactly too: each element's part, in order, at a place counted 
 `.join` of none and one element (`""`, and the element itself), so a law about more is bounded at best, with the reason
 saying which call: `cells.join(",")` is known on the proof side only for none or one element.
 
+An array joined by spreads, `[...xs, ...ys]`, keeps its parts on the proof side: its `.map`, `.some` and `.every` by a
+callback that reads no index are each part's, so a law that every element of `xs` and `ys` is found in it finds each
+where it stands in its part.
+
 `.sort()` with no comparator orders strings by their code units, as JavaScript does: the search side picks each place's
 element and holds them in order, and the proof side reads the result as the same elements rearranged, in order.
 
@@ -152,21 +156,26 @@ and every element the predicate holds of is kept, so a law that each passing ele
 
 It counts them exactly too, and one count is shared by every count of the same array by the same condition: the code's
 `.filter(p).length` and a law's, a `.flatMap` whose callback gives none or one element (`(x) => (p(x) ? [x] : [])`,
-read as a filter by whether it gives one), and the count of a prefix, `xs.slice(0, i)`, filtered by `p`. The prefix's
+read as a filter by whether it gives one, where it is read outside a callback), and the count of a prefix, `xs.slice(0, i)`, filtered by `p`. The prefix's
 count is known to step by one at each element `p` holds of, which is what a loop that counts as it goes needs of its
 invariant, `n === xs.slice(0, i).filter((x) => p(x)).length`. A count by another condition, or of another array, is not
 compared with it: a law `output === xs.filter((x) => q(x)).length` of code that counts by `p` is bounded, its reason
 naming the call, even where `p` and `q` agree. Write both counts with the same condition, of the same array. A model
 of the proof side is still no counterexample: counterexamples come from the search side.
 
-A fold or a search read inside a callback (`.some`, `.every`, `.flatMap`) is one for each value its condition reads
-of the outer element, so the code's and a law's, read at two elements of the same value, are the same.
+A filter read inside a callback (`.some`, `.every`, `.flatMap`) is one for each value its condition reads of the outer
+element, so the code's and a law's, read at two elements of the same value, are the same; a search there (`.find`,
+`.findIndex`) is one for each outer element. A `.flatMap` of none or one element each read inside a callback (the names
+under each heading a `.flatMap` builds) is read as any `.flatMap` is, and an object or an array it keeps is, where read,
+the one the callback made, so its count is the one the code tested.
 
 An `.every((y, j) => j >= i || R)`, or `i <= j || R`, with `i` read of neither parameter, says that `R` holds at every
-index below `i`. The proof side reads it as where `R` first fails, if anywhere, being at `i` or later, which gives the
+index below `i`. In the code, the proof side reads it as where `R` first fails, if anywhere, being at `i` or later, which gives the
 solver the first index it does not find of the first form: each element where it first stands,
 `xs.flatMap((x, i) => (xs.every((y, j) => j >= i || y !== x) ? [x] : []))`, is proved to list every element, and so is
-`xs.flatMap((x, i) => (xs.findIndex((y) => y === x) === i ? [x] : []))`.
+`xs.flatMap((x, i) => (xs.findIndex((y) => y === x) === i ? [x] : []))`. In a spec, a `requires` or a law, it is read as
+every `.every` is: a `requires` that each element stands once,
+`xs.every((x, i) => xs.every((y, j) => j >= i || y !== x))`, is then a fact of every pair.
 
 ### Collections
 
