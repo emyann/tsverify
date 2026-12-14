@@ -161,7 +161,11 @@ is its array only to a filter: read any other way (`.includes`, `.some`, `.every
 prefix's count is known to step by one at each element `p` holds of, which is what a loop that counts as it goes needs
 of its invariant, `n === xs.slice(0, i).filter((x) => p(x)).length`; a count no prefix reads is known from the elements
 kept alone, not stepped at each element. A filter of an array the code makes (a `.map`'s, `Object.keys(o)`) is one
-for each time it is written: two counts of it are not compared. A count by another condition, or of another array, is not
+for each time it is written inside a callback: two counts of it there are not compared. Outside any callback, and inside
+another filter's or search's own condition, two filters of it by the same condition are one (`Object.keys(o).filter(p)`
+written twice). Two searches of such an array by the same condition are one only inside another filter's or search's
+own condition (the entries of `step.routes`, searched in each of two such filters), and never of a map or a `Set` the
+code builds. A count by another condition, or of another array, is not
 compared with it: a law `output === xs.filter((x) => q(x)).length` of code that counts by `p` is bounded, its reason
 naming the call, even where `p` and `q` agree. Write both counts with the same condition, of the same array. A model
 of the proof side is still no counterexample: counterexamples come from the search side.
@@ -170,7 +174,8 @@ A filter read inside a callback (`.some`, `.every`, `.flatMap`) is one for each 
 element, so the code's and a law's, read at two elements of the same value, are the same; a search there (`.find`,
 `.findIndex`) is one for each outer element. A `.flatMap` of none or one element each read inside a callback (the names
 under each heading a `.flatMap` builds) is read as any `.flatMap` is, and an object or an array it keeps is, where read,
-the one the callback made, so its count is the one the code tested.
+the one the callback made, so its count is the one the code tested. Each element it gives is placed in it, said of each
+element alone, so a law that an element of a row is in it (`m.aliases.includes(r.value)`) finds it there.
 
 An `.every((y, j) => j >= i || R)`, or `i <= j || R`, with `i` read of neither parameter, says that `R` holds at every
 index below `i`. In the code, the proof side reads it as where `R` first fails, if anywhere, being at `i` or later, which gives the

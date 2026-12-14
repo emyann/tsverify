@@ -108,12 +108,20 @@ export interface Lowering extends Typing {
    * there, so its own laws are taken there and nowhere else. `true` outside any.
    */
   callGuard: Bool
-  /** Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index. */
+  /**
+   * Searches of an array by a predicate, by the array's identity and the predicate's term: the same search, the same index.
+   * An array with no identity is keyed so only where every open quantifier is a reading's own (`readingIndices`).
+   */
   readonly searches: Map<string, Search>
   /** Filters of an array by a predicate on the proof side, keyed as `searches` are: the same filter, the same count. */
   readonly filters: Map<string, Filtered>
   /** The name of the functions of a search or a filter, by its key with the open quantifier indices put as their places. */
   readonly named: Map<string, string>
+  /**
+   * The indices a filter or a search binds to read its condition at each element (`filtered`, `firstIndex`), by `termId`,
+   * which keeps each alive: a freed one's id would be another's, a law's index read as a reading's own.
+   */
+  readonly readingIndices: Set<string>
   readonly trust: Trust
   /** The mode of the code being lowered now. */
   mode: Mode
@@ -186,6 +194,7 @@ export const lowering = (typing: Typing, adapters: ReadonlyArray<Adapter>, trust
   searches: new Map(),
   filters: new Map(),
   named: new Map(),
+  readingIndices: new Set(),
   trust,
   mode: "exec",
   exact: undefined,
