@@ -221,8 +221,24 @@ const oneKind = (t: Lowering, types: ReadonlyArray<ts.Type>): boolean => {
   )
 }
 
-/** A value of a union with no null or undefined left in it. */
+/**
+ * A value of a union with no null or undefined left in it: of those types on every run, as the facts made beside it say,
+ * and kept as such for `memberOf`.
+ */
 const present = (
+  t: Lowering,
+  members: ReadonlyArray<ts.Type>,
+  segments: ReadonlyArray<string>,
+  indices: ReadonlyArray<Arith>,
+  at: ts.Node,
+  path: string,
+): Val => {
+  const v = valueOf(t, members, segments, indices, at, path)
+  builtAs.set(v, members)
+  return v
+}
+
+const valueOf = (
   t: Lowering,
   members: ReadonlyArray<ts.Type>,
   segments: ReadonlyArray<string>,
@@ -243,7 +259,7 @@ const present = (
   }
   if (all(F.StringLike)) {
     const term = u.leaf(leaf, "str", indices) as never as ReturnType<typeof z3.String.val>
-    if (members.every((m) => m.isStringLiteral())) u.assume(z3.Or(...members.map((m) => term.eq(jsString(z3, m.value)))), indices)
+    if (members.every((m) => m.isStringLiteral())) u.assume(stringIn(t, term, members), indices)
     return { kind: "str", term }
   }
   if (all(F.NumberLike)) {
@@ -284,14 +300,12 @@ const present = (
     // Whether it is `-0`, a flag of its own: a zero, which only `Object.is` tells apart.
     const negZero = u.leaf([...segments, "~neg0"], "bool", indices) as never as Bool
     u.assume(z3.Implies(negZero, z3.And(cls.eq(NUM.finite), value.eq(0))), indices)
-    if (members.every((m) => m.isNumberLiteral()))
-      u.assume(z3.And(cls.eq(NUM.finite), z3.Or(...members.map((m) => value.eq(z3.Real.val(exactRational(m.value)))))), indices)
+    if (members.every((m) => m.isNumberLiteral())) u.assume(numberIn(t, cls, value, members), indices)
     return { kind: "num", cls, real: value, whole, int, negZero }
   }
   if (all(F.BigIntLike)) {
     const term = u.leaf(leaf, "int", indices, "bigint") as never as ReturnType<typeof z3.Int.val>
-    if (members.every((m) => m.flags & F.BigIntLiteral))
-      u.assume(z3.Or(...members.map((m) => term.eq(literalBigint(m as ts.BigIntLiteralType)))), indices)
+    if (members.every((m) => m.flags & F.BigIntLiteral)) u.assume(bigintIn(t, term, members), indices)
     return { kind: "int", origin: "bigint", term }
   }
   // Primitives of more than one kind (`boolean | "unsigned"`): which kind it is, and its value in each.
@@ -595,3 +609,181 @@ const dateOf = (t: Lowering, segments: ReadonlyArray<string>, indices: ReadonlyA
 }
 
 const literalBigint = (m: ts.BigIntLiteralType): bigint => (m.value.negative ? -1n : 1n) * BigInt(m.value.base10Value)
+
+/** Each value `present` made, by the members of the type it was made of: the facts made beside it hold it there on every run. */
+const builtAs = new WeakMap<Val, ReadonlyArray<ts.Type>>()
+
+/** Whether a string is one of the literals of `members`: the typing fact of an input of them, and a call's membership. */
+const stringIn = (t: Lowering, term: StrTerm, members: ReadonlyArray<ts.Type>): Bool =>
+  t.u.z3.Or(...members.map((m) => term.eq(jsString(t.u.z3, (m as ts.StringLiteralType).value))))
+
+/** Whether a number is one of the literals of `members`: finite, and equal to one. */
+const numberIn = (t: Lowering, cls: Arith, value: Arith, members: ReadonlyArray<ts.Type>): Bool => {
+  const z3 = t.u.z3
+  return z3.And(cls.eq(NUM.finite), z3.Or(...members.map((m) => value.eq(z3.Real.val(exactRational((m as ts.NumberLiteralType).value))))))
+}
+
+/** Whether a bigint is one of the literals of `members`. */
+const bigintIn = (t: Lowering, term: Arith, members: ReadonlyArray<ts.Type>): Bool =>
+  t.u.z3.Or(...members.map((m) => term.eq(literalBigint(m as ts.BigIntLiteralType))))
+
+/** How deep `memberOf` reads the fields of a record the code built before it cannot say. */
+const MEMBER_DEPTH = 3
+
+/**
+ * Whether the value `v` lies inside the type `type` on a run: `true` (Z3's) where it does on every run, a term where it
+ * does where that holds, and `undefined` where the verifier cannot say. Read from the value, never from the type the
+ * checker gives an expression, which is narrowed by the branch it is read on: a value `present` made is of its type on
+ * every run (the facts beside it say so), and any other is read by its kind, a literal union by the same fact an input of
+ * it is given, so the two are one term. The guard of a declared call's laws (`assumedCall`).
+ */
+export const memberOf = (t: Lowering, v: Val, type: ts.Type): Bool | undefined => within(t, v, membersOf(type), 0)
+
+const within = (t: Lowering, v: Val, members: ReadonlyArray<ts.Type>, depth: number): Bool | undefined => {
+  const { u, checker } = t
+  const z3 = u.z3
+  const yes = z3.Bool.val(true)
+  const no = z3.Bool.val(false)
+  if (members.some((m) => m.flags & (F.Unknown | F.Any) || isFree(checker, m))) return yes
+  const made = builtAs.get(v)
+  if (made !== undefined && made.every((m) => fits(t, m, members))) return yes
+  const admitsNull = members.some((m) => m.flags & F.Null)
+  const admitsUndefined = members.some((m) => m.flags & (F.Undefined | F.Void))
+  const rest = members.filter((m) => !(m.flags & (F.Null | F.Undefined | F.Void)))
+  switch (v.kind) {
+    case "nullish":
+      return z3.Bool.val(v.which === "null" ? admitsNull : admitsUndefined)
+    case "maybe": {
+      if (v.value === undefined) return undefined
+      const inner = within(t, v.value, rest, depth)
+      if (inner === undefined) return undefined
+      return all(t, [
+        admitsNull || z3.isFalse(v.isNull) ? yes : z3.Not(v.isNull),
+        admitsUndefined || z3.isFalse(v.isUndefined) ? yes : z3.Not(v.isUndefined),
+        z3.isTrue(inner) ? yes : z3.Implies(z3.Not(z3.Or(v.isNull, v.isUndefined)), inner),
+      ])
+    }
+    case "str": {
+      const of = rest.filter((m) => m.flags & F.StringLike)
+      if (of.some((m) => m.flags & F.String)) return yes
+      if (of.length === 0) return no
+      return of.every((m) => m.isStringLiteral()) ? stringIn(t, v.term, of) : undefined
+    }
+    case "num": {
+      const of = rest.filter((m) => m.flags & F.NumberLike)
+      if (of.some((m) => m.flags & F.Number)) return yes
+      if (of.length === 0) return no
+      return of.every((m) => m.isNumberLiteral()) ? numberIn(t, v.cls, v.real, of) : undefined
+    }
+    case "int": {
+      if (v.origin === "bigint") {
+        const of = rest.filter((m) => m.flags & F.BigIntLike)
+        if (of.some((m) => m.flags & F.BigInt)) return yes
+        if (of.length === 0) return no
+        return of.every((m) => m.flags & F.BigIntLiteral) ? bigintIn(t, v.term, of) : undefined
+      }
+      // A count: a whole number, never `-0`.
+      const of = rest.filter((m) => m.flags & F.NumberLike)
+      if (of.some((m) => m.flags & F.Number)) return yes
+      if (of.length === 0) return no
+      if (!of.every((m) => m.isNumberLiteral())) return undefined
+      const whole = of.map((m) => m.value).filter((n) => Number.isInteger(n))
+      return whole.length === 0 ? no : z3.Or(...whole.map((n) => v.term.eq(n)))
+    }
+    case "bool": {
+      const of = rest.filter((m) => m.flags & F.BooleanLike).map((m) => checker.typeToString(m))
+      const yesTrue = of.some((n) => n === "true" || n === "boolean")
+      const yesFalse = of.some((n) => n === "false" || n === "boolean")
+      return yesTrue && yesFalse ? yes : yesTrue ? v.term : yesFalse ? z3.Not(v.term) : no
+    }
+    case "mixed": {
+      const each: Array<Bool> = []
+      for (const p of v.parts) {
+        const m = within(t, p.value, members, depth)
+        if (m === undefined) return undefined
+        each.push(z3.isTrue(m) ? v.tag.eq(p.tag) : z3.And(v.tag.eq(p.tag), m))
+      }
+      return each.length === 0 ? no : z3.Or(...each)
+    }
+    case "record": {
+      if (v.split !== undefined) {
+        const a = within(t, v.split.a, members, depth)
+        const b = within(t, v.split.b, members, depth)
+        if (a === undefined || b === undefined) return undefined
+        return z3.isTrue(a) && z3.isTrue(b) ? yes : z3.If(v.split.cond, a, b)
+      }
+      // A map the code built, or a dictionary it was not given: what it holds is not read here.
+      if (v.table !== undefined || v.entries !== undefined || depth >= MEMBER_DEPTH) return undefined
+      const objects = rest.filter(
+        (m) =>
+          ((m.flags & F.Object) !== 0 || (m.isIntersection() && m.types.every((x) => (x.flags & F.Object) !== 0))) &&
+          !checker.isArrayType(m) &&
+          !checker.isTupleType(m) &&
+          m.getCallSignatures().length === 0,
+      )
+      // Of primitives only, no record is one of them.
+      if (objects.length === 0)
+        return rest.every((m) => m.flags & (F.BooleanLike | F.StringLike | F.NumberLike | F.BigIntLike)) ? no : undefined
+      const each: Array<Bool> = []
+      for (const o of objects) {
+        if (checker.getIndexInfosOfType(o).length > 0) return undefined
+        const facts: Array<Bool> = []
+        for (const p of checker.getPropertiesOfType(o)) {
+          const optional = (p.flags & ts.SymbolFlags.Optional) !== 0
+          let field: Val | undefined
+          try {
+            field = v.field(p.name)
+          } catch (err) {
+            if (err instanceof Unsupported) return undefined
+            throw err
+          }
+          if (field === undefined) {
+            if (optional) continue
+            return undefined
+          }
+          const pt = membersOf(checker.getTypeOfSymbol(p))
+          const m = within(t, field, optional ? [...pt, checker.getUndefinedType()] : pt, depth + 1)
+          if (m === undefined) return undefined
+          facts.push(m)
+        }
+        each.push(all(t, facts))
+      }
+      return each.some((m) => z3.isTrue(m)) ? yes : z3.Or(...each)
+    }
+    default:
+      return undefined
+  }
+}
+
+/** The conjunction of `facts`, `true` itself where each is. */
+const all = (t: Lowering, facts: ReadonlyArray<Bool>): Bool => {
+  const z3 = t.u.z3
+  const left = facts.filter((f) => !z3.isTrue(f))
+  return left.length === 0 ? z3.Bool.val(true) : left.length === 1 ? left[0]! : z3.And(...left)
+}
+
+/**
+ * Whether every value of the type `m` lies inside one of `members`: assignable to it, or a dictionary or an array whose
+ * values do, the parameter's own type parameters taking anything.
+ */
+const fits = (t: Lowering, m: ts.Type, members: ReadonlyArray<ts.Type>): boolean => {
+  const { checker } = t
+  if (m.flags & (F.Null | F.Undefined | F.Void)) return members.some((x) => x.flags & m.flags)
+  return members.some((x) => {
+    if (x.flags & (F.Unknown | F.Any) || isFree(checker, x) || checker.isTypeAssignableTo(m, x)) return true
+    if (checker.isArrayType(m) && checker.isArrayType(x)) {
+      const [a] = checker.getTypeArguments(m as ts.TypeReference)
+      const [b] = checker.getTypeArguments(x as ts.TypeReference)
+      return a !== undefined && b !== undefined && membersOf(a).every((e) => fits(t, e, membersOf(b)))
+    }
+    const dm = dictionaryValue(checker, m)
+    const dx = dictionaryValue(checker, x)
+    return dm !== undefined && dx !== undefined && membersOf(dm).every((e) => fits(t, e, membersOf(dx)))
+  })
+}
+
+/** The value type of a dictionary, `Record<string, T>`: keyed by any string, with no property of its own. */
+const dictionaryValue = (checker: ts.TypeChecker, type: ts.Type): ts.Type | undefined => {
+  if (checker.getPropertiesOfType(type).length > 0 || type.getCallSignatures().length > 0) return undefined
+  return checker.getIndexInfosOfType(type).find((info) => info.keyType.flags & F.String)?.type
+}

@@ -307,8 +307,8 @@ describe("a function that implements a spec", () => {
   })
 
   it("a pure declared function over a parameter that may be undefined keeps its laws on both branches it is called on", async () => {
-    // Its argument is not a bare primitive, so each call takes its laws only where it runs: the second, served by the
-    // first's result, takes them again where it runs.
+    // Its argument is the input itself, inside the parameter's type on every run: the laws are taken wherever, and the
+    // second call, served by the first's result, needs nothing again. Where that cannot be said, the test below.
     const dir = projectOf({
       "use.ts":
         `import { assume, contract } from "@emyann/tsverify"\n\n` +
@@ -347,6 +347,118 @@ describe("a function that implements a spec", () => {
       const seven = v.laws.find((l) => l.name === "seven")
       assert.equal(seven?.status, "counterexample")
       assert.ok(seven?.args?.[0] !== 1 && seven?.args?.[0] !== 2)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  // A part over string literals whose two laws contradict each other outside them: taken where its argument is not one of
+  // them, they would assume `false` there.
+  const literalPart =
+    `const partSpec = spec<(s: "a" | "b") => bigint>({\n  ensures: {\n` +
+    `    one: ({ input: [s], output }) => s === "a" || s === "b" || output === 1n,\n` +
+    `    two: ({ input: [s], output }) => s === "a" || s === "b" || output === 2n,\n  },\n})\n` +
+    `export type PartSpec = typeof partSpec\n` +
+    `export const part: Implementation<PartSpec> = (s) => (s === "a" ? 1n : 2n)\n\n`
+
+  it("a part over string literals assumes nothing outside them: taken only on the branch that calls it", async () => {
+    const dir = projectOf({
+      "use.ts":
+        `import { contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        literalPart +
+        `export const whole = (s: string): bigint => (s === "a" || s === "b" ? part(s) : 0n)\n` +
+        `export const wholeSeven = contract(whole, { ensures: { seven: ({ input: [s], output }) => s === "a" || s === "b" || output === 7n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeSeven")
+      const seven = v.laws.find((l) => l.name === "seven")
+      assert.equal(seven?.status, "counterexample", JSON.stringify(seven?.reason))
+      assert.ok(seven?.args?.[0] !== "a" && seven?.args?.[0] !== "b")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a part over string literals called inside a quantifier assumes nothing of the elements outside them", async () => {
+    // Taken of every element, the part's laws would make an element outside the literals impossible.
+    const dir = projectOf({
+      "use.ts":
+        `import { contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        literalPart +
+        `export const whole = (xs: readonly string[]): bigint => (xs.every((x) => (x === "a" || x === "b" ? part(x) >= 0n : true)) ? 0n : 1n)\n` +
+        `export const wholeOnly = contract(whole, {\n` +
+        `  ensures: { onlyLiterals: ({ input: [xs], output }) => xs.every((x) => x === "a" || x === "b") || output === 7n },\n})\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeOnly")
+      const only = v.laws.find((l) => l.name === "onlyLiterals")
+      assert.equal(only?.status, "counterexample", JSON.stringify(only?.reason))
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a part over a field of a narrowed union assumes nothing on the other member", async () => {
+    // The field is a string on every run, of the part's literals only at kind "a".
+    const dir = projectOf({
+      "use.ts":
+        `import { contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        `type Shape = { readonly kind: "a"; readonly tag: "x" | "y" } | { readonly kind: "b"; readonly tag: string }\n` +
+        `const partSpec = spec<(t: "x" | "y") => bigint>({\n  ensures: {\n` +
+        `    one: ({ input: [t], output }) => t === "x" || t === "y" || output === 1n,\n` +
+        `    two: ({ input: [t], output }) => t === "x" || t === "y" || output === 2n,\n  },\n})\n` +
+        `export type PartSpec = typeof partSpec\n` +
+        `export const part: Implementation<PartSpec> = (t) => (t === "x" ? 1n : 2n)\n\n` +
+        `export const whole = (s: Shape): bigint => (s.kind === "a" ? part(s.tag) : 0n)\n` +
+        `export const wholeSeven = contract(whole, { ensures: { seven: ({ input: [s], output }) => s.kind === "a" || s.tag === "x" || s.tag === "y" || output === 7n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeSeven")
+      const seven = v.laws.find((l) => l.name === "seven")
+      assert.equal(seven?.status, "counterexample", JSON.stringify(seven?.reason))
+      assert.equal((seven?.args?.[0] as { kind?: string } | undefined)?.kind, "b")
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a pure declared function over string literals called with one narrowed argument on two branches keeps its laws on both", async () => {
+    const dir = projectOf({
+      "use.ts":
+        `import { assume, contract } from "@emyann/tsverify"\n\n` +
+        `export const f = (s: "a" | "b"): bigint => (s === "a" ? 1n : 2n)\n` +
+        `export const fAssumed = assume(f, { pure: true, ensures: { positive: ({ output }) => output > 0n } })\n` +
+        `export const both = (c: boolean, s: string): bigint => (s !== "a" && s !== "b" ? 1n : c ? f(s) : f(s))\n` +
+        `export const bothPositive = contract(both, { ensures: { positive: ({ output }) => output > 0n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "bothPositive")
+      assert.deepEqual(
+        v.laws.map((l) => [l.name, l.status]),
+        [["positive", "proved"]],
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a pure declared function whose argument the verifier cannot say is inside its parameter keeps its laws on both branches", async () => {
+    // Whether a string the code builds is of a template literal type is not said: each call takes the laws where it runs,
+    // and the second, served by the first's result, takes them again where it runs.
+    const dir = projectOf({
+      "use.ts":
+        `import { assume, contract } from "@emyann/tsverify"\n\n` +
+        `export const f = (s: \`x-\${string}\`): bigint => BigInt(s.length)\n` +
+        `export const fAssumed = assume(f, { pure: true, ensures: { nonNegative: ({ output }) => output >= 0n } })\n` +
+        `export const both = (c: boolean, y: string): bigint => {\n  const t = \`x-\${y}\` as const\n  return c ? f(t) : f(t)\n}\n` +
+        `export const bothNonNegative = contract(both, { ensures: { nonNegative: ({ output }) => output >= 0n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "bothNonNegative")
+      assert.deepEqual(
+        v.laws.map((l) => [l.name, l.status]),
+        [["nonNegative", "proved"]],
+      )
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }

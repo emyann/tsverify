@@ -4,9 +4,9 @@ import type { Bool } from "z3-solver"
 import { computationCall } from "../computation.ts"
 import { runOf, truthy } from "../ops.ts"
 import { purityOf } from "../purity.ts"
-import { symbolicOf } from "../symbolic.ts"
-import { type AssumedFn, coveringViews } from "../trust.ts"
-import { type Env, type FunctionNode, Unsupported, type Val, identity, termId } from "../value.ts"
+import { memberOf, symbolicOf } from "../symbolic.ts"
+import { type AssumedFn, type View, coveringViews } from "../trust.ts"
+import { type Env, type FunctionNode, UNDEFINED, Unsupported, type Val, identity, termId } from "../value.ts"
 import { EMPTY, type Lowering, Unread, inSpec, lowerCall, lowerExpr, member, namespaceMember, optionally, under } from "../lower.ts"
 import { roundedQuotient, standard } from "./library.ts"
 import { arrayMethod } from "./arrays.ts"
@@ -107,9 +107,10 @@ export const assumedFn = (L: Lowering, a: AssumedFn): Val => ({
  */
 const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts.Node): Val => {
   const { u, checker } = L
-  // The branches that reach the call: its laws are taken there and nowhere else. Elsewhere its arguments may lie outside
-  // the types its views were chosen by, where the laws may contradict each other and assume `false`. A call written in
-  // another declared call's law runs only where that call runs (`callGuard`), whatever branch of the law reads it.
+  // The branches that reach the call: where the verifier cannot say whether its arguments lie inside a view's parameter
+  // types, the view's laws are taken there and nowhere else. Elsewhere the arguments may lie outside the types the views
+  // were chosen by, where the laws may contradict each other and assume `false`. A call written in another declared
+  // call's law runs only where that call runs (`callGuard`), whatever branch of the law reads it.
   const reached = u.z3.isTrue(L.callGuard) ? L.guard : u.z3.And(L.callGuard, L.guard)
   if (L.mode === "spec" && !a.pure)
     throw new Unsupported(
@@ -152,10 +153,19 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   // Inside a quantifier the result depends on the bound index, as the arguments may: one constant for every element
   // would claim the function constant over them.
   const indices = u.openBounds()
-  // Where no run's argument can lie outside its views' parameter types, the laws cannot contradict each other on any run,
-  // and are taken everywhere, as before the call guard: a guard Z3 has to search costs it far more (d807de2).
-  const everyRun = takenWhole(L, views, args)
-  const where = (fact: Bool): Bool => (everyRun || u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
+  // A view's laws hold of every argument inside its parameter types, so they are taken wherever the arguments lie there,
+  // reached or not: a predicate over the values (`memberOf`), `true` where they do on every run, and so no guard Z3 has
+  // to search, which costs it far more than the facts (d807de2). Where it cannot be said, the path that reaches the call.
+  const onPath = (fact: Bool): Bool => (u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
+  const guardOf = (v: View): Bool | undefined => {
+    const each: Array<Bool> = []
+    for (let k = 0; k < v.params.length; k++) {
+      const m = memberOf(L, args[k] ?? UNDEFINED, v.params[k]!)
+      if (m === undefined) return undefined
+      if (!u.z3.isTrue(m)) each.push(m)
+    }
+    return each.length === 0 ? u.z3.Bool.val(true) : each.length === 1 ? each[0]! : u.z3.And(...each)
+  }
   const ids = boundArgs(L, a, args, at).map(identity)
   const key =
     a.pure && ids.every((i) => i !== undefined)
@@ -164,7 +174,7 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   const known = key === undefined ? undefined : L.opaque.get(key)
   if (known !== undefined) {
     // The same result at another site: its laws, assumed where the first site ran, are assumed where this one runs too.
-    for (const law of L.opaqueLaws.get(key!) ?? []) u.assume(where(law), indices)
+    for (const law of L.opaqueLaws.get(key!) ?? []) u.assume(onPath(law), indices)
     return known
   }
   const result = symbolicOf(
@@ -188,6 +198,8 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
       // conjunction assumed after every fact the reading made says the same, and costs Z3's search far more (d807de2).
       const everywhere = u.z3.Bool.val(true)
       for (const v of views) {
+        const inside = u.z3.isTrue(reached) ? reached : guardOf(v)
+        const where = (fact: Bool): Bool => (inside === undefined ? onPath(fact) : u.z3.isTrue(inside) ? fact : u.z3.Implies(inside, fact))
         // An implementation's laws are what its spec proves, which is nothing where the spec's `requires` fails.
         let pre: Bool | undefined
         try {
@@ -204,7 +216,8 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
             const holds = under(L, pre ?? everywhere, () => truthy(u, lowerCall(L, law.law, EMPTY, [runOf(u, at, args, result)], law.law)))
             const fact = pre === undefined ? holds : u.z3.Implies(pre, holds)
             u.assume(where(fact), indices)
-            laws.push(fact)
+            // Kept for a site the memo serves only where taken on the path: the same arguments lie inside the same types.
+            if (inside === undefined) laws.push(fact)
           } catch (err) {
             if (!(err instanceof Unsupported)) throw err
             throw new Unsupported(`the law \`${law.name}\` of \`${a.name}\` (${v.where}) cannot be read: ${err.message}`, at)
@@ -216,39 +229,6 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
     L.assuming.pop()
     L.callGuard = outer
   }
-  if (key !== undefined && laws.length > 0 && !everyRun) L.opaqueLaws.set(key, laws)
+  if (key !== undefined && laws.length > 0) L.opaqueLaws.set(key, laws)
   return result
-}
-
-/**
- * Whether each argument is a value of one primitive sort on every run (a number, a string, a boolean, a bigint) and each
- * covering view's parameter at its place is that whole sort: no literal, no union, nothing optional. Then no run's argument
- * lies outside the types the views were chosen by, whatever branch made it.
- */
-const takenWhole = (L: Lowering, views: ReturnType<typeof coveringViews>, args: ReadonlyArray<Val>): boolean => {
-  const F = ts.TypeFlags
-  const sortOf = (t: ts.Type): string | undefined =>
-    t.flags === F.Number
-      ? "number"
-      : t.flags === F.String
-        ? "string"
-        : t.flags === F.BigInt
-          ? "bigint"
-          : L.checker.typeToString(t) === "boolean" && (t.flags & F.Boolean) !== 0
-            ? "boolean"
-            : undefined
-  const sorts = args.map((x) =>
-    x.kind === "num"
-      ? "number"
-      : x.kind === "int"
-        ? x.origin === "bigint"
-          ? "bigint"
-          : "number"
-        : x.kind === "str"
-          ? "string"
-          : x.kind === "bool"
-            ? "boolean"
-            : undefined,
-  )
-  return views.every((v) => v.params.length === args.length && sorts.every((s, k) => s !== undefined && sortOf(v.params[k]!) === s))
 }
