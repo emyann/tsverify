@@ -1,6 +1,6 @@
 // Thirteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
-// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.1 leaves 20 of them bounded or unknown, each
-// a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
+// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.1 left 20 of them bounded or unknown. Each
+// still unproved is a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
 // runs: its verdict is printed, and `ok … # TODO` says it is proved again. A law this release proves that stops being proved fails
 // the file. A bug planted in each function is refuted, so no proof is vacuous.
 import assert from "node:assert/strict"
@@ -25,20 +25,16 @@ type Pinned = {
   readonly plant: Plant
 }
 
-// The change each of the 20 bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
+// The change each todo bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
 // aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
+const NO_IDENTITY =
+  "5d93085, first index: a filter's count is one reading; a filter or search of an array with no identity (Object.keys, a dictionary's entries) is still a reading of its own at each read. Keyed by its condition (or a dictionary's entries by the dictionary's identity), it is proved again, and inheritedLabels' leftOutNamesEachRun (test/maps.test.ts) is bounded: each search of a map the code builds is then one function across its quantifiers"
+const FLATMAP_IN_A_QUANTIFIER =
+  "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap. Read there as a filter again (change (3) reverted; only where the callback reads the index; keyed by the callback's indices; only where a spec reads it), it is proved, and listedOf.eachIdOnce and theFirstRowsFacts are bounded: the filter's facts are assumed for every law of the function"
 const CALL_GUARD_PATH =
   "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it; its arguments, a record and the WiringChange union, are not of one primitive sort, so each call still takes its laws only where it runs"
-const ONE_FILTER = "5d93085, first index: a filter's count is one reading, shared by a .flatMap of none or one each and by a prefix's count"
-const FOLDS_IN_A_QUANTIFIER = "67274b3, first index: folds read inside a quantifier as one function of what they read there"
-const SEARCH_FOUND =
-  "5d93085, first index: a filter's count is one reading; proved again at 67274b3, and bounded again from 6c3e762: a search says whether it found one, and as a function for the readings inside each element"
-const SEARCH_BY_INDICES =
-  "817e342, its change (1), reverted alone proves it: a search inside a quantifier keyed by the quantifier's indices"
-const FLATMAP_IN_A_QUANTIFIER =
-  "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap"
 
 /** A todo's reason: the law's verdict on 0.10.1, the change it bisects to, and its row of bisection.md. */
 const row = (law: string, status: "bounded" | "unknown", cause: string) => `${status} on 0.10.1: ${cause} — bisection.md row ${law}`
@@ -48,7 +44,7 @@ const PINNED: readonly Pinned[] = [
     stem: "watch-changes",
     name: "watchChanges",
     laws: ["addedOnlyTheNew", "modifiedOnlyTheChanged", "deletedOnlyTheGone"],
-    todo: { modifiedOnlyTheChanged: row("watchChanges.modifiedOnlyTheChanged", "bounded", SEARCH_BY_INDICES) },
+    todo: {},
     plant: {
       what: "an object sent said ADDED",
       law: "addedOnlyTheNew",
@@ -72,19 +68,14 @@ const PINNED: readonly Pinned[] = [
     stem: "workflow-graph",
     name: "nodeOf",
     laws: ["namedByItsStep", "kindOfItsFile", "namesItsCard", "namesItsWorkflow", "onceForEachPart", "endsOnlyOnACondition"],
-    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", ONE_FILTER) },
+    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", NO_IDENTITY) },
     plant: { what: "a node named by its kind", law: "namedByItsStep", find: "  name: step.name,", replace: "  name: step.kind," },
   },
   {
     stem: "harness-needs",
     name: "harnessesOfRun",
     laws: ["aSessionStepsHarnessIsNeeded", "onlyAHarnessASessionRunsOn", "onlyAHarnessThatDeclaresNeeds", "eachOnce"],
-    todo: {
-      aSessionStepsHarnessIsNeeded: row("harnessesOfRun.aSessionStepsHarnessIsNeeded", "bounded", ONE_FILTER),
-      onlyAHarnessASessionRunsOn: row("harnessesOfRun.onlyAHarnessASessionRunsOn", "bounded", ONE_FILTER),
-      onlyAHarnessThatDeclaresNeeds: row("harnessesOfRun.onlyAHarnessThatDeclaresNeeds", "bounded", ONE_FILTER),
-      eachOnce: row("harnessesOfRun.eachOnce", "bounded", ONE_FILTER),
-    },
+    todo: {},
     plant: {
       what: "a script step's harness needed",
       law: "onlyAHarnessASessionRunsOn",
@@ -96,11 +87,7 @@ const PINNED: readonly Pinned[] = [
     stem: "harness-needs",
     name: "runsHoldingRemoval",
     laws: ["aRunThatNeedsItHolds", "onlyARunThatNeedsItHolds", "eachOnce"],
-    todo: {
-      aRunThatNeedsItHolds: row("runsHoldingRemoval.aRunThatNeedsItHolds", "bounded", ONE_FILTER),
-      onlyARunThatNeedsItHolds: row("runsHoldingRemoval.onlyARunThatNeedsItHolds", "bounded", ONE_FILTER),
-      eachOnce: row("runsHoldingRemoval.eachOnce", "bounded", ONE_FILTER),
-    },
+    todo: {},
     plant: {
       what: "every run named",
       law: "onlyARunThatNeedsItHolds",
@@ -112,7 +99,7 @@ const PINNED: readonly Pinned[] = [
     stem: "harness-needs",
     name: "upgradeCarries",
     laws: ["anActivatedHarnessMoves", "aBundledHarnessIsKept", "nothingThePersonNeverHad", "onlyAPinnedHarness", "eachOnce"],
-    todo: { eachOnce: row("upgradeCarries.eachOnce", "bounded", FOLDS_IN_A_QUANTIFIER) },
+    todo: {},
     plant: {
       what: "the bundled left behind",
       law: "aBundledHarnessIsKept",
@@ -159,7 +146,7 @@ const PINNED: readonly Pinned[] = [
       "theFirstAreShown",
       "shownInTheOrderHanded",
     ],
-    todo: { noHarnessShowsNone: row("picturesShown.noHarnessShowsNone", "bounded", ONE_FILTER) },
+    todo: {},
     plant: {
       what: "one more shown than a message shows",
       law: "asManyAsAMessageShows",
@@ -181,7 +168,7 @@ const PINNED: readonly Pinned[] = [
       "noOtherRepository",
       "onlySources",
     ],
-    todo: { dependencyOnlyBySwitch: row("offeredSkillFolders.dependencyOnlyBySwitch", "bounded", ONE_FILTER) },
+    todo: {},
     plant: {
       what: "another repository offered by its switch",
       law: "noOtherRepository",
@@ -193,7 +180,7 @@ const PINNED: readonly Pinned[] = [
     stem: "label-required",
     name: "labelsMissing",
     laws: ["everyMissingAnswered", "onlyRequiredAndAbsent", "eachKeyOnce", "saysWhatTheKeyTakes"],
-    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", ONE_FILTER) },
+    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", NO_IDENTITY) },
     plant: { what: "a key named twice answered twice", law: "eachKeyOnce", find: "[...new Set(keys)]", replace: "[...keys]" },
   },
   {
@@ -207,9 +194,7 @@ const PINNED: readonly Pinned[] = [
       "onlyAWordThatResolvesToIt",
       "theFirstRowsFacts",
     ],
-    todo: {
-      anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", FLATMAP_IN_A_QUANTIFIER),
-    },
+    todo: { anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", FLATMAP_IN_A_QUANTIFIER) },
     plant: { what: "a model named by its id", law: "theFirstRowsFacts", find: "name: first?.displayName ?? id,", replace: "name: id," },
   },
   {
@@ -250,11 +235,7 @@ const PINNED: readonly Pinned[] = [
       "takenWhereTheNameIsInTheWay",
       "takenWhereNothingElseIsOffered",
     ],
-    todo: {
-      addWhereAWrittenRoleIsBound: row("grantOfferOf.addWhereAWrittenRoleIsBound", "bounded", SEARCH_FOUND),
-      createWhereTheNameIsFree: row("grantOfferOf.createWhereTheNameIsFree", "bounded", SEARCH_FOUND),
-      takenWhereNothingElseIsOffered: row("grantOfferOf.takenWhereNothingElseIsOffered", "bounded", SEARCH_FOUND),
-    },
+    todo: {},
     plant: {
       what: "a covered call read as taken",
       law: "grantedWhereABoundRuleCovers",

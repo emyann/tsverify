@@ -547,10 +547,13 @@ const placeOf = (L: Lowering, st: State, e: ts.Expression): { readonly place: Pl
     }
     const f = lowerExpr(L, x.arguments[0]!, envOf(L, st))
     if (f.kind !== "fn") return undefined
-    const { found, k } = firstIndex(L, arr, (i) =>
+    // Whether it found one as the term of no quantifier (`has`), as `.findIndex` reads it: a place the code
+    // borrows (`const covering = grants.find(...)`) is read in every branch after it, where an existential would be
+    // a quantifier inside each branch's condition (Nemia's `grantOfferOf`, proved so at 67274b3).
+    const { has, k } = firstIndex(L, arr, (i) =>
       truthy(L.u, lowerCall(L, f.node, f.env, [arr.elem(i), { kind: "int", origin: "count", term: i }], x)),
     )
-    return { place: extend(base.place, { kind: "index", index: k }, x.getText()), isUndefined: z3.Not(found) }
+    return { place: extend(base.place, { kind: "index", index: k }, x.getText()), isUndefined: z3.Not(has) }
   }
   return undefined
 }
