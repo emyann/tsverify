@@ -57,7 +57,7 @@ A counterexample's `where names.get gave ""` is the part of w the model chose.
 | `packs/` | declarations of a library's functions, tested against the library (`@emyann/tsverify/packs/lodash`) |
 | `examples/` | the worked examples: a charge written against its spec, an order's status, an account's ledger and a withdrawal, a program calling lodash |
 | `src/project.ts` | the program (a file's text can be replaced or added in memory), diagnostics, a contract read from source |
-| `src/symbolic.ts` | any value of a TypeScript type, built lazily: a field becomes an unknown only when read |
+| `src/symbolic.ts` | any value of a TypeScript type, built lazily: a field becomes an unknown only when read; and whether a value lies inside a type (`memberOf`), the guard of a declared call's laws |
 | `src/lower.ts` | pure TypeScript to symbolic values, with JavaScript's semantics, and the branch each runs on, which a division's obligation holds on: the state of a lowering, names, members, conditions, operators and the dispatch of calls |
 | `src/lower/` | the rest of the lowering, a file to what it reads: `patterns`, `closures` (and the check of a closure kept for later), `calls`, `library` (`Math`, `Number`, `Object`, `Date`), `numbers`, `strings`, `arrays`, `records` |
 | `src/resolve.ts` | what a name refers to: its symbol, through an import or a shorthand property, and the function a declaration holds |
@@ -165,7 +165,7 @@ Verus sorts code into three modes. The same three are here, in TypeScript:
 | `proof`: lemmas, invariants, asserts | typed no-op calls in the program: `invariant(i => ...)`, `assert(() => ...)`, a lemma's call | each proved where it is written, then known; spec code inside |
 | `exec`: the compiled code | the program | |
 | `assume_specification`, `external_body` | `assume(fn, { pure, ensures? })` | trusted without proof, listed in every report |
-| a call takes the callee's `requires`/`ensures` | a call of an `Implementation<S>` takes `S` on the branch that makes it, or everywhere where each argument is a number, string, boolean or bigint its parameter takes whole, where `requires` holds | proved by the callee's own verification; its body read where `S` would lean on itself |
+| a call takes the callee's `requires`/`ensures` | a call of an `Implementation<S>` takes `S` wherever its arguments lie inside `S`'s parameter types, and on the branch that makes it where the verifier cannot say so of them, where `requires` holds | proved by the callee's own verification; its body read where `S` would lean on itself |
 | `vstd` | a pack (`@emyann/tsverify/packs/lodash`) a spec imports | tested against the real library |
 
 ## The core and its adapters

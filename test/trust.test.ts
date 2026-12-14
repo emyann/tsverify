@@ -307,8 +307,8 @@ describe("a function that implements a spec", () => {
   })
 
   it("a pure declared function over a parameter that may be undefined keeps its laws on both branches it is called on", async () => {
-    // Its argument is not a bare primitive, so each call takes its laws only where it runs: the second, served by the
-    // first's result, takes them again where it runs.
+    // Its argument is the input itself, inside the parameter's type on every run: the laws are taken wherever, and the
+    // second call, served by the first's result, needs nothing again. Where that cannot be said, the test below.
     const dir = projectOf({
       "use.ts":
         `import { assume, contract } from "@emyann/tsverify"\n\n` +
@@ -443,14 +443,14 @@ describe("a function that implements a spec", () => {
   })
 
   it("a pure declared function whose argument the verifier cannot say is inside its parameter keeps its laws on both branches", async () => {
-    // Whether an array the code builds holds only the literals is not said: each call takes the laws where it runs, and
-    // the second, served by the first's result, takes them again where it runs.
+    // Whether a string the code builds is of a template literal type is not said: each call takes the laws where it runs,
+    // and the second, served by the first's result, takes them again where it runs.
     const dir = projectOf({
       "use.ts":
         `import { assume, contract } from "@emyann/tsverify"\n\n` +
-        `export const f = (xs: readonly ("a" | "b")[]): bigint => BigInt(xs.length)\n` +
+        `export const f = (s: \`x-\${string}\`): bigint => BigInt(s.length)\n` +
         `export const fAssumed = assume(f, { pure: true, ensures: { nonNegative: ({ output }) => output >= 0n } })\n` +
-        `export const both = (s: boolean, x: "a" | "b"): bigint => {\n  const xs = [x]\n  return s ? f(xs) : f(xs)\n}\n` +
+        `export const both = (c: boolean, y: string): bigint => {\n  const t = \`x-\${y}\` as const\n  return c ? f(t) : f(t)\n}\n` +
         `export const bothNonNegative = contract(both, { ensures: { nonNegative: ({ output }) => output >= 0n } })\n`,
     })
     try {
