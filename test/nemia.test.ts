@@ -30,8 +30,6 @@ type Pinned = {
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
 const CALL_GUARD = "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it"
-const SEARCH_FOUND =
-  "5d93085, first index: a filter's count is one reading; proved again at 67274b3, and bounded again from 6c3e762: a search says whether it found one, and as a function for the readings inside each element"
 
 /** A todo's reason: the law's verdict on 0.10.1, the change it bisects to, and its row of bisection.md. */
 const row = (law: string, status: "bounded" | "unknown", cause: string) => `${status} on 0.10.1: ${cause} — bisection.md row ${law}`
@@ -232,11 +230,7 @@ const PINNED: readonly Pinned[] = [
       "takenWhereTheNameIsInTheWay",
       "takenWhereNothingElseIsOffered",
     ],
-    todo: {
-      addWhereAWrittenRoleIsBound: row("grantOfferOf.addWhereAWrittenRoleIsBound", "bounded", SEARCH_FOUND),
-      createWhereTheNameIsFree: row("grantOfferOf.createWhereTheNameIsFree", "bounded", SEARCH_FOUND),
-      takenWhereNothingElseIsOffered: row("grantOfferOf.takenWhereNothingElseIsOffered", "bounded", SEARCH_FOUND),
-    },
+    todo: {},
     plant: {
       what: "a covered call read as taken",
       law: "grantedWhereABoundRuleCovers",
