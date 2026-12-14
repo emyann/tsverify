@@ -117,8 +117,11 @@ export interface Lowering extends Typing {
   readonly filters: Map<string, Filtered>
   /** The name of the functions of a search or a filter, by its key with the open quantifier indices put as their places. */
   readonly named: Map<string, string>
-  /** The ids of the indices a filter or a search binds to read its condition at each element (`filtered`, `firstIndex`). */
-  readonly readingIndices: Set<number>
+  /**
+   * The indices a filter or a search binds to read its condition at each element (`filtered`, `firstIndex`), by `termId`,
+   * which keeps each alive: a freed one's id would be another's, a law's index read as a reading's own.
+   */
+  readonly readingIndices: Set<string>
   readonly trust: Trust
   /** The mode of the code being lowered now. */
   mode: Mode

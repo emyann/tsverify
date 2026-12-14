@@ -163,7 +163,9 @@ of its invariant, `n === xs.slice(0, i).filter((x) => p(x)).length`; a count no 
 kept alone, not stepped at each element. A filter of an array the code makes (a `.map`'s, `Object.keys(o)`) is one
 for each time it is written inside a callback: two counts of it there are not compared. Outside any callback, and inside
 another filter's or search's own condition, two filters of it by the same condition are one (`Object.keys(o).filter(p)`
-written twice), and so are two searches of a dictionary's entries there. A count by another condition, or of another array, is not
+written twice). Two searches of such an array by the same condition are one only inside another filter's or search's
+own condition (the entries of `step.routes`, searched in each of two such filters), and never of a map or a `Set` the
+code builds. A count by another condition, or of another array, is not
 compared with it: a law `output === xs.filter((x) => q(x)).length` of code that counts by `p` is bounded, its reason
 naming the call, even where `p` and `q` agree. Write both counts with the same condition, of the same array. A model
 of the proof side is still no counterexample: counterexamples come from the search side.

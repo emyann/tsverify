@@ -857,7 +857,7 @@ export const filtered = (
   const n = arr.length
   const bounds = u.openBounds()
   const some = read?.some ?? z3.Int.const(u.fresh("i"))
-  if (read === undefined) L.readingIndices.add(some.id())
+  if (read === undefined) L.readingIndices.add(termId(some))
   const inArr = (i: Arith) => z3.And(i.ge(0), i.lt(n))
   // Read at an index of every element, once: where the caller has read it so (`eachCall`), that read, what is known
   // of it said of every element there.
@@ -954,7 +954,7 @@ export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p:
   // Inside a quantifier the index is one per element the quantifier binds, and so are the facts that define it.
   const indices = u.openBounds()
   const some = z3.Int.const(u.fresh("i"))
-  L.readingIndices.add(some.id())
+  L.readingIndices.add(termId(some))
   const hasOne = elementwise(L, some, z3.And(some.ge(0), some.lt(arr.length)), () => p(some), true)
   // The same array searched by the same predicate twice (the code's `.find` and a law's) is one search (`readingKey`).
   // Inside a quantifier, a search is one of the quantifier's indices, not of the values it reads there: as a function
@@ -1028,7 +1028,7 @@ const readingKey = (
   bounds: ReadonlyArray<Arith>,
   byValue = true,
 ): { readonly read: string; readonly named: string; readonly args: ReadonlyArray<Expr> } | undefined => {
-  if (arr.id === undefined && !bounds.every((b) => L.readingIndices.has(b.id()))) return undefined
+  if (arr.id === undefined && !bounds.every((b) => L.readingIndices.has(termId(b)))) return undefined
   const z3 = L.u.z3
   const searched = z3.Int.const("searched~i")
   const term = z3.And(z3.substitute(at, [some, searched]) as Bool, z3.Int.const("length~n").eq(arr.length))
