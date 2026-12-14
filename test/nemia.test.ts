@@ -1,5 +1,5 @@
 // Fifteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
-// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.2 leaves 8 of them bounded or unknown; 6 still are. Each
+// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.2 leaves 8 of them bounded or unknown; 5 still are. Each
 // still unproved is a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
 // runs: its verdict is printed, and `ok … # TODO` says it is proved again. A law this release proves that stops being proved fails
 // the file. A bug planted in each function is refuted, so no proof is vacuous.
@@ -30,8 +30,6 @@ type Pinned = {
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again; or, proved at 817e342, the commit of the calls
 // fix (b997126, 1fe9295) or of gnk8's arrays (fa503c9 … a9b05d7) that first leaves it unproved, the probe that proves it again
 // undoing that commit's hunk on 0.10.2. bisection.md, the pull request's table, holds every law's verdict and time at each point.
-const FLATMAP_IN_A_QUANTIFIER =
-  "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap. Read there as a filter again (change (3) reverted; only where the callback reads the index; keyed by the callback's indices; only where a spec reads it), it is proved, and listedOf.eachIdOnce and theFirstRowsFacts are bounded: the filter's facts are assumed for every law of the function"
 const CALL_GUARD_PATH =
   "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it; its arguments, a record and the WiringChange union, are not of one primitive sort, so each call still takes its laws only where it runs"
 const EACH_LAW_UNDER_THE_GUARD =
@@ -196,7 +194,7 @@ const PINNED: readonly Pinned[] = [
       "onlyAWordThatResolvesToIt",
       "theFirstRowsFacts",
     ],
-    todo: { anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", "0.10.1", FLATMAP_IN_A_QUANTIFIER) },
+    todo: {},
     plant: { what: "a model named by its id", law: "theFirstRowsFacts", find: "name: first?.displayName ?? id,", replace: "name: id," },
   },
   {

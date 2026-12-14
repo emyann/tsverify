@@ -474,14 +474,15 @@ export const arrayMethod = (L: Lowering, read: Extract<Val, { kind: "array" }>, 
       // Inside a quantifier (a callback's, a law's), not: as a filter there, its kept places, their order and their rank
       // are said again of every element the quantifier binds, and outweigh whatever the law asks (Nemia's
       // `settingsShown`, fixtures/inspector.ts, whose headings each filter the settings by their group). Its count and
-      // its elements are read as any `.flatMap`'s, and a kept one read where it is kept by substitution (`placed`).
+      // its elements are read as any `.flatMap`'s, and a kept one read where it is kept by substitution (`placed`); and the
+      // one each gives placed in it, said of each index alone (`flatExact`'s `atMostOne`), so a law at a row finds it.
       const seg = segment(each!)
       if (seg.maxSize !== undefined && seg.maxSize <= 1 && u.openBounds().length === 0) {
         const given = seg.elem(z3.Int.val(0))
         const anew = (k: Arith) => segment(k).elem(z3.Int.val(0))
         return filterOf(one, (k) => placed(z3, given, each!, k, () => anew(k)) ?? anew(k), { some: each!, result: one(each!) })
       }
-      return flatExact(L, arr.length, segment)
+      return flatExact(L, arr.length, segment, seg.maxSize !== undefined && seg.maxSize <= 1)
     }
     case "filter": {
       // The kept elements, in order. Written out (the search side, and an array of known bound), exactly: element k is
@@ -592,6 +593,15 @@ const sorted = (L: Lowering, arr: Extract<Val, { kind: "array" }>, at: ts.Node):
 }
 
 /**
+ * The weight of `flatExact`'s placement of the one element of an array of none or one: Z3's eager threshold
+ * (`qi.eager_threshold`, 10), an instance's cost being its quantifier's weight and the generation of the term it is
+ * matched at. So it is said at once of a term the query holds as written (generation 0), and of one a quantifier made
+ * only once nothing else is left. Of Nemia's `listedOf`, 6 to 10 prove every law; at 3 or less, `eachIdOnce` and
+ * `theFirstRowsFacts` are bounded, and at 14 or more, `anAliasNamesItsModel`.
+ */
+const PLACED_WEIGHT = 10
+
+/**
  * The elements of `n` arrays one after another, as `.flatMap` joins its callback's, read by where each comes from: the
  * proof side's, of any length. Element `j` is element `off(j)` of the array `src(j)`, and element `q` of array `i` is
  * at `pos(i, q)`, each the other's inverse; the pairs rise with `j`. So the list is the arrays' elements, each once, in
@@ -601,6 +611,7 @@ export const flatExact = (
   L: Lowering,
   n: Arith,
   segment: (i: Arith) => Extract<Val, { kind: "array" }>,
+  atMostOne = false,
 ): Extract<Val, { kind: "array" }> => {
   const u = L.u
   const z3 = u.z3
@@ -643,6 +654,26 @@ export const flatExact = (
     ),
     bounds,
   )
+  // Of arrays of none or one each, the same at `q = 0` alone, of `i` alone: of `i` and `q`, only `pos(i, q)` names both,
+  // which no law's row names, so nothing would place the one the callback gives at a row (`.includes` of it, Nemia's
+  // `listedOf`, whose aliases are a `.flatMap` of none or one each); of `i` alone, what the callback reads at `i` does.
+  // At a weight of `PLACED_WEIGHT`: matched at every term the callback reads at `i`, it places an element at each and
+  // outweighs the rest of what a law of the function asks (`listedOf`'s `eachIdOnce` and `theFirstRowsFacts`).
+  if (atMostOne) {
+    const zero = z3.Int.val(0)
+    const p0 = P(i, zero)
+    u.assume(
+      z3.ForAll(
+        [i],
+        z3.Implies(
+          z3.And(i.ge(0), i.lt(n), zero.lt(each.result), ...each.facts),
+          z3.And(p0.ge(0), p0.lt(length), S(p0).eq(i), O(p0).eq(zero)),
+        ),
+        PLACED_WEIGHT,
+      ),
+      bounds,
+    )
+  }
   // In order: by array, then by place in it. Said of any two places, not of neighbours: `k - 1` inside a function
   // the solver matches on would make it read `k - 2`, and so on without end.
   const a = z3.Int.const(u.fresh("flat.a"))
