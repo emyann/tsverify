@@ -111,7 +111,6 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   // the types its views were chosen by, where the laws may contradict each other and assume `false`. A call written in
   // another declared call's law runs only where that call runs (`callGuard`), whatever branch of the law reads it.
   const reached = u.z3.isTrue(L.callGuard) ? L.guard : u.z3.And(L.callGuard, L.guard)
-  const where = (fact: Bool): Bool => (u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
   if (L.mode === "spec" && !a.pure)
     throw new Unsupported(
       `spec code is deterministic, and \`${a.name}\` is declared \`pure: false\`: call it from the program and pass its result to the law`,
@@ -153,6 +152,10 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
   // Inside a quantifier the result depends on the bound index, as the arguments may: one constant for every element
   // would claim the function constant over them.
   const indices = u.openBounds()
+  // Where no run's argument can lie outside its views' parameter types, the laws cannot contradict each other on any run,
+  // and are taken everywhere, as before the call guard: a guard Z3 has to search costs it far more (d807de2).
+  const everyRun = takenWhole(L, views, args)
+  const where = (fact: Bool): Bool => (everyRun || u.z3.isTrue(reached) ? fact : u.z3.Implies(reached, fact))
   const ids = boundArgs(L, a, args, at).map(identity)
   const key =
     a.pure && ids.every((i) => i !== undefined)
@@ -213,6 +216,39 @@ const assumedCall = (L: Lowering, a: AssumedFn, args: ReadonlyArray<Val>, at: ts
     L.assuming.pop()
     L.callGuard = outer
   }
-  if (key !== undefined && laws.length > 0) L.opaqueLaws.set(key, laws)
+  if (key !== undefined && laws.length > 0 && !everyRun) L.opaqueLaws.set(key, laws)
   return result
+}
+
+/**
+ * Whether each argument is a value of one primitive sort on every run (a number, a string, a boolean, a bigint) and each
+ * covering view's parameter at its place is that whole sort: no literal, no union, nothing optional. Then no run's argument
+ * lies outside the types the views were chosen by, whatever branch made it.
+ */
+const takenWhole = (L: Lowering, views: ReturnType<typeof coveringViews>, args: ReadonlyArray<Val>): boolean => {
+  const F = ts.TypeFlags
+  const sortOf = (t: ts.Type): string | undefined =>
+    t.flags === F.Number
+      ? "number"
+      : t.flags === F.String
+        ? "string"
+        : t.flags === F.BigInt
+          ? "bigint"
+          : L.checker.typeToString(t) === "boolean" && (t.flags & F.Boolean) !== 0
+            ? "boolean"
+            : undefined
+  const sorts = args.map((x) =>
+    x.kind === "num"
+      ? "number"
+      : x.kind === "int"
+        ? x.origin === "bigint"
+          ? "bigint"
+          : "number"
+        : x.kind === "str"
+          ? "string"
+          : x.kind === "bool"
+            ? "boolean"
+            : undefined,
+  )
+  return views.every((v) => v.params.length === args.length && sorts.every((s, k) => s !== undefined && sortOf(v.params[k]!) === s))
 }
