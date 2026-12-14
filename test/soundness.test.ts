@@ -2,7 +2,9 @@
 // plain promise never rejects, a counterexample no double makes, a proof that a
 // write past an array's end keeps its length, one that an element past the end
 // is there, and an `inconsistent` and a counterexample of laws over a list grown
-// past the search bound by a conditional.
+// past the search bound by a conditional. And false laws over an array joined by
+// spreads, which the proof side reads part by part, never proved where the search
+// side cannot reach their counterexample.
 import assert from "node:assert/strict"
 import path from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -73,5 +75,22 @@ describe("verdicts the verifier once got wrong", () => {
     assert.equal(v.unsupported, undefined)
     const [law] = v.laws
     assert.equal(law?.status, "proved", shown(law))
+  })
+
+  // An array joined by spreads is read part by part on the proof side (`arrayMethod`, `parts`). With the search side
+  // trying only empty arrays, a counterexample needs an element it never makes: a false law left to the proof side alone.
+  for (const contract of ["joinedAllPositive", "putFirstAllSame", "putFirstOnePast"])
+    it(`${contract}: a false law over an array joined by spreads is not proved, the search side short of it`, async () => {
+      const v = await verify(z3, project, file, contract, { bound: 0, cover: false })
+      assert.equal(v.unsupported, undefined)
+      assert.ok(v.laws.length > 0 && v.laws.every((l) => l.status !== "proved"), shown(v.laws.map((l) => [l.name, l.status])))
+    })
+
+  it("a law that holds of every part of an array joined by spreads, mapped or not, is proved", async () => {
+    const v = await verify(z3, project, file, "joinedBothPositive", { bound: 0, cover: false })
+    assert.deepEqual(
+      v.laws.map((l) => l.status),
+      ["proved"],
+    )
   })
 })
