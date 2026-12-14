@@ -826,6 +826,7 @@ export const filtered = (
   const n = arr.length
   const bounds = u.openBounds()
   const some = read?.some ?? z3.Int.const(u.fresh("i"))
+  if (read === undefined) L.readingIndices.add(some.id())
   const inArr = (i: Arith) => z3.And(i.ge(0), i.lt(n))
   // Read at an index of every element, once: where the caller has read it so (`eachCall`), that read, what is known
   // of it said of every element there.
@@ -902,9 +903,10 @@ export interface Search {
 
 /**
  * The first index below the array's length where `p` holds, and whether there is one: written out where the array's
- * bound is known, else a fresh index defined by quantifiers (it holds there, and nowhere before it).
+ * bound is known, else a fresh index defined by quantifiers (it holds there, and nowhere before it). `built`, of the
+ * keys of a map or a set the code builds, whose search is keyed only by its identity.
  */
-export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p: (i: Arith) => Bool): Search => {
+export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p: (i: Arith) => Bool, built = false): Search => {
   const { u } = L
   const z3 = u.z3
   const bound = arr.maxSize ?? u.bound
@@ -921,12 +923,18 @@ export const firstIndex = (L: Lowering, arr: Extract<Val, { kind: "array" }>, p:
   // Inside a quantifier the index is one per element the quantifier binds, and so are the facts that define it.
   const indices = u.openBounds()
   const some = z3.Int.const(u.fresh("i"))
+  L.readingIndices.add(some.id())
   const hasOne = elementwise(L, some, z3.And(some.ge(0), some.lt(arr.length)), () => p(some), true)
   // The same array searched by the same predicate twice (the code's `.find` and a law's) is one search (`readingKey`).
   // Inside a quantifier, a search is one of the quantifier's indices, not of the values it reads there: as a function
   // of a value, its facts, each a quantifier over the array, are matched at every value any search reads, its own and
   // every other's (Nemia's `hiresOf`, whose rows each search the template and the factory by their step).
-  const key = readingKey(L, arr, z3.And(hasOne.result, ...hasOne.facts), some, indices, false)
+  // With no identity, only inside another filter's or search's condition (`readingKey`), and never of a map or a set the
+  // code builds. Its condition is made all the same: at the top level, the key's own terms, or one term fewer, move what
+  // the solver finds of the rest (`inheritedLabels`' `leftOutNamesEachRun`, test/maps.test.ts, whose card is searched so).
+  const read = z3.And(hasOne.result, ...hasOne.facts)
+  const keyed = arr.id !== undefined || (!built && indices.length > 0)
+  const key = keyed ? readingKey(L, arr, read, some, indices, false) : undefined
   const known = key === undefined ? undefined : L.searches.get(key.read)
   if (known !== undefined) return known
   const name = named(L, key, "first")
@@ -972,7 +980,14 @@ const substituted = (z3: Lowering["u"]["z3"], read: Bool, from: Arith, to: Arith
  * quantifier's range. Where a part that names one names `some` too inside a quantifier of its own, or where the
  * caller asks it not to be read by value (`byValue`, a search's: `firstIndex` says why), the reading is a function
  * of the indices themselves. `named` is its key wherever it is made, those parts put as places; `read`, of this reading.
- * `undefined` for an array with no identity.
+ * An array with no identity (`Object.keys`', the entries a dictionary is searched in) is keyed by its condition and its
+ * length alone, and only where every open quantifier is a reading's own index (`readingIndices`, a filter's or a
+ * search's): a filter at the code's top level, and either inside such a reading's condition (a search at the top level
+ * `firstIndex` leaves unkeyed, and one of a map the code builds). So the same filter written twice is one
+ * (Nemia's `nodeOf`, whose `endingRoutes(step)` is filtered twice, each filter searching `step.routes` for each
+ * route, those searches one function of each filter's index). Under any other quantifier (a law's, a callback's, a
+ * loop's) it is `undefined`: keyed there, each search of a map the code builds is one function across them, and
+ * outweighs what the law asks (`inheritedLabels`' `leftOutNamesEachRun`, test/maps.test.ts).
  */
 const readingKey = (
   L: Lowering,
@@ -982,7 +997,7 @@ const readingKey = (
   bounds: ReadonlyArray<Arith>,
   byValue = true,
 ): { readonly read: string; readonly named: string; readonly args: ReadonlyArray<Expr> } | undefined => {
-  if (arr.id === undefined) return undefined
+  if (arr.id === undefined && !bounds.every((b) => L.readingIndices.has(b.id()))) return undefined
   const z3 = L.u.z3
   const searched = z3.Int.const("searched~i")
   const term = z3.And(z3.substitute(at, [some, searched]) as Bool, z3.Int.const("length~n").eq(arr.length))
@@ -1025,7 +1040,9 @@ const readingKey = (
   const value = whole && byValue
   const by: ReadonlyArray<Expr> = value ? args : bounds
   const put: Array<[Expr, Expr]> = value ? places : bounds.map((b, d): [Expr, Expr] => [b, z3.Int.const(`bound~${d}`)])
-  const named = `${arr.id}:${termId(z3.substitute(term, ...put))}`
+  // Its functions are applied to `by`: the same key read at another arity (outside a quantifier and inside one) is
+  // another function.
+  const named = `${arr.id ?? "~"}(${by.map((b) => b.sort.name()).join(",")}):${termId(z3.substitute(term, ...put))}`
   return { read: `${named}@${by.map(termId).join(",")}`, named, args: by }
 }
 

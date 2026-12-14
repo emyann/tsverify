@@ -173,7 +173,7 @@ export const collectionOf = (L: Lowering, kind: "Map" | "Set", entries: Entries,
   const lookup = (name: string, args: ReadonlyArray<Val>, call: ts.Node): { readonly found: Bool; readonly k: Arith } => {
     const key = args[0]
     if (args.length !== 1 || key === undefined) throw new Unsupported(`\`.${name}\` of a \`${kind}\` takes one key`, call)
-    const { found, k } = firstIndex(L, searched, (i) => sameKey(L, entries.key(entryAt(i)), key, call))
+    const { found, k } = firstIndex(L, searched, (i) => sameKey(L, entries.key(entryAt(i)), key, call), true)
     return { found, k: entryAt(k) }
   }
   const reads = kind === "Map" ? "`has` and `get`" : "`has`"

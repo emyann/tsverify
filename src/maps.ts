@@ -224,7 +224,7 @@ const entryOf = (t: Table, key: Val, at: ts.Node): Found => {
         ...(t.arr.maxSize === undefined ? {} : { maxSize: t.arr.maxSize }),
         elem: (i) => t.key(entry(i)),
       }
-      const { found, k } = firstIndex(L, searched, (i) => same(L, t.key(entry(i)), key, at))
+      const { found, k } = firstIndex(L, searched, (i) => same(L, t.key(entry(i)), key, at), true)
       return { found, value: t.value === undefined ? UNDEFINED : t.value(entry(k)) }
     }
     case "write": {

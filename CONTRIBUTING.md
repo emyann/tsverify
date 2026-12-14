@@ -36,7 +36,7 @@ another, takes about 4 minutes. Locally `npm test` runs them with the rest. The 
 
 `test/nemia.test.ts` pins every law of 15 of Nemia's functions, copied word for word into `fixtures/nemia/`, one file per
 Nemia contract file, as this release proves them, and a bug planted in each. It runs in a job of its own, `nemia`: the
-8 laws 0.10.2 leaves bounded or unknown each spend their full work. Those 8
+the 6 laws still bounded or unknown (0.10.2 left 8) each spend their full work. Those 6
 are `todo`s, each naming the commit and the change its bisection names; a fix that proves one again turns its `todo`
 into an assertion.
 
