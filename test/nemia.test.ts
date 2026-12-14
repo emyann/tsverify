@@ -1,5 +1,5 @@
-// Thirteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
-// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.1 left 20 of them bounded or unknown. Each
+// Fifteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
+// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.2 leaves 8 of them bounded or unknown. Each
 // still unproved is a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
 // runs: its verdict is printed, and `ok … # TODO` says it is proved again. A law this release proves that stops being proved fails
 // the file. A bug planted in each function is refuted, so no proof is vacuous.
@@ -27,17 +27,21 @@ type Pinned = {
 
 // The change each todo bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
 // aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
-// cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
-// every law's verdict and time at each point.
+// cc0418a, the one of 817e342's five changes whose revert alone proves it again; or, proved at 817e342, the commit of the calls
+// fix (b997126, 1fe9295) or of gnk8's arrays (fa503c9 … a9b05d7) that first leaves it unproved, the probe that proves it again
+// undoing that commit's hunk on 0.10.2. bisection.md, the pull request's table, holds every law's verdict and time at each point.
 const NO_IDENTITY =
   "5d93085, first index: a filter's count is one reading; a filter or search of an array with no identity (Object.keys, a dictionary's entries) is still a reading of its own at each read. Keyed by its condition (or a dictionary's entries by the dictionary's identity), it is proved again, and inheritedLabels' leftOutNamesEachRun (test/maps.test.ts) is bounded: each search of a map the code builds is then one function across its quantifiers"
 const FLATMAP_IN_A_QUANTIFIER =
   "817e342's change (3), reverted alone proves it: a .flatMap of none or one each inside a quantifier read as any .flatMap. Read there as a filter again (change (3) reverted; only where the callback reads the index; keyed by the callback's indices; only where a spec reads it), it is proved, and listedOf.eachIdOnce and theFirstRowsFacts are bounded: the filter's facts are assumed for every law of the function"
 const CALL_GUARD_PATH =
   "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it; its arguments, a record and the WiringChange union, are not of one primitive sort, so each call still takes its laws only where it runs"
+const EACH_LAW_UNDER_THE_GUARD =
+  "b997126 (the calls fix, 558bdde), the call guard's path in calls.ts assumedCall: a declared call's laws each assumed under the call guard as it is read, where 817e342 assumed them as one conjunction once all were read. takenWhole refuses every call here, so none is taken everywhere: stepMeaningOf is given a string, and its view's parameter is StepStatus, a union of 18 literals, not the whole string sort; addKey, takeKey and doneKey are given QueueState, a record. With b997126's hunk undone on 0.10.2, or takenWhole bypassed, each is proved again, as at 817e342 and on gnk8's array commits alone; no array reading moves it"
 
-/** A todo's reason: the law's verdict on 0.10.1, the change it bisects to, and its row of bisection.md. */
-const row = (law: string, status: "bounded" | "unknown", cause: string) => `${status} on 0.10.1: ${cause} — bisection.md row ${law}`
+/** A todo's reason: the law's verdict on the release it was read on, the change it bisects to, and its row of bisection.md. */
+const row = (law: string, status: "bounded" | "unknown", release: "0.10.1" | "0.10.2", cause: string) =>
+  `${status} on ${release}: ${cause} — bisection.md row ${law}`
 
 const PINNED: readonly Pinned[] = [
   {
@@ -68,7 +72,7 @@ const PINNED: readonly Pinned[] = [
     stem: "workflow-graph",
     name: "nodeOf",
     laws: ["namedByItsStep", "kindOfItsFile", "namesItsCard", "namesItsWorkflow", "onceForEachPart", "endsOnlyOnACondition"],
-    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", NO_IDENTITY) },
+    todo: { endsOnlyOnACondition: row("nodeOf.endsOnlyOnACondition", "bounded", "0.10.1", NO_IDENTITY) },
     plant: { what: "a node named by its kind", law: "namedByItsStep", find: "  name: step.name,", replace: "  name: step.kind," },
   },
   {
@@ -120,7 +124,7 @@ const PINNED: readonly Pinned[] = [
       "keepsItsName",
       "attachOffers",
     ],
-    todo: { fireLeaves: row("rewired.fireLeaves", "unknown", CALL_GUARD_PATH) },
+    todo: { fireLeaves: row("rewired.fireLeaves", "unknown", "0.10.1", CALL_GUARD_PATH) },
     plant: {
       what: "a detach that keeps the workflow",
       law: "detachWithdraws",
@@ -180,7 +184,7 @@ const PINNED: readonly Pinned[] = [
     stem: "label-required",
     name: "labelsMissing",
     laws: ["everyMissingAnswered", "onlyRequiredAndAbsent", "eachKeyOnce", "saysWhatTheKeyTakes"],
-    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", NO_IDENTITY) },
+    todo: { saysWhatTheKeyTakes: row("labelsMissing.saysWhatTheKeyTakes", "bounded", "0.10.1", NO_IDENTITY) },
     plant: { what: "a key named twice answered twice", law: "eachKeyOnce", find: "[...new Set(keys)]", replace: "[...keys]" },
   },
   {
@@ -194,7 +198,7 @@ const PINNED: readonly Pinned[] = [
       "onlyAWordThatResolvesToIt",
       "theFirstRowsFacts",
     ],
-    todo: { anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", FLATMAP_IN_A_QUANTIFIER) },
+    todo: { anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", "0.10.1", FLATMAP_IN_A_QUANTIFIER) },
     plant: { what: "a model named by its id", law: "theFirstRowsFacts", find: "name: first?.displayName ?? id,", replace: "name: id," },
   },
   {
@@ -241,6 +245,50 @@ const PINNED: readonly Pinned[] = [
       law: "grantedWhereABoundRuleCovers",
       find: "return { kind: 'granted', role: covering.role };",
       replace: "return { kind: 'taken', name: covering.role.name };",
+    },
+  },
+  {
+    stem: "join",
+    name: "nodeFate",
+    laws: [
+      "offItsRouteIsSkipped",
+      "everyParentSkippedIsSkipped",
+      "readyExactlyWhenJoined",
+      "aStopStopsWhatIsOnItsRoute",
+      "skippedOnlyByARoute",
+    ],
+    todo: {
+      readyExactlyWhenJoined: row("nodeFate.readyExactlyWhenJoined", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
+      aStopStopsWhatIsOnItsRoute: row("nodeFate.aStopStopsWhatIsOnItsRoute", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
+      skippedOnlyByARoute: row("nodeFate.skippedOnlyByARoute", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
+    },
+    plant: {
+      what: "a node off its route waits",
+      law: "offItsRouteIsSkipped",
+      find: "!routes.includes(answered)) return 'skipped';",
+      replace: "!routes.includes(answered)) return 'waits';",
+    },
+  },
+  {
+    stem: "work-queue",
+    name: "workQueueStep",
+    laws: [
+      "addQueuesANewKey",
+      "addOfAMarkedKeyChangesNothing",
+      "addWhileHeldWaitsForDone",
+      "addHandsNothing",
+      "takeIsFair",
+      "takeOfNothingWaits",
+      "doneOfAMarkedKeyRunsAgain",
+      "doneOfAnUnmarkedKeyLetsItGo",
+      "doneHandsNothing",
+    ],
+    todo: { takeIsFair: row("workQueueStep.takeIsFair", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD) },
+    plant: {
+      what: "an add hands its key",
+      law: "addHandsNothing",
+      find: "return { state: addKey(state, move.key), taken: null };",
+      replace: "return { state: addKey(state, move.key), taken: move.key };",
     },
   },
 ]

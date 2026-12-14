@@ -78,10 +78,10 @@ jobs:
         timeout-minutes: 15
 
   nemia:
-    # The nemia tests (`test/nemia*.test.ts`): 13 of Nemia's functions (fixtures/nemia/), every law of each pinned as this release
-    # proves it, the 20 that 0.10.1 leaves bounded or unknown as todos, and a bug planted in each. Each of those 20 spends its full work,
-    # so the step took 12.1 minutes on a runner with node 24 and 8.0 with 24.16.0 (14 December, run 49225324401). Twice the slower
-    # for a slower runner, 25, and the job 5 more, as `maps` has.
+    # The nemia tests (`test/nemia*.test.ts`): 15 of Nemia's functions (fixtures/nemia/), every law of each pinned as this release
+    # proves it, the 8 that 0.10.2 leaves bounded or unknown as todos, and a bug planted in each. Each todo spends its full work.
+    # With 13 functions and 0.10.1's 20 todos the step took 12.1 minutes on a runner with node 24 and 8.0 with 24.16.0 (14 December,
+    # run 49225324401). Twice the slower for a slower runner, 25, and the job 5 more, as `maps` has.
     name: nemia tests on node ${{ matrix.node }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

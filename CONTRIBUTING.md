@@ -34,10 +34,9 @@ file at a time, about 2 minutes together; `maps-steady.test.ts`, one contract ve
 another, takes about 4 minutes. Locally `npm test` runs them with the rest. The `test` job's longest file is
 `corpus-floats.test.ts`, about 12 minutes on a runner: two of its queries run until the 5-minute clock stops them.
 
-`test/nemia.test.ts` pins every law of 13 of Nemia's functions, copied word for word into `fixtures/nemia/`, one file per
+`test/nemia.test.ts` pins every law of 15 of Nemia's functions, copied word for word into `fixtures/nemia/`, one file per
 Nemia contract file, as this release proves them, and a bug planted in each. It runs in a job of its own, `nemia`: the
-20 laws 0.10.1 leaves bounded or unknown each spend their full work, and the file takes about 12 minutes on a runner with
-the latest 24, 8 on the floor. Those 20
+8 laws 0.10.2 leaves bounded or unknown each spend their full work. Those 8
 are `todo`s, each naming the commit and the change its bisection names; a fix that proves one again turns its `todo`
 into an assertion.
 
