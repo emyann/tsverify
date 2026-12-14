@@ -8,7 +8,8 @@
 // replaces the function's body, read or not (Verus's `external_body`).
 //
 // A function that implements a spec is declared by its spec, with no `assume`:
-// a call takes its spec's laws where the call runs and its `requires` holds, as Dafny's callers
+// a call takes its spec's laws where the call runs, or everywhere where no argument can lie
+// outside its parameter's type, and where its `requires` holds, as Dafny's callers
 // take a method's, and its own verification proves them. Its body is read
 // instead where it is not pure, or where it leads back to the function being
 // verified, whose proof would then lean on what it proves.

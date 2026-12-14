@@ -165,7 +165,7 @@ Verus sorts code into three modes. The same three are here, in TypeScript:
 | `proof`: lemmas, invariants, asserts | typed no-op calls in the program: `invariant(i => ...)`, `assert(() => ...)`, a lemma's call | each proved where it is written, then known; spec code inside |
 | `exec`: the compiled code | the program | |
 | `assume_specification`, `external_body` | `assume(fn, { pure, ensures? })` | trusted without proof, listed in every report |
-| a call takes the callee's `requires`/`ensures` | a call of an `Implementation<S>` takes `S` on the branch that makes it, where `requires` holds | proved by the callee's own verification; its body read where `S` would lean on itself |
+| a call takes the callee's `requires`/`ensures` | a call of an `Implementation<S>` takes `S` on the branch that makes it, or everywhere where each argument is a number, string, boolean or bigint its parameter takes whole, where `requires` holds | proved by the callee's own verification; its body read where `S` would lean on itself |
 | `vstd` | a pack (`@emyann/tsverify/packs/lodash`) a spec imports | tested against the real library |
 
 ## The core and its adapters

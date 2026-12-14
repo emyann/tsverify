@@ -98,10 +98,10 @@ export interface Lowering extends Typing {
   /** Results of declared pure functions and template strings, by callee and arguments' identities: the same call, the same value. */
   readonly opaque: Map<string, Val>
   /**
-   * The laws assumed of a declared function's result in `opaque`, by the same key: assumed again, under its guard, at each
-   * site the memo serves, since each site takes them only where it runs.
+   * The laws assumed of a declared function's result in `opaque`, by the same key: each assumed again, under its guard, at
+   * each site the memo serves, since each site takes them only where it runs.
    */
-  readonly opaqueLaws: Map<string, Bool>
+  readonly opaqueLaws: Map<string, ReadonlyArray<Bool>>
   /**
    * Where the declared call whose laws are being read runs (`assumedCall`): a call written in one of those laws runs only
    * there, so its own laws are taken there and nowhere else. `true` outside any.
