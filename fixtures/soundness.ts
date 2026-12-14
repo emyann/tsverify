@@ -58,3 +58,29 @@ export const prepended = (xs: ReadonlyArray<string>, x: string, add: boolean): R
 export const prependedKeepsTheLast = contract(prepended, {
   ensures: { keepsTheLast: ({ input: [xs, , add], output }) => !add || xs.length === 0 || output.includes(xs.at(-1) ?? "") },
 })
+
+/** `xs` and then `ys`, joined by spreads: read part by part on the proof side. */
+export const joinBoth = (xs: ReadonlyArray<bigint>, ys: ReadonlyArray<bigint>): ReadonlyArray<bigint> => [...xs, ...ys]
+/** Not a law that holds: only `xs` is positive, and `ys` may hold `0n`. Never proved. */
+export const joinedAllPositive = contract(joinBoth, {
+  requires: ({ input: [xs] }) => xs.every((x) => x > 0n),
+  ensures: { allPositive: ({ output }) => output.every((y) => y > 0n) },
+})
+/** A law that holds, read the same way: both parts are positive. */
+export const joinedBothPositive = contract(joinBoth, {
+  requires: ({ input: [xs, ys] }) => xs.every((x) => x > 0n) && ys.every((y) => y > 0n),
+  ensures: { allPositive: ({ output }) => output.every((y) => y > 0n) && output.map((y) => y + 1n).every((y) => y > 1n) },
+})
+
+/** `x` put before `xs`: a part of one item, then a spread. */
+export const putFirst = (x: bigint, xs: ReadonlyArray<bigint>): ReadonlyArray<bigint> => [x, ...xs]
+/** Not a law that holds: every element is `x`, false once `xs` holds another. Never proved. */
+export const putFirstAllSame = contract(putFirst, {
+  ensures: { allSame: ({ input: [x], output }) => output.every((y) => y === x) },
+})
+/** Not a law that holds: a mapped element one past `x` is there, false of `[0n, 5n]`. Never proved. */
+export const putFirstOnePast = contract(putFirst, {
+  ensures: {
+    onePast: ({ input: [x, xs], output }) => xs.length === 0 || output.map((y) => y + 0n).some((y) => y === x + 1n),
+  },
+})

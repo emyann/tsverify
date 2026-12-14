@@ -1,6 +1,9 @@
 // Nemia's template inspector (fixtures/inspector.ts): every one of its 13 laws proved at the default work, as 0.9.2 proved them.
-// 0.10.0 left eight bounded: a guarded `.every` read inside an open quantifier of a `requires` grew the encoding (see the fix in
-// src/lower/arrays.ts). A bug planted in each function is refuted, so the proofs are not vacuous.
+// 0.10.0 left eight bounded, by two commits of its first-index work: 5d93085 read a `.flatMap` of none or one each as a filter,
+// inside a callback too, and 67274b3 read a guarded `.every` as a first index, in a spec too, and keyed a search inside a
+// quantifier by the values it reads. src/lower/arrays.ts says, beside each, how it is read now: `arrayMethod`'s `flatMap`
+// and `every` cases, `firstIndex`, `placed`, and the reading of an array joined of parts. `everyStepOnce` proves by the
+// last. A bug planted in each function is refuted, so the proofs are not vacuous.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import path from "node:path"

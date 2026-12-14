@@ -1,6 +1,6 @@
 // Nemia's template inspector (apps/web/contracts/template-inspector.contract.ts and
 // apps/web/src/lib/template-inspector/templateInspector.ts, commit of emyann/nemia#1530), made self-contained: the two
-// functions, their specs and their 13 laws word for word, the specs exported for the test and the untested-law spec dropped.
+// functions, their specs and their 13 laws word for word, the untested-law spec and its helper `shownIn` dropped.
 // Each `requires` holds a guarded `.every` (`j >= i || …`) inside an outer `.every`, as does `settingsShown`'s `firsts`.
 // 0.9.2 proved all 13 laws; 0.10.0 left eight bounded. `test/inspector.test.ts` pins every verdict.
 import { type Implementation, spec } from "../src/contract.ts"
