@@ -306,6 +306,52 @@ describe("a function that implements a spec", () => {
     }
   })
 
+  it("a pure declared function over a parameter that may be undefined keeps its laws on both branches it is called on", async () => {
+    // Its argument is not a bare primitive, so each call takes its laws only where it runs: the second, served by the
+    // first's result, takes them again where it runs.
+    const dir = projectOf({
+      "use.ts":
+        `import { assume, contract } from "@emyann/tsverify"\n\n` +
+        `export const f = (x: bigint | undefined): bigint => (x === undefined ? 0n : x < 0n ? -x : x)\n` +
+        `export const fAssumed = assume(f, { pure: true, ensures: { nonNegative: ({ output }) => output >= 0n } })\n` +
+        `export const both = (s: boolean, x: bigint | undefined): bigint => (s ? f(x) : f(x))\n` +
+        `export const bothNonNegative = contract(both, { ensures: { nonNegative: ({ output }) => output >= 0n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "bothNonNegative")
+      assert.deepEqual(
+        v.laws.map((l) => [l.name, l.status]),
+        [["nonNegative", "proved"]],
+      )
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it("a part over literal numbers assumes nothing outside them: taken only on the branch that calls it", async () => {
+    // The argument is a number on every run, and the part's parameter takes only 1 and 2: at 3 its two laws would say its
+    // result is 1n and 2n at once, and taken there they would assume `false` and read `seven` as proved.
+    const dir = projectOf({
+      "use.ts":
+        `import { contract, type Implementation, spec } from "@emyann/tsverify"\n\n` +
+        `const partSpec = spec<(n: 1 | 2) => bigint>({\n  ensures: {\n` +
+        `    one: ({ input: [n], output }) => n === 1 || n === 2 || output === 1n,\n` +
+        `    two: ({ input: [n], output }) => n === 1 || n === 2 || output === 2n,\n  },\n})\n` +
+        `export type PartSpec = typeof partSpec\n` +
+        `export const part: Implementation<PartSpec> = (n) => (n === 1 ? 1n : 2n)\n\n` +
+        `export const whole = (n: number): bigint => (n === 1 || n === 2 ? part(n) : 0n)\n` +
+        `export const wholeSeven = contract(whole, { ensures: { seven: ({ input: [n], output }) => n === 1 || n === 2 || output === 7n } })\n`,
+    })
+    try {
+      const v = await verified(dir, "wholeSeven")
+      const seven = v.laws.find((l) => l.name === "seven")
+      assert.equal(seven?.status, "counterexample")
+      assert.ok(seven?.args?.[0] !== 1 && seven?.args?.[0] !== 2)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it("its laws are read only where its spec's `requires` holds: a key they read is the spec's to keep", async () => {
     const dir = projectOf({
       "use.ts":

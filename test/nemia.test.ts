@@ -29,7 +29,8 @@ type Pinned = {
 // aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
 // cc0418a, the one of 817e342's five changes whose revert alone proves it again. bisection.md, the pull request's table, holds
 // every law's verdict and time at each point.
-const CALL_GUARD = "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it"
+const CALL_GUARD_PATH =
+  "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it; its arguments, a record and the WiringChange union, are not of one primitive sort, so each call still takes its laws only where it runs"
 const ONE_FILTER = "5d93085, first index: a filter's count is one reading, shared by a .flatMap of none or one each and by a prefix's count"
 const FOLDS_IN_A_QUANTIFIER = "67274b3, first index: folds read inside a quantifier as one function of what they read there"
 const SEARCH_FOUND =
@@ -59,7 +60,7 @@ const PINNED: readonly Pinned[] = [
     stem: "skill-rows",
     name: "seenNamesOf",
     laws: ["namesTheOffered", "namesTheLoaded", "namesNoOther"],
-    todo: { namesNoOther: row("seenNamesOf.namesNoOther", "bounded", CALL_GUARD) },
+    todo: {},
     plant: {
       what: "the offered left out",
       law: "namesTheOffered",
@@ -132,7 +133,7 @@ const PINNED: readonly Pinned[] = [
       "keepsItsName",
       "attachOffers",
     ],
-    todo: { fireLeaves: row("rewired.fireLeaves", "unknown", CALL_GUARD) },
+    todo: { fireLeaves: row("rewired.fireLeaves", "unknown", CALL_GUARD_PATH) },
     plant: {
       what: "a detach that keeps the workflow",
       law: "detachWithdraws",
@@ -207,11 +208,7 @@ const PINNED: readonly Pinned[] = [
       "theFirstRowsFacts",
     ],
     todo: {
-      anAliasNamesItsModel: row(
-        "listedOf.anAliasNamesItsModel",
-        "bounded",
-        `${CALL_GUARD}; proved again at cc0418a, and bounded again by ${FLATMAP_IN_A_QUANTIFIER}`,
-      ),
+      anAliasNamesItsModel: row("listedOf.anAliasNamesItsModel", "bounded", FLATMAP_IN_A_QUANTIFIER),
     },
     plant: { what: "a model named by its id", law: "theFirstRowsFacts", find: "name: first?.displayName ?? id,", replace: "name: id," },
   },
@@ -227,7 +224,7 @@ const PINNED: readonly Pinned[] = [
       "pastExactlyBeyondTheAxis",
       "pastReachesTheEnd",
     ],
-    todo: { onTheAxis: row("spanOf.onTheAxis", "unknown", CALL_GUARD) },
+    todo: {},
     plant: {
       what: "an open bar short of the end",
       law: "pastReachesTheEnd",
