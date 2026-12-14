@@ -79,7 +79,7 @@ jobs:
 
   nemia:
     # The nemia tests (`test/nemia*.test.ts`): 15 of Nemia's functions (fixtures/nemia/), every law of each pinned as this release
-    # proves it, the 5 still bounded or unknown (0.10.2 left 8) as todos, and a bug planted in each. Each todo spends its full work.
+    # proves it (0.10.2 left 8 as todos, and none is left), and a bug planted in each. A todo would spend its full work.
     # With 13 functions and 0.10.1's 20 todos the step took 12.1 minutes on a runner with node 24 and 8.0 with 24.16.0 (14 December,
     # run 49225324401). Twice the slower for a slower runner, 25, and the job 5 more, as `maps` has.
     name: nemia tests on node ${{ matrix.node }}

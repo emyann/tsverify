@@ -1,5 +1,5 @@
 // Fifteen of Nemia's functions (fixtures/nemia/, one file per Nemia contract file), each verified once at the default work, and
-// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.2 leaves 8 of them bounded or unknown; 5 still are. Each
+// every law of its spec pinned as this release proves it. 0.9.2 proved them all; 0.10.2 left 8 of them bounded or unknown, and none is left. A law
 // still unproved is a `todo` here whose reason names the commit and the change its bisection names, so a fix turns it into an assertion. A todo still
 // runs: its verdict is printed, and `ok … # TODO` says it is proved again. A law this release proves that stops being proved fails
 // the file. A bug planted in each function is refuted, so no proof is vacuous.
@@ -24,20 +24,6 @@ type Pinned = {
   readonly todo: Readonly<Record<string, string>>
   readonly plant: Plant
 }
-
-// The change each todo bisects to: the first commit whose `src` leaves it unproved, on the call guard's line (d807de2,
-// aa9e56e, 13c1316) or the first index's (68c4e2a, 5d93085, 67274b3, 6c3e762), both joined at cc0418a (0.10.0); or, proved at
-// cc0418a, the one of 817e342's five changes whose revert alone proves it again; or, proved at 817e342, the commit of the calls
-// fix (b997126, 1fe9295) or of gnk8's arrays (fa503c9 … a9b05d7) that first leaves it unproved, the probe that proves it again
-// undoing that commit's hunk on 0.10.2. bisection.md, the pull request's table, holds every law's verdict and time at each point.
-const CALL_GUARD_PATH =
-  "d807de2, the call guard: a call takes a proved function's laws only on the branch that makes it; its arguments, a record and the WiringChange union, are not of one primitive sort, so each call still takes its laws only where it runs"
-const EACH_LAW_UNDER_THE_GUARD =
-  "b997126 (the calls fix, 558bdde), the call guard's path in calls.ts assumedCall: a declared call's laws each assumed under the call guard as it is read, where 817e342 assumed them as one conjunction once all were read. takenWhole refuses every call here, so none is taken everywhere: stepMeaningOf is given a string, and its view's parameter is StepStatus, a union of 18 literals, not the whole string sort; addKey, takeKey and doneKey are given QueueState, a record. With b997126's hunk undone on 0.10.2, or takenWhole bypassed, each is proved again, as at 817e342 and on gnk8's array commits alone; no array reading moves it"
-
-/** A todo's reason: the law's verdict on the release it was read on, the change it bisects to, and its row of bisection.md. */
-const row = (law: string, status: "bounded" | "unknown", release: "0.10.1" | "0.10.2", cause: string) =>
-  `${status} on ${release}: ${cause} — bisection.md row ${law}`
 
 const PINNED: readonly Pinned[] = [
   {
@@ -120,7 +106,7 @@ const PINNED: readonly Pinned[] = [
       "keepsItsName",
       "attachOffers",
     ],
-    todo: { fireLeaves: row("rewired.fireLeaves", "unknown", "0.10.1", CALL_GUARD_PATH) },
+    todo: {},
     plant: {
       what: "a detach that keeps the workflow",
       law: "detachWithdraws",
@@ -253,11 +239,7 @@ const PINNED: readonly Pinned[] = [
       "aStopStopsWhatIsOnItsRoute",
       "skippedOnlyByARoute",
     ],
-    todo: {
-      readyExactlyWhenJoined: row("nodeFate.readyExactlyWhenJoined", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
-      aStopStopsWhatIsOnItsRoute: row("nodeFate.aStopStopsWhatIsOnItsRoute", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
-      skippedOnlyByARoute: row("nodeFate.skippedOnlyByARoute", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD),
-    },
+    todo: {},
     plant: {
       what: "a node off its route waits",
       law: "offItsRouteIsSkipped",
@@ -279,7 +261,7 @@ const PINNED: readonly Pinned[] = [
       "doneOfAnUnmarkedKeyLetsItGo",
       "doneHandsNothing",
     ],
-    todo: { takeIsFair: row("workQueueStep.takeIsFair", "bounded", "0.10.2", EACH_LAW_UNDER_THE_GUARD) },
+    todo: {},
     plant: {
       what: "an add hands its key",
       law: "addHandsNothing",

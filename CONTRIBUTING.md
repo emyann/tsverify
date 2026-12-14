@@ -35,10 +35,10 @@ another, takes about 4 minutes. Locally `npm test` runs them with the rest. The 
 `corpus-floats.test.ts`, about 12 minutes on a runner: two of its queries run until the 5-minute clock stops them.
 
 `test/nemia.test.ts` pins every law of 15 of Nemia's functions, copied word for word into `fixtures/nemia/`, one file per
-Nemia contract file, as this release proves them, and a bug planted in each. It runs in a job of its own, `nemia`: the
-the 5 laws still bounded or unknown (0.10.2 left 8) each spend their full work. Those 5
-are `todo`s, each naming the commit and the change its bisection names; a fix that proves one again turns its `todo`
-into an assertion.
+Nemia contract file, as this release proves them, and a bug planted in each. It runs in a job of its own, `nemia`:
+every law this release proves is asserted (0.10.2 left 8 bounded or unknown, and none is left). A law a change leaves
+unproved again is a `todo`, naming the commit and the change its bisection names, until a fix turns it back into an
+assertion.
 
 A commit that only changes the layout (a new rule of `oxfmt`, say) goes in `.git-blame-ignore-revs`, so `git blame` looks
 past it. GitHub reads the file by itself; locally, `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.

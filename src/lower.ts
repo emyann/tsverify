@@ -98,8 +98,9 @@ export interface Lowering extends Typing {
   /** Results of declared pure functions and template strings, by callee and arguments' identities: the same call, the same value. */
   readonly opaque: Map<string, Val>
   /**
-   * The laws assumed of a declared function's result in `opaque`, by the same key: each assumed again, under its guard, at
-   * each site the memo serves, since each site takes them only where it runs.
+   * The laws assumed of a declared function's result in `opaque` on the path that reaches its call, by the same key: each
+   * assumed again, under its guard, at each site the memo serves, since each site takes them only where it runs. A law
+   * taken where the arguments lie inside the view's types is not kept: the same arguments lie there at every site.
    */
   readonly opaqueLaws: Map<string, ReadonlyArray<Bool>>
   /**
