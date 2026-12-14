@@ -1,5 +1,5 @@
-# tsverify's check, on clean runners: the suite on each Node it claims, its maps tests in a job of their own, the lint, the types and
-# the command on the examples that hold once, and one job, `ci`, that says whether all of them passed.
+# tsverify's check, on clean runners: the suite on each Node it claims, its maps tests and its nemia tests each in a job of their own,
+# the lint, the types and the command on the examples that hold once, and one job, `ci`, that says whether all of them passed.
 name: ci
 
 # A pull request is tested by pull_request, which runs a fork's code against a token that can only read.
@@ -44,12 +44,13 @@ jobs:
         timeout-minutes: 10
       # The suite builds the package too: test/install.test.ts packs it (`npm pack`, whose prepack builds dist/) and installs the
       # tarball into a project of its own, from the registry, so a broken build fails here.
-      # `npm test`'s command, but the maps tests, which the `maps` job runs: with them the step took 10.3 of 15 minutes on
-      # 24.16.0 on 3 November, and ran past them on a runner twice as slow. Without them it took 13.5 once each contract was
+      # `npm test`'s command, but the maps tests and the nemia tests, which the `maps` and `nemia` jobs run. With the maps tests the
+      # step took 10.3 of 15 minutes on 24.16.0 on 3 November, and ran past them on a runner twice as slow. Without them it took 13.5
+      # once each contract was
       # verified in a context of its own: `corpus-floats.test.ts` ran 12 of them beside the other files, two of its queries
       # until the 5-minute clock stops them, which no faster runner shortens. Hence 20.
-      - name: npm test, but the maps tests
-        run: node --predictable-gc-schedule --conditions=tsverify-source --test $(ls test/*.test.ts | grep -v '^test/maps')
+      - name: npm test, but the maps and the nemia tests
+        run: node --predictable-gc-schedule --conditions=tsverify-source --test $(ls test/*.test.ts | grep -v -e '^test/maps' -e '^test/nemia')
         timeout-minutes: 20
 
   maps:
@@ -75,6 +76,31 @@ jobs:
       - name: the maps tests
         run: node --predictable-gc-schedule --conditions=tsverify-source --test test/maps*.test.ts
         timeout-minutes: 15
+
+  nemia:
+    # The nemia tests (`test/nemia*.test.ts`): 13 of Nemia's functions (fixtures/nemia/), every law of each pinned as this release
+    # proves it, the 20 that 0.10.1 leaves bounded or unknown as todos, and a bug planted in each. Each of those 20 spends its full work,
+    # so the file took 7.8 minutes alone on 14 December, on the machine it was measured on; twice that for a slow runner, 16, and the
+    # job 5 more, as `maps` has.
+    name: nemia tests on node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.16.0', '24']
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+      - uses: actions/setup-node@v7
+        timeout-minutes: 5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+        timeout-minutes: 10
+      - name: the nemia tests
+        run: node --predictable-gc-schedule --conditions=tsverify-source --test test/nemia*.test.ts
+        timeout-minutes: 16
 
   lint:
     # Once, on the floor: the linter's verdict does not differ by Node.
@@ -145,7 +171,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
-    needs: [test, maps, lint, typecheck, verify]
+    needs: [test, maps, nemia, lint, typecheck, verify]
     # statuses: write posts the verdict as a commit status on a dispatched run (the last step). Job permissions replace the top-level
     # ones, so the read is repeated.
     permissions:
