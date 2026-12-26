@@ -181,12 +181,12 @@ describe("tsverify, installed from its tarball", () => {
       .split("\n")
     const outside = files.filter(
       (f) =>
-        !/^package\/(dist\/.*\.(js|d\.ts)|packs\/[^/]+\.ts|docs\/[^/]+\.md|skills\/tsverify\/SKILL\.md|package\.json|README\.md|LICENSE)$/.test(
+        !/^package\/(dist\/.*\.(js|d\.ts)|packs\/[^/]+\.ts|docs\/[^/]+\.md|skills\/tsverify\/(SKILL|worlds)\.md|package\.json|README\.md|LICENSE)$/.test(
           f,
         ),
     )
     assert.deepEqual(outside, [])
-    for (const f of ["dist/src/cli.js", "packs/lodash.ts", "docs/specs.md", "skills/tsverify/SKILL.md"])
+    for (const f of ["dist/src/cli.js", "packs/lodash.ts", "docs/specs.md", "skills/tsverify/SKILL.md", "skills/tsverify/worlds.md"])
       assert.ok(files.includes(`package/${f}`), f)
   })
 
