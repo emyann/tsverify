@@ -1,0 +1,198 @@
+// What a search of orders answers: the shapes a world, a trace and a verdict
+// have, and the words each verdict is told in. A clean search is `explored`,
+// never `proved`: it says what was tried, and holds for nothing else.
+import { inspect } from "node:util"
+
+/** How an actor ended: `value` where its promise was kept, `error` where it was broken. */
+export interface Ended {
+  readonly ok: boolean
+  readonly value?: unknown
+  readonly error?: unknown
+}
+
+export interface Stage {
+  /** `service` as the actors are to be handed it: each call of its functions is seen, and each promise one answers is a place to step in. */
+  readonly through: <S extends object>(name: string, service: S) => S
+}
+
+type Said = string | null | undefined
+
+export interface World {
+  /** What each actor runs, by its name. */
+  readonly actors: Readonly<Record<string, () => unknown>>
+  /** Asked once every actor is over, with how one of them ended: the violation in words, or null where the invariant holds. */
+  readonly invariant: (ended: (actor: string) => Ended) => Said | Promise<Said>
+  /** Called when the order is done with, whatever it found. */
+  readonly close?: () => unknown
+}
+
+/** Builds a fresh world: it is called once for each order. */
+export type Setup = (stage: Stage) => World | Promise<World>
+
+/** What a search may do; each has a default. */
+export interface Limits {
+  /** The most forced switches an order may take: 1. */
+  readonly switches?: number
+  /** The most orders run: 10,000. */
+  readonly orders?: number
+  /** The most time the search takes, in milliseconds: 60,000. */
+  readonly ms?: number
+  /** How long an actor may show nothing, in milliseconds, before it is taken to wait for another: 200. */
+  readonly patience?: number
+}
+
+/** The most steps one order takes. Only a loop that never ends takes more, and keeping each of its steps would fill the memory first. */
+export const MOST_STEPS = 100_000
+
+export interface Step {
+  readonly actor: string
+  /** What it went on from: the call whose answer it was handed, or null at its start. */
+  readonly from: string | null
+  /**
+   * The calls made in this step, in order, those that answered at once among them. One that another actor made meanwhile, woken by
+   * something no wrapped call shows, opens with that actor's name: `second: accounts.read`.
+   */
+  readonly calls: ReadonlyArray<string>
+  /** Whether the search forced it: the actor before it could have gone on, or an earlier answer of its own was held. */
+  readonly forced: boolean
+  /** The other actors that could have gone instead. */
+  readonly others: ReadonlyArray<string>
+  /** The actors taken to wait when this step was chosen. */
+  readonly waiting: ReadonlyArray<string>
+}
+export type Trace = ReadonlyArray<Step>
+
+/** What a search did, on every verdict. */
+export interface Tried {
+  readonly limits: Required<Limits>
+  readonly actors: ReadonlyArray<string>
+  /** The orders run to their end, by the forced switches each took: `[2, 10]` is 2 with none and 10 with one. */
+  readonly orders: ReadonlyArray<number>
+  readonly steps: number
+  readonly ms: number
+  /** Orders in which an actor was taken to wait, by its name. */
+  readonly waited: Readonly<Record<string, number>>
+  /** Orders in which an actor ended in an error, by its name, and the first such error. */
+  readonly failed: Readonly<Record<string, { readonly orders: number; readonly first: unknown }>>
+  /** Calls of what `through` wraps that no actor made while an order ran: seen, and no step. */
+  readonly outside: number
+}
+
+export type Verdict = { readonly tried: Tried } & (
+  | { readonly status: "explored" }
+  | { readonly status: "broken"; readonly violation: string; readonly switches: number; readonly trace: Trace }
+  | {
+      readonly status: "cut-short"
+      /** The limit that ran out, `steps` being `MOST_STEPS`, which no world sets. */
+      readonly by: "orders" | "ms" | "steps"
+      readonly switches: number
+      /** The branches known and not run, each at least one order. */
+      readonly left: number
+      /** The order under way when the search stopped; empty where it stopped between two. */
+      readonly trace: Trace
+    }
+  | { readonly status: "empty"; readonly why: string }
+  | {
+      readonly status: "stuck"
+      readonly actors: ReadonlyArray<string>
+      /** The wrapped calls each of them made that never answered; none where it waits on something else. */
+      readonly on: Readonly<Record<string, ReadonlyArray<string>>>
+      readonly trace: Trace
+    }
+  | { readonly status: "unrepeatable"; readonly expected: string; readonly got: string; readonly trace: Trace }
+)
+export type Explored = Extract<Verdict, { status: "explored" }>
+
+/** What `exploreOrders` rejects with on every verdict but `explored`: its message is the report, `verdict` the data. */
+export class NotExplored extends Error {
+  readonly verdict: Exclude<Verdict, Explored>
+  constructor(verdict: Exclude<Verdict, Explored>) {
+    super(report(verdict))
+    this.name = "NotExplored"
+    this.verdict = verdict
+  }
+}
+
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+const forcedSwitches = (n: number) => (n === 0 ? "no forced switch" : count(n, "forced switch", "forced switches"))
+const errorText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : inspect(e))
+
+const stepText = (s: Step) => {
+  const notes = [
+    ...(s.forced ? ["forced"] : []),
+    ...(s.others.length > 0 ? [`${s.others.join(", ")} could go`] : []),
+    ...(s.waiting.length > 0 ? [`${s.waiting.join(", ")} taken to wait`] : []),
+  ]
+  return [
+    `${s.actor} ${s.from === null ? "starts" : `goes on from ${s.from}`}`,
+    s.calls.length > 0 ? `, calls ${s.calls.join(", ")}` : "",
+    notes.length > 0 ? `  (${notes.join("; ")})` : "",
+  ].join("")
+}
+
+/** A trace, a numbered line for each step: its last `most` where it is longer. */
+const traceText = (trace: Trace, most = Infinity): Array<string> => {
+  const skipped = Math.max(0, trace.length - most)
+  return [
+    ...(skipped > 0 ? [`  ... ${count(skipped, "step")} before these`] : []),
+    ...(skipped > 0 ? trace.slice(skipped) : trace).map((s, i) => `  ${skipped + i + 1}. ${stepText(s)}`),
+  ]
+}
+
+const triedText = (t: Tried): Array<string> => {
+  const { switches, orders, ms, patience } = t.limits
+  const ran = t.orders.reduce((a, b) => a + b, 0)
+  const waited = Object.entries(t.waited)
+  const by = t.orders.map((n, s) => `${n} with ${forcedSwitches(s)}`).join(", ")
+  return [
+    `  tried: ${count(ran, "order")}${ran > 0 ? `, ${by}` : ""}; ${count(t.steps, "step")} (${t.ms} ms)`,
+    `  limits: ${forcedSwitches(switches)}, ${count(orders, "order")}, ${ms} ms, ${MOST_STEPS} steps an order, patience ${patience} ms`,
+    ...(waited.length > 0
+      ? [
+          `  taken to wait: ${waited.map(([actor, n]) => `${actor} in ${count(n, "order")}`).join(", ")}`,
+          `    Nothing was seen of them for ${patience} ms. A slow call looks the same as a wait, and then orders around it`,
+          "    go untried: `patience` has to be longer than the slowest call.",
+        ]
+      : []),
+    ...Object.entries(t.failed).map(
+      ([actor, f]) => `  ended in an error: ${actor} in ${count(f.orders, "order")}, at first ${errorText(f.first)}`,
+    ),
+    ...(t.outside > 0 ? [`  made by no actor: ${count(t.outside, "call")}, which are no steps`] : []),
+  ]
+}
+
+const headText = (v: Verdict): Array<string> => {
+  switch (v.status) {
+    case "explored":
+      return ["explored: no order tried breaks the invariant, which is no proof that none does"]
+    case "broken":
+      return [`broken, with ${forcedSwitches(v.switches)}: ${v.violation}`, ...traceText(v.trace)]
+    case "cut-short":
+      return [
+        `cut short by \`${v.by}\`, among the orders with ${forcedSwitches(v.switches)}: at least ${count(v.left, "order")} left untried`,
+        ...(v.trace.length > 0 ? ["  The order under way:", ...traceText(v.trace, 20)] : []),
+      ]
+    case "empty":
+      return [`empty: no actor could step in between another's steps, since ${v.why}`]
+    case "stuck":
+      return [
+        "stuck: no actor can go on, by a deadlock or a wait on something outside the world",
+        ...v.actors.map((a) => {
+          const on = v.on[a] ?? []
+          return `  ${a} waits on ${on.length > 0 ? on.join(", ") : "something `through` does not wrap"}`
+        }),
+        ...traceText(v.trace),
+      ]
+    case "unrepeatable":
+      return [
+        "unrepeatable: an order run again did not offer the steps it offered before",
+        `  expected: ${v.expected}`,
+        `  came: ${v.got}`,
+        "  The setup has to build the same world each time, and `patience` to be longer than the slowest call.",
+        ...traceText(v.trace),
+      ]
+  }
+}
+
+/** A verdict as a person reads it. */
+export const report = (v: Verdict): string => [...headText(v), ...triedText(v.tried)].join("\n")
