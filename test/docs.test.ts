@@ -1,4 +1,5 @@
-// Every example of the documentation, run. Each page's files are written, in
+// Every example of the documentation, run: the README's, each page's of docs/,
+// and each page's of the skill (skills/tsverify). Each page's files are written, in
 // the order the page gives them, into a project of the page's own; each command
 // the page shows is run there at that point, and what it prints and its exit
 // code are compared with the page's. A page marks its blocks with comments the
@@ -24,9 +25,11 @@ import { describe, it } from "node:test"
 const root = path.resolve(import.meta.dirname, "..")
 const PAGES = [
   "README.md",
-  ...readdirSync(path.join(root, "docs"))
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => `docs/${f}`),
+  ...["docs", "skills/tsverify"].flatMap((folder) =>
+    readdirSync(path.join(root, folder))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => `${folder}/${f}`),
+  ),
 ]
 
 /** A page's tsconfig, when it gives none: the one the README tells a project to have. */

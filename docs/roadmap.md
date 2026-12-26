@@ -55,7 +55,6 @@ comes next for them:
   recovery.
 - Bugs planted in the code, and which of them a world's invariant catches.
 - A slow call told from a wait, which `patience` only guesses today.
-- The part of the skill that says when to write a world, and how.
 
 Beside tsverify, not in it: what must happen in the end ("eventually settled"), and a model of a whole system, the
 crashes of its machines among it, are a model checker's questions. An experiment with TLA+ or Quint on Nemia's daemon handover, and where the line
