@@ -1,0 +1,35 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal declined while a tick applies it stays declined, and none of its objects is written once it is
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 9 orders, 2 with no forced switch, 7 with 1 forced switch; 58 steps (386 ms)
+  at 64 operations: 16 orders, 2 with no forced switch, 14 with 1 forced switch; 203 steps (663 ms)
+  at 16 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 343 steps (795 ms)
+  at 4 operations: 24 orders, 2 with no forced switch, 22 with 1 forced switch; 458 steps (821 ms)
+  limits at each budget: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > a proposal declined while its approval applies it stays declined, and none of its objects is written once it is
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 67 steps (326 ms)
+  at 64 operations: 17 orders, 2 with no forced switch, 15 with 1 forced switch; 223 steps (532 ms)
+  at 16 operations: 22 orders, 2 with no forced switch, 20 with 1 forced switch; 373 steps (651 ms)
+  at 4 operations: 26 orders, 2 with no forced switch, 24 with 1 forced switch; 530 steps (802 ms)
+  limits at each budget: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/proposal-declined.test.ts (2 tests) 4993ms
+   ✓ a proposal declined while a tick applies it stays declined, and none of its objects is written once it is 2668ms
+   ✓ a proposal declined while its approval applies it stays declined, and none of its objects is written once it is 2312ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:07:48
+   Duration  9.19s (tests 55%, transform 36%, import 8%, setup 2%)
+
+
+exit code: 0
+wall ms: 9622

@@ -1,0 +1,26 @@
+--- files/packages/agent-orchestrator/test/proposal-declined.test.ts	2026-12-26 17:08:12.557733383 -0500
++++ fix-files/packages/agent-orchestrator/test/proposal-declined.test.ts	2026-12-26 17:18:35.395452975 -0500
+@@ -55,8 +55,8 @@
+   ({
+     proposals: {
+       ...door.proposals,
+-      write: (proposal) =>
+-        Effect.tap(door.proposals.write(proposal), (kept) =>
++      move: (...args) =>
++        Effect.tap(door.proposals.move(...args), (kept) =>
+           Effect.sync(() => void (kept.status.phase === 'declined' && seen.push('declined'))),
+         ),
+     },
+@@ -122,9 +122,9 @@
+   if (applyAt === 'run-end')
+     await run(
+       Effect.flatMap(ProposalDoor, (door) =>
+-        door.proposals.write({
+-          ...made,
+-          status: { ...made.status, phase: 'approved', approvedBy: { by: 'person', at: '2026-11-02T00:00:00.000Z' } },
++        door.proposals.move(made, 'approve', {
++          ...(({ phase: _phase, applyingBy: _claim, ...status }) => status)(made.status),
++          approvedBy: { by: 'person', at: '2026-11-02T00:00:00.000Z' },
+         }),
+       ),
+     );

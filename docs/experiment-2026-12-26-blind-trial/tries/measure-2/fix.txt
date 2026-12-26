@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ✓ test/measure-tasks.world.test.ts (2 tests) 19329ms
+   ✓ the count of the tasks answers while the daemon writes beside it, wherever its fiber gives way 16655ms
+   ✓ the count of the tasks answers while the daemon marks many settled tasks, at Effect's own 2,048 operations 2649ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:32:38
+   Duration  23.12s (tests 84%, transform 13%, import 3%, setup 1%)
+
+
+exit code: 0
+wall ms: 23488

@@ -1,0 +1,16 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+ ✓ test/proposal-declined.test.ts (2 tests) 2478ms
+   ✓ a proposal the person declined stays declined, and none of its objects is written once it is (2)
+     ✓ while the pass applies it 983ms
+     ✓ while an approval applies it 825ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:35:22
+   Duration  6.09s (transform 46%, tests 41%, import 10%, setup 2%)
+
+
+exit code: 0
+wall ms: 6442

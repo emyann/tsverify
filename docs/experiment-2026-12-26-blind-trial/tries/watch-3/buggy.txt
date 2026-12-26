@@ -1,0 +1,138 @@
+
+ RUN  v5.1.2 <copy>/apps/api
+
+stdout | src/watch/watch-state.test.ts > a run that comes into the state a watch follows, never sent before, is said ADDED and not MODIFIED, in every order tried
+23:04:15  GET /api/runs 200 9ms
+
+stdout | src/watch/watch-state.test.ts > a run that comes into the state a watch follows, never sent before, is said ADDED and not MODIFIED, in every order tried
+23:04:16  GET /api/runs 200 4ms
+
+stdout | src/watch/watch-state.test.ts > a run that comes into the state a watch follows, never sent before, is said ADDED and not MODIFIED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 3ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:16  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 1ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 2ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+23:04:17  GET /api/runs 200 3ms
+
+stdout | src/watch/watch-state.test.ts > a run recorded first in the state a watch follows is said ADDED, in every order tried
+explored: no order tried breaks the invariant, which is no proof that none does
+  tried: 9 orders, 2 with no forced switch, 7 with 1 forced switch; 111 steps (1192 ms)
+  limits: 1 forced switch, 10000 orders, 100000 ms, 100000 steps an order, patience 200 ms
+  taken to wait: watch in 2 orders, on controller.over
+    Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+    go untried: `patience` has to be longer than the slowest call.
+
+ ❯ src/watch/watch-state.test.ts (2 tests | 1 failed) 1760ms
+   × a run that comes into the state a watch follows, never sent before, is said ADDED and not MODIFIED, in every order tried 552ms
+   ✓ a run recorded first in the state a watch follows is said ADDED, in every order tried 1192ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/watch/watch-state.test.ts > a run that comes into the state a watch follows, never sent before, is said ADDED and not MODIFIED, in every order tried
+NotExplored: broken, with no forced switch: r-moves was said MODIFIED and never sent before: ADDED r-held, BOOKMARK, MODIFIED r-moves
+  1. watch starts, calls store.runPromise  (controller could go)
+  2. watch goes on from store.runPromise, calls store.runPromise  (controller could go)
+  3. watch goes on from store.runPromise, calls runs.list  (controller could go)
+  4. watch goes on from runs.list, calls store.runPromise  (controller could go)
+  5. watch goes on from store.runPromise, calls clock.beat  (controller could go)
+  6. watch goes on from clock.beat, calls store.runPromise  (controller could go)
+  7. watch goes on from store.runPromise, calls controller.over  (controller could go)
+  8. controller starts, calls controller.pass  (watch taken to wait)
+  9. controller goes on from controller.pass  (watch taken to wait)
+  10. watch goes on from controller.over, calls store.runPromise
+  11. watch goes on from store.runPromise, calls store.runPromise
+  12. watch goes on from store.runPromise, calls runs.list
+  13. watch goes on from runs.list
+  tried: 1 order, 1 with no forced switch; 13 steps (548 ms)
+  limits: 1 forced switch, 10000 orders, 100000 ms, 100000 steps an order, patience 200 ms
+  taken to wait: watch in 1 order, on controller.over
+    Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+    go untried: `patience` has to be longer than the slowest call.
+ ❯ exploreOrders ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:175:15
+ ❯ src/watch/watch-state.test.ts:208:3
+    206|
+    207| test('a run that comes into the state a watch follows, never sent befo…
+    208|   await explored((store) => store.ends('r-moves'));
+       |   ^
+    209| });
+    210|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  18:04:10
+   Duration  6.89s (transform 58%, tests 26%, setup 16%)
+
+
+exit code: 1
+wall ms: 7283

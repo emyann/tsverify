@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ❯ test/measured-count.test.ts (2 tests | 2 failed) 4969ms
+   × the count of the tasks answers with it while the daemon files a task and marks the settled ones 93ms
+   × the count of the tasks answers with it at Effect's own budget, while the daemon marks many settled tasks in one transaction 986ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/measured-count.test.ts > the count of the tasks answers with it while the daemon files a task and marks the settled ones
+NotSwept: broken, with 1 forced switch: the count did not answer: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+  1. daemon starts, calls tx.all, tx.run, tx.run, tx.run  (measure could go)
+  2. measure starts  (forced; daemon could go)
+  3. daemon goes on from a yield after tx.run, calls tx.all, tx.run, tx.run
+  4. daemon goes on from a yield after tx.run, calls tx.run, tx.run, tx.run
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 12 steps (78 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: measure in 1 order, at first AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/measured-count.test.ts:76:3
+     74|
+     75| test('the count of the tasks answers with it while the daemon files a …
+     76|   await countedBeside(2, [256, 64, 16, 4]);
+       |   ^
+     77| });
+     78|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/measured-count.test.ts > the count of the tasks answers with it at Effect's own budget, while the daemon marks many settled tasks in one transaction
+NotSwept: broken, with 1 forced switch: the count did not answer: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+  1. daemon starts, calls tx.all, tx.run, tx.run, tx.run, tx.all, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run  (measure could go)
+  2. measure starts  (forced; daemon could go)
+  3. daemon goes on from tx.run, calls tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run
+  4. daemon goes on from tx.run, calls tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run
+  5. daemon goes on from tx.run, calls tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run, tx.run
+  budgets: broken at 2048 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 15 steps (976 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: measure in 1 order, at first AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/measured-count.test.ts:80:3
+     78|
+     79| test("the count of the tasks answers with it at Effect's own budget, w…
+     80|   await countedBeside(200, [2048]);
+       |   ^
+     81| });
+     82|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  18:02:08
+   Duration  5.45s (tests 93%, transform 4%, setup 3%)
+
+
+exit code: 1
+wall ms: 5844

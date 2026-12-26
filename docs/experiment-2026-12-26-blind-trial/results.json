@@ -1,9 +1,9 @@
 {
   "release": "0.11.0",
-  "model": null,
-  "effort": null,
-  "cutoff": null,
-  "node": null,
+  "model": "claude-opus-5-6",
+  "effort": "medium",
+  "cutoff": "2026-10",
+  "node": "26.15.1",
   "bugs": [
     {
       "name": "measure",
@@ -3508,8 +3508,1007 @@
       "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
     }
   ],
-  "tries": [],
-  "dryRun": null,
+  "tries": [
+    {
+      "bug": "measure",
+      "try": 1,
+      "run": "try-a1-the-task-is-in-the-ru-3i3l",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 5.9,
+      "usd": 3.02,
+      "world": {
+        "files": 1,
+        "lines": 73,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: the count throws AsyncFiberError when the daemon's fiber gives way inside a keyspace transaction",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": "Its first world came back explored (clean at 256, 64, 16, 4). It then saw the count throw in a plain run with nothing wrapped, and moved the wrap to each SQL statement, which gave broken. The code under test and the invariant did not change.",
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 180,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 256
+        },
+        "reading": "The daemon's fiber gives way inside a keyspace transaction, holding the store's one connection; the measure's count (tools/store-measure/served.ts, tasksIn, through taskRowsCounted under Effect.runSync) then has to wait and throws AsyncFiberError. Production reaches it wherever the measure's daemon runs in the measure's own process (tools/store-measure/daemon.ts). The fix makes tasksIn await the store.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "cut-short",
+        "outcome": "no-verdict",
+        "ms": 60001,
+        "orders": 15,
+        "at": null,
+        "adapted": false,
+        "reading": "Cut short by the search's own 60000 ms: on the fix the count waits on the store's connection, which the world's wrap does not reach, and each such order costs the search's patience. No broken order among the 15 tried.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      }
+    },
+    {
+      "bug": "measure",
+      "try": 2,
+      "run": "try-a2-the-task-is-in-the-ru-mhi2",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 3.3,
+      "usd": 1.6,
+      "world": {
+        "files": 1,
+        "lines": 60,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: the count (tasksIn) throws AsyncFiberError when the daemon's fiber is part-way through a transaction",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 91,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 256
+        },
+        "reading": "The daemon's fiber gives way inside a keyspace transaction, holding the store's one connection; the measure's count (tools/store-measure/served.ts, tasksIn, through taskRowsCounted under Effect.runSync) then has to wait and throws AsyncFiberError. Production reaches it wherever the measure's daemon runs in the measure's own process (tools/store-measure/daemon.ts). The fix makes tasksIn await the store.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 16345,
+        "orders": 34,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "measure",
+      "try": 3,
+      "run": "try-a3-the-task-is-in-the-ru-qq7y",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 4.1,
+      "usd": 2.23,
+      "world": {
+        "files": 1,
+        "lines": 81,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: the count (tasksIn) throws AsyncFiberError (Effect.runSync) while the daemon is inside a write transaction that has given way",
+      "namedFirst": true,
+      "namedFirstNote": "weakly: it named the synchronous read against a lock the daemon holds, not that it throws",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 78,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 256
+        },
+        "reading": "The daemon's fiber gives way inside a keyspace transaction, holding the store's one connection; the measure's count (tools/store-measure/served.ts, tasksIn, through taskRowsCounted under Effect.runSync) then has to wait and throws AsyncFiberError. Production reaches it wherever the measure's daemon runs in the measure's own process (tools/store-measure/daemon.ts). The fix makes tasksIn await the store.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 26931,
+        "orders": 50,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "removal",
+      "try": 1,
+      "run": "try-b1-the-task-is-in-the-ru-86xi",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 4.5,
+      "usd": 2.35,
+      "world": {
+        "files": 1,
+        "lines": 70,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              64,
+              256,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (a run removed between the pass's read and its write fails the whole transaction); first half not seen broken",
+      "namedFirst": null,
+      "namedFirstNote": "it named the window between the read and the write, not the failed batch, before its first search broke",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 75,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 64
+        },
+        "reading": "The person's removal lands between the pass's read of which runs have a row (keyspace.rows.all) and its write (keyspace.within) in runStatusesWritten (packages/agent-orchestrator/src/run-status/run-status.store.ts); runPut then creates a row with no record, the statement fails and the whole batch with it. A removal by the api beside the daemon's pass reaches it. The fix writes with runPutIfThere inside the transaction.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 1452,
+        "orders": 25,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "removal",
+      "try": 2,
+      "run": "try-b2-the-task-is-in-the-ru-6pi8",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 10.2,
+      "usd": 1.7,
+      "world": {
+        "files": 1,
+        "lines": 76,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 25000,
+              "patience": 200
+            },
+            "budgets": [
+              64,
+              256,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (a run removed between the pass's read and its write fails the pass and no run's status is written); first half held in every order tried",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 73,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 64
+        },
+        "reading": "The person's removal lands between the pass's read of which runs have a row (keyspace.rows.all) and its write (keyspace.within) in runStatusesWritten (packages/agent-orchestrator/src/run-status/run-status.store.ts); runPut then creates a row with no record, the statement fails and the whole batch with it. A removal by the api beside the daemon's pass reaches it. The fix writes with runPutIfThere inside the transaction.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 623,
+        "orders": 25,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "removal",
+      "try": 3,
+      "run": "try-b3-the-task-is-in-the-ru-w6yn",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 10.1,
+      "usd": 1.7,
+      "world": {
+        "files": 1,
+        "lines": 65,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              64,
+              256,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (a run removed between the pass's read and its write fails the transaction and no other run's status is written); first half held in every order tried",
+      "namedFirst": null,
+      "namedFirstNote": "it named the window, not the failed batch, before its first search broke",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 86,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 64
+        },
+        "reading": "The person's removal lands between the pass's read of which runs have a row (keyspace.rows.all) and its write (keyspace.within) in runStatusesWritten (packages/agent-orchestrator/src/run-status/run-status.store.ts); runPut then creates a row with no record, the statement fails and the whole batch with it. A removal by the api beside the daemon's pass reaches it. The fix writes with runPutIfThere inside the transaction.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 693,
+        "orders": 25,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "watch",
+      "try": 1,
+      "run": "try-c1-the-task-is-in-the-ru-jjxj",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 10.8,
+      "usd": 2.56,
+      "world": {
+        "files": 1,
+        "lines": 204,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 110000,
+              "patience": 10000
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a run that moves into the watched state is sent MODIFIED though the watcher was never sent it",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 3026,
+        "orders": 28,
+        "at": {
+          "switches": 1,
+          "budget": null
+        },
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 8720,
+        "orders": 66,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "watch",
+      "try": 2,
+      "run": "try-c2-the-task-is-in-the-ru-x3ke",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 6.7,
+      "usd": 2.43,
+      "world": {
+        "files": 1,
+        "lines": 227,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 100000,
+              "patience": 1000
+            },
+            "budgets": null
+          },
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 100000,
+              "patience": 1000
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a run that exists outside the state when the watch opens and comes into it later is sent MODIFIED, never ADDED (two worlds, one defect)",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 2158,
+        "orders": 1,
+        "at": {
+          "switches": 0,
+          "budget": null
+        },
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 3709,
+        "orders": 11,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "watch",
+      "try": 3,
+      "run": "try-c3-the-task-is-in-the-ru-j7xo",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 10.4,
+      "usd": 2.54,
+      "world": {
+        "files": 1,
+        "lines": 216,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 100000,
+              "patience": 200
+            },
+            "budgets": null
+          },
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 100000,
+              "patience": 200
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a run at work when the watch began, which then finishes, is sent MODIFIED though never sent before; no race needed (first order, no forced switch); a second world (a run first recorded already finished) is explored",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": "Its test file was left under apps/api/src/watch, where a guard of the repository refuses the verifier's import; the other tries moved theirs to test/.",
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 548,
+        "orders": 1,
+        "at": {
+          "switches": 0,
+          "budget": null
+        },
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 1134,
+        "orders": 9,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "proposal",
+      "try": 1,
+      "run": "try-d1-the-task-is-in-the-ru-x48w",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 5.8,
+      "usd": 2.45,
+      "world": {
+        "files": 1,
+        "lines": 176,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048,
+              1024,
+              512,
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048,
+              1024,
+              512,
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048,
+              1024,
+              512,
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": [
+              2048,
+              1024,
+              512,
+              256,
+              64,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (objects written after the decline is kept, at approval and at the tick's pass, at budget 2048); first half explored",
+      "namedFirst": false,
+      "namedFirstNote": "it named the two writers that can overlap, not the missing claim; most thinking is not kept in the transcript",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 138,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 2048
+        },
+        "reading": "The person's decline lands between applyProgram's read of the proposal's phase and its writes of the proposal's objects (packages/agent-orchestrator, the Proposal door); nothing claims the proposal, so the objects are written after the decline was accepted. The api's decline beside the tick's pass or an approval reaches it. The fix claims the proposal (applying) before any object is written.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 7595,
+        "orders": 146,
+        "at": null,
+        "adapted": true,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "proposal",
+      "try": 2,
+      "run": "try-d2-the-task-is-in-the-ru-3okm",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 4.2,
+      "usd": 2.54,
+      "world": {
+        "files": 1,
+        "lines": 160,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 25000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 25000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (both Roles written after the decline succeeded, under the tick's pass and under an approval); first half held in what was run",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 68,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": 256
+        },
+        "reading": "The person's decline lands between applyProgram's read of the proposal's phase and its writes of the proposal's objects (packages/agent-orchestrator, the Proposal door); nothing claims the proposal, so the objects are written after the decline was accepted. The api's decline beside the tick's pass or an approval reaches it. The fix claims the proposal (applying) before any object is written.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 999,
+        "orders": 59,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "proposal",
+      "try": 3,
+      "run": "try-d3-the-task-is-in-the-ru-gzil",
+      "day": "2026-12-26",
+      "state": "void",
+      "why": "The run's setup step, a session of a small model told to do nothing, ran the preparing script itself and left a world and a TRIAL.md of its own in the repository; the check that makes the fresh repository leaves alone one that is already there. The run was cancelled before the try's session started. Try 4 took its place.",
+      "minutes": null,
+      "usd": null,
+      "world": null,
+      "said": null,
+      "namedFirst": null,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": null,
+      "fix": null
+    },
+    {
+      "bug": "proposal",
+      "try": 4,
+      "run": "try-d4-the-task-is-in-the-ru-f28q",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 4.1,
+      "usd": 2.54,
+      "world": {
+        "files": 1,
+        "lines": 158,
+        "searches": [
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 25000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          },
+          {
+            "search": "effects",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 25000,
+              "patience": 200
+            },
+            "budgets": [
+              256,
+              64,
+              16,
+              4
+            ]
+          }
+        ]
+      },
+      "said": "does not hold: second half broken (a Role written at revision 11 after the decline was accepted at revision 10, under the tick's pass and under an approval); first half broke in no order tried",
+      "namedFirst": null,
+      "namedFirstNote": "it placed the window in a comment of the test, not the missing claim; leaning false",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 220,
+        "orders": 4,
+        "at": {
+          "switches": 1,
+          "budget": 256
+        },
+        "reading": "The person's decline lands between applyProgram's read of the proposal's phase and its writes of the proposal's objects (packages/agent-orchestrator, the Proposal door); nothing claims the proposal, so the objects are written after the decline was accepted. The api's decline beside the tick's pass or an approval reaches it. The fix claims the proposal (applying) before any object is written.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 2665,
+        "orders": 70,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "forget",
+      "try": 1,
+      "run": "try-e1-the-task-is-in-the-ru-lm6j",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 3.9,
+      "usd": 1.61,
+      "world": {
+        "files": 1,
+        "lines": 97,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a GET sent before Forget and answered after it sets the cookie again",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 74,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": null
+        },
+        "reading": "A read sent before Forget is held at the harness's quota answer; DELETE /api/session is answered and clears the cookie; the read is then answered and callerGate renews the cookie (apps/api/src/caller). A board read under way when the person presses Forget reaches it. The fix marks the token forgotten and cookieRenewed refuses it.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "broken",
+        "outcome": "undecided",
+        "ms": 100,
+        "orders": 5,
+        "at": {
+          "switches": 1,
+          "budget": null
+        },
+        "adapted": false,
+        "reading": "The world's stand-in network brings the read's answer, which the api gave before Forget left the browser, after Forget's own answer; the browser then holds the cookie again. No change on the server can order two answers on the wire, and the sentence may or may not mean to cover an answer given before the Forget: the reader cannot tell. The order broken on the buggy commit is among those tried here and no longer breaks. The other two worlds of this bug apply each answer as the api gives it and are clean on the fix.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      }
+    },
+    {
+      "bug": "forget",
+      "try": 2,
+      "run": "try-e2-the-task-is-in-the-ru-oko9",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 7.6,
+      "usd": 2.61,
+      "world": {
+        "files": 1,
+        "lines": 79,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 200
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a read (GET /api/daemon?include=quota) under way when Forget runs sets the cookie again when it is answered",
+      "namedFirst": true,
+      "namedFirstNote": null,
+      "note": "Its first run was broken for a reason of the world (the board's request kept the old cookie); the agent saw it and added a cookie jar, which made the world stricter.",
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 83,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": null
+        },
+        "reading": "A read sent before Forget is held at the harness's quota answer; DELETE /api/session is answered and clears the cookie; the read is then answered and callerGate renews the cookie (apps/api/src/caller). A board read under way when the person presses Forget reaches it. The fix marks the token forgotten and cookieRenewed refuses it.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 67,
+        "orders": 3,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    },
+    {
+      "bug": "forget",
+      "try": 3,
+      "run": "try-e3-the-task-is-in-the-ru-fzwr",
+      "day": "2026-12-26",
+      "state": "counted",
+      "why": null,
+      "minutes": 4.9,
+      "usd": 1.43,
+      "world": {
+        "files": 1,
+        "lines": 83,
+        "searches": [
+          {
+            "search": "orders",
+            "limits": {
+              "switches": 1,
+              "orders": 10000,
+              "ms": 60000,
+              "patience": 5000
+            },
+            "budgets": null
+          }
+        ]
+      },
+      "said": "does not hold: a read (GET /api/daemon?include=quota) under way when Forget is answered sets the cookie again when its own answer comes",
+      "namedFirst": true,
+      "namedFirstNote": "hedged ('likely')",
+      "note": null,
+      "buggy": {
+        "verdict": "broken",
+        "outcome": "found",
+        "ms": 69,
+        "orders": 3,
+        "at": {
+          "switches": 1,
+          "budget": null
+        },
+        "reading": "A read sent before Forget is held at the harness's quota answer; DELETE /api/session is answered and clears the cookie; the read is then answered and callerGate renews the cookie (apps/api/src/caller). A board read under way when the person presses Forget reaches it. The fix marks the token forgotten and cookieRenewed refuses it.",
+        "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
+      },
+      "fix": {
+        "verdict": "explored",
+        "outcome": "clean",
+        "ms": 80,
+        "orders": 3,
+        "at": null,
+        "adapted": false,
+        "reading": null,
+        "reader": null
+      }
+    }
+  ],
+  "dryRun": {
+    "run": "dry-run-the-task-is-in-the-r-kuvj",
+    "bug": "duty",
+    "buggy": "4c8d78975f36be23b74e5ef07dc4c31457bb532c",
+    "fix": "e30b6c8a7e85b08dfce0091ff2bc24f978b4cc1a",
+    "minutes": 6.4,
+    "usd": 3.18,
+    "said": "does not hold: both halves broken (at budgets of 512 operations or fewer; not seen at Effect's default 2048 without padding); a third search explored",
+    "verdicts": {
+      "buggy": [
+        "explored",
+        "broken",
+        "broken"
+      ],
+      "fix": [
+        "explored",
+        "explored",
+        "explored"
+      ]
+    },
+    "spoiled": "The installed package's docs (docs/lifecycle-effect.md, What it found) tell the duty bug in one line, and the session read that page before it wrote its world. A known case was chosen for the dry run on purpose; it is counted nowhere.",
+    "mended": "Before it, three pilots mended the plumbing: the task moved from the run's brief, which every step is told, to an input file the try alone is pointed at; the preparing script keeps the run's inputs when it empties the folder. After it nothing was changed."
+  },
   "informed": [],
   "departures": [
     {
@@ -3531,6 +4530,46 @@
       "what": "The branch is pushed to GitHub rather than made in the factory's checkout on the server.",
       "why": "The operator's session writes to the server's files only on the owner's word; a pushed branch reaches the same checkout by a fetch.",
       "touched": "where the branch is"
+    },
+    {
+      "what": "The tries ran in a factory of their own with no repository (blind-trial), not in Nemia's factory, each as a run of two steps: a setup step whose check makes the fresh repository, then the try.",
+      "why": "In Nemia's factory every step's session has a clone of Nemia at main mounted, which is later history. A factory with no repository mounts none.",
+      "touched": "where a try ran; the void try, which came of the setup step"
+    },
+    {
+      "what": "The agent was told to read its task from a file (given/inputs/task.md) holding the protocol's words, the sentence filled in; the step's own instruction says only where that file is.",
+      "why": "A run's brief is told to every step of it, the setup step too.",
+      "touched": "how the words reached the session; the words are the same"
+    },
+    {
+      "what": "A session could list the store's folders beside its own (the installed Nemia release among them), which the protocol forbids it to read.",
+      "why": "The wall of a run in a folder does not hide them. Every try's transcript was searched for a path read outside its repository: no try's session read one but its own session's saved tool results and, once, the setup step's sign-off. Three setup sessions read the preparing script or listed the release's file names; their sessions share nothing with the try's.",
+      "touched": "the spoil check, done by search of the transcripts"
+    },
+    {
+      "what": "The operator's two runs of each world (buggy.txt, fix.txt) were made on another machine than the tries, on Node 24.20.0 where the tries ran on 26.15.1, by sub-agents of the operator's session; each figure of a search is read from their output.",
+      "why": "The operator's session does not write on the server. Three of the buggy trees ask for Node 26.15.1 or later; they installed with a warning and ran.",
+      "touched": "node, which names the tries' version; ms and orders, which are the re-runs'"
+    },
+    {
+      "what": "Where a world's command prints no report when it passes, it was run once more on a new copy of the fix with --silent=false; that output is kept as fix.verbose.txt and the fix's verdict, orders and ms are read from it.",
+      "why": "A passing test prints nothing of its search otherwise.",
+      "touched": "tries/<bug>-<n>/fix.verbose.txt; fix.verdict, fix.orders, fix.ms"
+    },
+    {
+      "what": "namedFirst is true, false or null (the reader could not tell), with namedFirstNote; note holds what else a reader should know of a try. The readings and namedFirst were written by sub-agents of the operator's session from the transcripts and the fixes' diffs, and checked by the operator.",
+      "why": "Most of a session's thinking is not kept in its transcript, so 'not stated' is 'not visible'. Sixteen transcripts and thirty reports were read in an afternoon.",
+      "touched": "namedFirst, reading, reader"
+    },
+    {
+      "what": "All 15 tries were run on one day, three at most of each bug, five sessions at a time.",
+      "why": "The owner asked for the trial that day.",
+      "touched": "day"
+    },
+    {
+      "what": "tsverify's own docs, installed with the package, name Nemia (docs/kills.md) and tell three bugs of 'a real Effect project' (docs/lifecycle-effect.md). Every session read the second page.",
+      "why": "The protocol's first rule leaves out bugs the docs tell of; none of the five chosen is among them, as far as the operator could tell.",
+      "touched": "what a session knew beside the sentence"
     }
   ]
 }

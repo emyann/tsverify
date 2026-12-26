@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ❯ test/run-status-world.test.ts (1 test | 1 failed) 262ms
+   × a pass writes nothing back for a run removed beside it, and writes the status of every other run 248ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/run-status-world.test.ts > a pass writes nothing back for a run removed beside it, and writes the status of every other run
+NotSwept: broken, with 1 forced switch: the status of first, last was not written; the pass failed: effect/sql/SqlError: Failed to execute statement
+  1. pass starts, calls keyspace.rows.all  (remover could go)
+  2. remover starts, calls keyspace.within  (forced; pass could go)
+  3. remover goes on from keyspace.within  (pass could go)
+  4. pass goes on from keyspace.rows.all, calls keyspace.within
+  5. pass goes on from keyspace.within
+  budgets: broken at 64; clean at 256; not tried: 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 15 steps (86 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: pass in 1 order, at first effect/sql/SqlError: Failed to execute statement
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/run-status-world.test.ts:36:3
+     34|
+     35| test('a pass writes nothing back for a run removed beside it, and writ…
+     36|   await exploreEffects(async ({ through, budgeted }) => {
+       |   ^
+     37|     const home = scratch('nemia-run-status-world-');
+     38|     const rooted = <A, E>(program: Effect.Effect<A, E, StoreRoot>) => …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:03:26
+   Duration  4.44s (transform 74%, import 16%, tests 6%, setup 4%)
+
+
+exit code: 1
+wall ms: 4820

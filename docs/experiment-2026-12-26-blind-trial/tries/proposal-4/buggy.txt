@@ -1,0 +1,70 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal declined while a tick applies it stays declined, and none of its objects is written once it is
+[18:05:01.485] WARN (#218): the proposal implementer-b6ajc of crew was not acted on this pass: the proposal implementer-b6ajc of crew changed since it was read (it is at 10, not 9): read it again and write from what you read.
+
+ ❯ test/proposal-declined.test.ts (2 tests | 2 failed) 352ms
+   × a proposal declined while a tick applies it stays declined, and none of its objects is written once it is 223ms
+   × a proposal declined while its approval applies it stays declined, and none of its objects is written once it is 117ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/proposal-declined.test.ts > a proposal declined while a tick applies it stays declined, and none of its objects is written once it is
+NotSwept: broken, with 1 forced switch: the proposal was declined at revision 10, and its Role first was written after it, at revision 11
+  1. tick starts, calls proposal door.proposals.factories, proposal door.proposals.list  (person could go)
+  2. tick goes on from proposal door.proposals.list, calls proposal door.proposals.read  (person could go)
+  3. person starts, calls proposal door.proposals.read, proposal door.proposals.write  (forced; tick could go)
+  4. person goes on from proposal door.proposals.write  (tick could go)
+  5. tick goes on from a yield after proposal door.proposals.read, calls role door.roles.read
+  6. tick goes on from a yield after role door.roles.read, calls role door.roles.read, role door.roles.write
+  7. tick goes on from role door.roles.write, calls role door.roles.write
+  8. tick goes on from role door.roles.write, calls proposal door.proposals.write
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 4 orders, 2 with no forced switch, 2 with 1 forced switch; 23 steps (220 ms)
+  limits: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/proposal-declined.test.ts:130:3
+    128|
+    129| test('a proposal declined while a tick applies it stays declined, and …
+    130|   await exploreEffects(async (stage) => {
+       |   ^
+    131|     const { home, run, name } = await proposed('run-end');
+    132|     await run(approveProgram(PERSON, FACTORY, name, { home }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/proposal-declined.test.ts > a proposal declined while its approval applies it stays declined, and none of its objects is written once it is
+NotSwept: broken, with 1 forced switch: the proposal was declined at revision 10, and its Role first was written after it, at revision 11
+  1. approver starts, calls proposal door.proposals.read, proposal door.proposals.write  (person could go)
+  2. approver goes on from proposal door.proposals.write, calls proposal door.proposals.read  (person could go)
+  3. person starts, calls proposal door.proposals.read, proposal door.proposals.write  (forced; approver could go)
+  4. person goes on from proposal door.proposals.write  (approver could go)
+  5. approver goes on from a yield after proposal door.proposals.read, calls role door.roles.read
+  6. approver goes on from a yield after role door.roles.read, calls role door.roles.read, run door.runs.read
+  7. approver goes on from run door.runs.read, calls role door.roles.write
+  8. approver goes on from role door.roles.write, calls role door.roles.write
+  9. approver goes on from role door.roles.write, calls proposal door.proposals.write
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 4 orders, 2 with no forced switch, 2 with 1 forced switch; 24 steps (116 ms)
+  limits: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/proposal-declined.test.ts:146:3
+    144|
+    145| test('a proposal declined while its approval applies it stays declined…
+    146|   await exploreEffects(async (stage) => {
+       |   ^
+    147|     const { home, name } = await proposed('approval');
+    148|     const actor = actorsOver(stage, home);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  18:04:57
+   Duration  3.99s (transform 72%, import 16%, tests 9%, setup 3%)
+
+
+exit code: 1
+wall ms: 4340

@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ❯ test/measure-tasks.world.test.ts (2 tests | 2 failed) 1267ms
+   × the count of the tasks answers while the daemon writes beside it, wherever its fiber gives way 106ms
+   × the count of the tasks answers while the daemon marks many settled tasks, at Effect's own 2,048 operations 1148ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/measure-tasks.world.test.ts > the count of the tasks answers while the daemon writes beside it, wherever its fiber gives way
+NotSwept: broken, with 1 forced switch: the count answered no number, it threw: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+  1. daemon starts, calls tx.rows.run, tx.rows.run  (measure could go)
+  2. measure starts  (forced; daemon could go)
+  3. daemon goes on from a yield after tx.rows.run, calls tx.rows.all, tx.rows.run, tx.rows.run, tx.rows.run
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 9 steps (91 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: measure in 1 order, at first AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/measure-tasks.world.test.ts:55:3
+     53|
+     54| test('the count of the tasks answers while the daemon writes beside it…
+     55|   await exploreEffects(world(2));
+       |   ^
+     56| });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/measure-tasks.world.test.ts > the count of the tasks answers while the daemon marks many settled tasks, at Effect's own 2,048 operations
+NotSwept: broken, with 1 forced switch: the count answered no number, it threw: AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+  1. daemon starts, calls tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run  (measure could go)
+  2. measure starts  (forced; daemon could go)
+  3. daemon goes on from tx.rows.run, calls tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run
+  4. daemon goes on from tx.rows.run, calls tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run
+  5. daemon goes on from tx.rows.run, calls tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run, tx.rows.run
+  6. daemon goes on from a yield after tx.rows.run, calls tx.rows.all, tx.rows.run, tx.rows.run, tx.rows.run
+  budgets: broken at 2048 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 16 steps (1137 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: measure in 1 order, at first AsyncFiberError: An asynchronous Effect was executed with Effect.runSync
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/measure-tasks.world.test.ts:59:3
+     57|
+     58| test("the count of the tasks answers while the daemon marks many settl…
+     59|   await exploreEffects(world(200), { budgets: [2048] });
+       |   ^
+     60| });
+     61|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  17:32:15
+   Duration  5.10s (transform 59%, tests 25%, import 13%, setup 3%)
+
+
+exit code: 1
+wall ms: 5468
