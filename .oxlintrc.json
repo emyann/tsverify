@@ -5,7 +5,8 @@
   },
   // The fixtures are what the verifier is given to read, some written wrong on purpose (a comparison that is always false, a cast it
   // must refuse), so no rule reads them.
-  "ignorePatterns": ["fixtures/**"],
+  // An experiment's pilot is kept as it ran, written against another repository's code and rules, so no rule reads it either.
+  "ignorePatterns": ["fixtures/**", "docs/experiment-*/pilot/**"],
   "plugins": ["typescript", "unicorn", "oxc"],
   "categories": {
     "correctness": "error"
