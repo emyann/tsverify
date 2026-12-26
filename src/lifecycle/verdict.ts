@@ -1,6 +1,6 @@
-// What a search of orders answers: the shapes a world, a trace and a verdict
-// have, and the words each verdict is told in. A clean search is `explored`,
-// never `proved`: it says what was tried, and holds for nothing else.
+// What a search answers, of orders or of kills: the shapes a world, a trace and
+// a verdict have, and the words each verdict is told in. A clean search is
+// `explored`, never `proved`: it says what was tried, and holds for nothing else.
 import { inspect } from "node:util"
 
 /** How an actor ended: `value` where its promise was kept, `error` where it was broken. */
@@ -81,7 +81,7 @@ export interface Tried {
   readonly outside: number
 }
 
-export type Verdict = { readonly tried: Tried } & (
+export type Verdict = { readonly search: "orders"; readonly tried: Tried } & (
   | { readonly status: "explored" }
   | { readonly status: "broken"; readonly violation: string; readonly switches: number; readonly trace: Trace }
   | {
@@ -106,10 +106,69 @@ export type Verdict = { readonly tried: Tried } & (
 )
 export type Explored = Extract<Verdict, { status: "explored" }>
 
-/** What `exploreOrders` rejects with on every verdict but `explored`: its message is the report, `verdict` the data. */
+export interface KillWorld {
+  /** The program a kill cuts: synchronous, its writes made through `node:fs`. */
+  readonly program: () => unknown
+  /** What runs after the restart, whole. One that throws breaks the invariant. */
+  readonly recovery: () => unknown
+  /** Asked once the recovery is over: the violation in words, or null where the invariant holds. */
+  readonly invariant: () => Said | Promise<Said>
+  /** Called when the kill is done with, whatever it found. */
+  readonly close?: () => unknown
+}
+
+/** Builds a fresh world: it is called once for each kill. */
+export type KillSetup = () => KillWorld | Promise<KillWorld>
+
+/** What a search of kills may do; each has a default. */
+export interface KillLimits {
+  /** The most kills tried: 10,000. */
+  readonly kills?: number
+  /** The most time the search takes, in milliseconds: 60,000. */
+  readonly ms?: number
+}
+
+/** What a search of kills did, on every verdict. */
+export interface KillsTried {
+  readonly limits: Required<KillLimits>
+  /** The kills tried: the first after the last write, then one before each write. */
+  readonly kills: number
+  /** The writes of the program run whole, in order: each a place for a kill, and one more after the last. */
+  readonly writes: ReadonlyArray<string>
+  /** Those of them that are a command run to its end, whose own writes are cut nowhere. */
+  readonly commands: ReadonlyArray<string>
+  readonly ms: number
+}
+
+export type KillVerdict = { readonly search: "kills"; readonly tried: KillsTried } & (
+  | { readonly status: "explored" }
+  | {
+      readonly status: "broken"
+      readonly violation: string
+      /** The write the kill came before, or null for the kill after the last. */
+      readonly before: string | null
+      /** One step, its `calls` the writes made before the kill. */
+      readonly trace: Trace
+    }
+  | {
+      readonly status: "cut-short"
+      /** The limit that ran out. */
+      readonly by: "kills" | "ms"
+      /** The kills not tried. */
+      readonly left: number
+    }
+  | { readonly status: "empty"; readonly why: string }
+  | { readonly status: "unrepeatable"; readonly expected: string; readonly got: string; readonly trace: Trace }
+)
+export type KillsExplored = Extract<KillVerdict, { status: "explored" }>
+
+/**
+ * What `exploreOrders` and `exploreKills` reject with on every verdict but `explored`: its message is the report, `verdict` the data,
+ * whose `search` says which of the two it is of.
+ */
 export class NotExplored extends Error {
-  readonly verdict: Exclude<Verdict, Explored>
-  constructor(verdict: Exclude<Verdict, Explored>) {
+  readonly verdict: Exclude<Verdict, Explored> | Exclude<KillVerdict, KillsExplored>
+  constructor(verdict: Exclude<Verdict, Explored> | Exclude<KillVerdict, KillsExplored>) {
     super(report(verdict))
     this.name = "NotExplored"
     this.verdict = verdict
@@ -197,5 +256,63 @@ const headText = (v: Verdict): Array<string> => {
   }
 }
 
+/** The most writes a report lists. */
+const MOST_WRITES = 20
+
+/** The writes made before a kill, a numbered line for each: the last of them where there are many. */
+const madeText = (trace: Trace): Array<string> => {
+  const made = trace.flatMap((s) => s.calls)
+  const skipped = Math.max(0, made.length - MOST_WRITES)
+  return [
+    ...(skipped > 0 ? [`  ... ${count(skipped, "write")} before these`] : []),
+    ...made.slice(skipped).map((w, i) => `  ${skipped + i + 1}. ${w}`),
+  ]
+}
+
+const killHeadText = (v: KillVerdict): Array<string> => {
+  switch (v.status) {
+    case "explored": {
+      const { writes } = v.tried
+      const more = writes.length - MOST_WRITES
+      return [
+        "explored: no kill tried breaks the invariant, which is no proof that none does",
+        "  The writes seen. One the program makes that is not here was not cut:",
+        ...writes.slice(0, MOST_WRITES).map((w, i) => `  ${i + 1}. ${w}`),
+        ...(more > 0 ? [`  ... and ${more} more`] : []),
+      ]
+    }
+    case "broken": {
+      const made = madeText(v.trace)
+      const at =
+        v.before === null
+          ? "after its last write, nothing cut"
+          : `before its write ${v.trace.flatMap((s) => s.calls).length + 1}, ${v.before}`
+      return [
+        `broken, the program killed ${at}: ${v.violation}`,
+        ...(made.length > 0 ? ["  The writes made before the kill:", ...made] : []),
+      ]
+    }
+    case "cut-short":
+      return [`cut short by \`${v.by}\`: ${count(v.left, "kill")} left untried`]
+    case "empty":
+      return [`empty: no kill was checked, since ${v.why}`]
+    case "unrepeatable":
+      return [
+        "unrepeatable: the program run again did not make the writes it made before",
+        `  expected: ${v.expected}`,
+        `  came: ${v.got}`,
+        "  The setup has to build the same world each time, and the program to do the same in it.",
+        ...madeText(v.trace),
+      ]
+  }
+}
+
+const killTriedText = (t: KillsTried): Array<string> => [
+  `  tried: ${count(t.kills, "kill")} of ${t.writes.length + 1} (${t.ms} ms)`,
+  `  limits: ${count(t.limits.kills, "kill")}, ${t.limits.ms} ms`,
+  ...(t.commands.length > 0 ? [`  commands, whose own writes are not cut: ${[...new Set(t.commands)].join(", ")}`] : []),
+]
+
 /** A verdict as a person reads it. */
-export const report = (v: Verdict): string => [...headText(v), ...triedText(v.tried)].join("\n")
+export const report = (v: Verdict | KillVerdict): string =>
+  (v.search === "kills" ? [...killHeadText(v), ...killTriedText(v.tried)] : [...headText(v), ...triedText(v.tried)]).join("\n")

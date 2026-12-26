@@ -6,7 +6,8 @@
 A law reads one call of one function. Some bugs are in no one call: each function is right, and the order of two actors'
 steps is wrong. `exploreOrders`, from `@emyann/tsverify/lifecycle`, runs your real code in the orders its actors' steps can
 take, and asks after each order whether an invariant still holds. It is called from your own tests, under any test runner.
-It needs nothing more to install, and nothing of Effect.
+It needs nothing more to install, and nothing of Effect. A bug that needs no second actor, only a process that dies between
+two writes, is for its neighbour `exploreKills`: [Kills between two writes](kills.md).
 
 It is no part of what `npx tsverify` runs, and its word for a clean search is `explored`, never `proved`: it says what was
 tried, and nothing of the orders that were not.
@@ -184,7 +185,7 @@ Only what goes through `through` is seen. An order that depends on anything else
 - async iterators, streams and callbacks, and the methods of an object a wrapped function returned (wrap a function that
   does the whole job, and hand the actors that: the job is then one step);
 - calls between processes that are synchronous, `readFileSync` say: another process can step in there, and this search,
-  in one process, cannot;
+  in one process, cannot. What a kill between two such calls leaves is [searched apart](kills.md);
 - code that loses its async context, as some callback pools do: its calls belong to no actor. The report counts them
   under `made by no actor`.
 
@@ -204,7 +205,7 @@ So when you write a world:
 
 `exploreOrders` resolves only when the search is `explored`, and prints its report with `console.log`. On every other
 verdict it rejects with a `NotExplored`, so a test fails without reading anything: its message is the report, and its
-`verdict` holds the same as data.
+`verdict` holds the same as data, with `search` set to `"orders"`.
 
 | Verdict | What it means | What to do |
 | --- | --- | --- |
@@ -237,5 +238,6 @@ search, or lower `ms` below it so the search says itself what it left.
 
 A world may have a `close` beside its `invariant`, called once an order is done with, whatever it found.
 
-This entry is tested under Node's own runner. It uses only Node's modules and `console.log`, so it should run the same under
-Vitest and Jest, which is not tested yet.
+`exploreOrders` is tested under Node's own runner. It uses only Node's modules and `console.log`, so it should run the same
+under Vitest and Jest, which is not tested yet: Vitest ran [one case of the kill search](kills.md#on-a-real-bug), and Jest
+is not tried.
