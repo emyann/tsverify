@@ -37,7 +37,7 @@ type Try = {
   buggy: Run | null
   fix: Run | null
 }
-type Results = { bugs: Bug[]; tries: Try[]; departures: { what: string }[] }
+type Results = { bugs: Bug[]; tries: Try[] }
 
 const root = path.resolve(import.meta.dirname, "..")
 const FOLDER = path.join(root, "docs/experiment-2026-12-26-blind-trial")
@@ -69,10 +69,10 @@ const OUTCOMES: Record<"buggy" | "fix", Record<string, string[]>> = {
 }
 
 describe("the blind trial's records", () => {
-  it("count three tries of each bug, unless a departure names it", () => {
+  it("count three tries of each bug", () => {
     for (const bug of results.bugs) {
       const tries = counted.filter((t) => t.bug === bug.name).length
-      assert.ok(tries === 3 || results.departures.some((d) => d.what.includes(bug.name)), `${bug.name} has ${tries} tries counted`)
+      assert.equal(tries, 3, `${bug.name} has ${tries} tries counted`)
     }
   })
 

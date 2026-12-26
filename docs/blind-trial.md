@@ -143,8 +143,10 @@ What else a reader should know of these tries:
   finding.
 - **Named first** is read from transcripts that keep little of an agent's thinking. In proposal 1 the agent named the two
   writers that can overlap, but not the missing claim. In removal 1, removal 3 and proposal 4 it had named or placed the window,
-  but not the whole failure, and the reader could not tell. Two of the eleven are weak: measure 3 named the synchronous read
-  against a held lock, not that it throws, and forget 3 said "likely".
+  but not the whole failure, and the reader could not tell; of proposal 4 the reader leaned to no. Two of the eleven are
+  weak: measure 3 named the synchronous read against a held lock, not that it throws, and forget 3 said "likely".
+- **measure 3** first came back `stuck`, by its agent's own account (`tries/measure-3/TRIAL.md`): a module the count imports
+  took longer to load than the search's `patience` of 200 ms. The agent then called the count once before the search.
 - **forget 2** was first broken for a reason of the world: a request begun after the Forget still sent the old cookie. The
   agent saw it and gave the world a cookie jar, which made the world stricter.
 - **proposal 1** did not run whole on the fix as written, since the fix had replaced a method the world calls. The adaptation
