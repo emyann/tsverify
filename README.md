@@ -286,6 +286,8 @@ verdict, what to do about it, the notes, and `--json` for tools.
 - [Orders of Effect programs](docs/lifecycle-effect.md), experimental: the same for Effect, its automatic yield included.
 - [Kills between two writes](docs/kills.md), experimental: what a process that dies halfway leaves, found by killing your
   real code before each file write it makes.
+- [The blind trial](docs/blind-trial.md): what an agent that knew only a sentence found with the searches of orders, every
+  figure of it.
 - [What it reads, refuses and trusts](docs/reads.md): the TypeScript it reads, each refusal and its fix, `assume`.
 - [What the examples show](docs/measurements.md): every measurement, beside property testing.
 - [How it works](docs/how-it-works.md): the two sides of each check, and how code becomes Z3.

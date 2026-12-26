@@ -1,8 +1,8 @@
 # Kills between two writes
 
-> **Experimental.** Worlds written blind, by someone who does not already know the bug, are not yet shown to find one. A
-> clean search is no proof. And the functions and types on this page may change in any release: joining the kills to
-> [the orders of actors' steps](lifecycle.md) may change this shape.
+> **Experimental.** Worlds written blind, by an agent that did not know the bug, were tried once, on a few bugs:
+> blind-trial.md gives the figures. A clean search is no proof. And the functions and types on this page may change in any
+> release: joining the kills to [the orders of actors' steps](lifecycle.md) may change this shape.
 
 Some bugs need no second actor, only a process that dies between two writes. `exploreKills`, from
 `@emyann/tsverify/lifecycle`, runs your real code on real files, killed before each write it makes. After each kill it runs

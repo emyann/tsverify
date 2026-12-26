@@ -1,7 +1,8 @@
 # Orders of actors' steps
 
-> **Experimental.** Worlds written blind, by someone who does not already know the bug, are not yet shown to find one. A
-> clean search is no proof. And the functions and types on this page may change in any release.
+> **Experimental.** Worlds written blind, by an agent that did not know the bug, were tried once, on a few bugs:
+> blind-trial.md gives the figures. A clean search is no proof. And the functions and types on this page may change in any
+> release.
 
 A law reads one call of one function. Some bugs are in no one call: each function is right, and the order of two actors'
 steps is wrong. `exploreOrders`, from `@emyann/tsverify/lifecycle`, runs your real code in the orders its actors' steps can
