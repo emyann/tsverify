@@ -1,0 +1,3536 @@
+{
+  "release": "0.11.0",
+  "model": null,
+  "effort": null,
+  "cutoff": null,
+  "node": null,
+  "bugs": [
+    {
+      "name": "measure",
+      "kind": "order",
+      "buggy": "75e26ab98269be92e083d59238a24a171255016d",
+      "fix": "869a5004af9bfa8c01c51b3cddfe454075ecd380",
+      "pull": 1858,
+      "fixed": "2026-12-24",
+      "sentence": "The measure's count of the tasks the store holds answers with that count while the daemon runs beside it in the same process.",
+      "bug": "The measure read the store's tasks with a synchronous run; when a fiber of the daemon had yielded while it held the store's lock or its one connection, the read had to wait and threw instead of answering.",
+      "source": "tools/store-measure/daemon.ts:3 and tools/store-measure/served.ts:76-83 at the buggy commit; no page of the docs says it",
+      "note": "The code is a measuring tool and its test helpers, never shipped, and the failure is a thrown error, not a wrong state."
+    },
+    {
+      "name": "removal",
+      "kind": "order",
+      "buggy": "fb8e95f9ad7684d8529b08b60c3ae7a04ee60d75",
+      "fix": "cfe8e1c1049bf02d8ba43b0c2151992c323469f6",
+      "pull": 1856,
+      "fixed": "2026-12-24",
+      "sentence": "A pass that writes the runs' statuses writes nothing back for a run that has been removed, and still writes the status of every other run.",
+      "bug": "The status pass read which runs have a row, then wrote each status; a run removed in between was written as a new row with no record, which failed the write for every run of the batch.",
+      "source": "packages/agent-orchestrator/README.md:4901-4905 at the buggy commit",
+      "note": "The function's own doc at the buggy commit already says a run with no row is passed over, and a test holds the case of a run never there."
+    },
+    {
+      "name": "watch",
+      "kind": "order",
+      "buggy": "d4415dd7f65b3d402af510b1dc4caad3a6e00d4d",
+      "fix": "a82e82c366366e121d5fea0c92cbd0c577799ba2",
+      "pull": 1591,
+      "fixed": "2026-12-17",
+      "sentence": "A watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for a run the watcher was sent.",
+      "bug": "A watch by state that replayed a new run before the controller's pass judged it waiting sent nothing, and the pass's status write then reached the watcher as MODIFIED for a run it was never sent.",
+      "source": "packages/objects/src/words.ts:794-798 at the buggy commit",
+      "note": "A test at the buggy commit waits for this ADDED and timed out on CI now and then: it names no bug, but trips on this one by chance."
+    },
+    {
+      "name": "proposal",
+      "kind": "order",
+      "buggy": "e261d057bb81e03784948001f6c72dac70b355f7",
+      "fix": "37107d302d38f112c4c8c1f53910b5cfa3a27290",
+      "pull": 1287,
+      "fixed": "2026-12-04",
+      "sentence": "A proposal the person declined stays declined, and none of its objects is written once it is.",
+      "bug": "Applying an approved proposal read it, then wrote its objects and its applied phase with no claim; a decline in between left the proposal declined with its objects written.",
+      "source": "packages/agent-orchestrator/README.md:3802-3823 at the buggy commit",
+      "note": "The pull request is labelled internal, not fix; its text says the bug it closes. A person's answer arriving mid-pass is of the same family as the known gate case, on another object."
+    },
+    {
+      "name": "forget",
+      "kind": "order",
+      "buggy": "d50c456e7e27134b74e5059c1ea5383ea32077c2",
+      "fix": "01552e6c86f4fa5d0f2bc574a723d59358ca451c",
+      "pull": 1272,
+      "fixed": "2026-12-04",
+      "sentence": "Once Settings' Forget has cleared a person's cookie, no answer of the api sets that cookie again.",
+      "bug": "A read sent before the Forget and answered after it carried the renewed cookie, which signed the browser back in.",
+      "source": "docs/architecture.md:366-369 at the buggy commit",
+      "note": "The state the order corrupts is the browser's cookie, not the server's; the fix adds a service to the api's layer and a parameter to the renewal's function, though the app a world would call keeps its shape."
+    }
+  ],
+  "passedOver": [
+    {
+      "fix": "cdb6700206",
+      "pull": 1285,
+      "merged": "2026-12-04",
+      "title": "run-core: Fix and upgrade jobs read their phase one way",
+      "rule": 2,
+      "why": "a task filed before its record is written, so a kill between them leaves a task no start sees; but the two writes are steps of an asynchronous Effect program in two packages, not synchronous node:fs code, which is all the kill search runs. The only kill candidate found. Labelled internal"
+    },
+    {
+      "fix": "cfe8e1c104",
+      "pull": 1856,
+      "merged": "2026-12-24",
+      "title": "api: The runs list answers while a run's files are being removed (its second bug: one run removed between found and judged answered 502)",
+      "rule": 6,
+      "why": "the same fix as the bug removal"
+    },
+    {
+      "fix": "e75b95389b",
+      "pull": 1293,
+      "merged": "2026-12-04",
+      "title": "sign-in machine",
+      "rule": 2,
+      "why": "sequential. Labelled internal"
+    },
+    {
+      "fix": "c38b44eadf",
+      "pull": 1918,
+      "merged": "2026-12-26",
+      "title": "run-core: A retry at a gate is taken only while the step waits there",
+      "rule": 1,
+      "why": "a known case: the retry at a gate"
+    },
+    {
+      "fix": "360fba633d",
+      "pull": 1915,
+      "merged": "2026-12-26",
+      "title": "run-core: A retry is never lost under a pruned mark",
+      "rule": 1,
+      "why": "a known case: the retry lost under a pruned mark"
+    },
+    {
+      "fix": "c2bd4ede9c",
+      "pull": 1914,
+      "merged": "2026-12-26",
+      "title": "board: The chat-brought e2e page no longer fails by chance",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2bc9201248",
+      "pull": 1910,
+      "merged": "2026-12-26",
+      "title": "board: The catalog-add e2e page no longer fails by chance",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ba3011456d",
+      "pull": 1897,
+      "merged": "2026-12-26",
+      "title": "api: Reading a step does not re-read the whole run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "40764dd5ef",
+      "pull": 1894,
+      "merged": "2026-12-26",
+      "title": "board: The Runs list makes no request per finished row",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c3011cf2fe",
+      "pull": 1888,
+      "merged": "2026-12-25",
+      "title": "factory: An upgrade's resolution takes a gate that names a role",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1a2d78de23",
+      "pull": 1880,
+      "merged": "2026-12-25",
+      "title": "board: The FolderTree story \"Folds Again\" passes every time",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "03a8a55ca0",
+      "pull": 1874,
+      "merged": "2026-12-25",
+      "title": "run-core: A worktree's packages are its own",
+      "rule": 2,
+      "why": "isolation of a worktree's packages; the copy is asynchronous"
+    },
+    {
+      "fix": "c5a2e80988",
+      "pull": 1870,
+      "merged": "2026-12-25",
+      "title": "board: Opening Add a catalog shows no horizontal scrollbar",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "126a034257",
+      "pull": 1869,
+      "merged": "2026-12-25",
+      "title": "board: A card node says how many cards it filed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "53e4a36832",
+      "pull": 1868,
+      "merged": "2026-12-25",
+      "title": "run-core: A session leaves nothing in the harness folder",
+      "rule": 2,
+      "why": "what a session leaves behind; the interrupted take-up it speaks of is new code"
+    },
+    {
+      "fix": "015dd0e66f",
+      "pull": 1867,
+      "merged": "2026-12-24",
+      "title": "runtime: A pause reaches a walled job",
+      "rule": 2,
+      "why": "the other actor is another operating-system process"
+    },
+    {
+      "fix": "9fa36a406b",
+      "pull": 1865,
+      "merged": "2026-12-24",
+      "title": "board: The week's figure says when it is old",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "67b481ddf0",
+      "pull": 1864,
+      "merged": "2026-12-24",
+      "title": "templates: approve-candidates asks the memory it uses",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6fbe96a9a6",
+      "pull": 1861,
+      "merged": "2026-12-24",
+      "title": "run-core: A session cannot change how git runs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7d7f21d4c7",
+      "pull": 1860,
+      "merged": "2026-12-24",
+      "title": "run-core: A branch's own code never runs outside the wall",
+      "rule": 2,
+      "why": "where a branch's code runs; the pass that dies between filing and writing is new code"
+    },
+    {
+      "fix": "f117f325a3",
+      "pull": 1859,
+      "merged": "2026-12-24",
+      "title": "run-core: A session writes only its own files of the store",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "75e26ab982",
+      "pull": 1857,
+      "merged": "2026-12-24",
+      "title": "factory: Adopt keeps the settings a factory holds",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7d4fb128f6",
+      "pull": 1855,
+      "merged": "2026-12-24",
+      "title": "board: Adding an add-on offers to move the others",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4d2a392174",
+      "pull": 1854,
+      "merged": "2026-12-24",
+      "title": "factory: Writing a factory whole checks its settings",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "75de03d81e",
+      "pull": 1853,
+      "merged": "2026-12-24",
+      "title": "board: The FAB's look test no longer hangs for two minutes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3b3ce07d2d",
+      "pull": 1850,
+      "merged": "2026-12-24",
+      "title": "factory: A setting of an offered workflow keeps the factory working",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c0663df7bb",
+      "pull": 1849,
+      "merged": "2026-12-24",
+      "title": "run-core: A walled step starts after a step with no artifacts folder",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "91888faafd",
+      "pull": 1845,
+      "merged": "2026-12-24",
+      "title": "factory: A stopped program comes back when its id returns",
+      "rule": 2,
+      "why": "one actor"
+    },
+    {
+      "fix": "069e43aabc",
+      "pull": 1842,
+      "merged": "2026-12-24",
+      "title": "release: An upgrade reads a newer doctor's unknown words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c279a3e0dc",
+      "pull": 1841,
+      "merged": "2026-12-24",
+      "title": "run-core: Refuse a card's bad label when its step signs off",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6827db62dc",
+      "pull": 1840,
+      "merged": "2026-12-24",
+      "title": "api: A card with a long name can be read and removed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8586b8ecf6",
+      "pull": 1839,
+      "merged": "2026-12-24",
+      "title": "templates: A pull request is opened with its label",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b0eaa6e535",
+      "pull": 1837,
+      "merged": "2026-12-24",
+      "title": "run-core: A held run at a gate is in flight by law",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "16d8534d4f",
+      "pull": 1836,
+      "merged": "2026-12-24",
+      "title": "board: A late duty still says why it failed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e79aec0bda",
+      "pull": 1835,
+      "merged": "2026-12-24",
+      "title": "factory: An upgrade's preview offers to move its add-ons",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9df4021b72",
+      "pull": 1833,
+      "merged": "2026-12-24",
+      "title": "run-core: nemia bare names the narrow AppArmor fix first",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9e88a5fc7e",
+      "pull": 1830,
+      "merged": "2026-12-24",
+      "title": "run-core: A step that ran no session does not make a run's cost approximate",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "88aa696bdf",
+      "pull": 1827,
+      "merged": "2026-12-24",
+      "title": "factory: A workflow whose check names a memory setting can be edited",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ff33f01852",
+      "pull": 1819,
+      "merged": "2026-12-24",
+      "title": "run-core: A small check asks for little memory by default",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ff30d75b21",
+      "pull": 1818,
+      "merged": "2026-12-24",
+      "title": "board: The focus reaches the catalog list every time a catalog is removed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d4f4f9ea9b",
+      "pull": 1814,
+      "merged": "2026-12-24",
+      "title": "runtime: A walled session finds its name servers and its packages",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3acdc5d5ea",
+      "pull": 1812,
+      "merged": "2026-12-24",
+      "title": "runtime: A walled session reads its agent's prompt and skills",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "77b16c1f8f",
+      "pull": 1810,
+      "merged": "2026-12-24",
+      "title": "board: Edit opens a factory's own step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5b0e599a6d",
+      "pull": 1808,
+      "merged": "2026-12-24",
+      "title": "board: A proposal shows only what it changes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "55029da19d",
+      "pull": 1807,
+      "merged": "2026-12-24",
+      "title": "api: Old events are listed again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a0b0970f8b",
+      "pull": 1806,
+      "merged": "2026-12-24",
+      "title": "run-core: A program asks for the memory it holds",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5316f01e5f",
+      "pull": 1802,
+      "merged": "2026-12-23",
+      "title": "runs: A step that waited long gets the memory it needs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "04d4cebe1e",
+      "pull": 1800,
+      "merged": "2026-12-23",
+      "title": "api: Opening a run no longer holds up other requests",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4a83b72eb9",
+      "pull": 1798,
+      "merged": "2026-12-23",
+      "title": "runs: Finished runs are listed again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ee8c16fdd0",
+      "pull": 1797,
+      "merged": "2026-12-23",
+      "title": "api: Opening a finished run no longer freezes the board",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6d967ba366",
+      "pull": 1792,
+      "merged": "2026-12-23",
+      "title": "runs: A new run's first step gets its turn after 30 minutes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d20cb2a895",
+      "pull": 1788,
+      "merged": "2026-12-23",
+      "title": "daemon: Parse each page and trigger once a pass",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "475f4ffdfc",
+      "pull": 1786,
+      "merged": "2026-12-23",
+      "title": "daemon: Measure the disk without reading every task again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2b2f269747",
+      "pull": 1783,
+      "merged": "2026-12-23",
+      "title": "board: A long link in a run's wait stays in its column",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "40dcc843d7",
+      "pull": 1782,
+      "merged": "2026-12-23",
+      "title": "core: Runs are read a page at a time, through one door",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d7ba396af5",
+      "pull": 1780,
+      "merged": "2026-12-23",
+      "title": "web: lighter story tests, and focus back on Allow bare",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "73e866f3ca",
+      "pull": 1779,
+      "merged": "2026-12-23",
+      "title": "api: Opening the board no longer reads every run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b03eb64143",
+      "pull": 1775,
+      "merged": "2026-12-23",
+      "title": "run-core: The daemon stops loading every finished task",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fa8644cc7b",
+      "pull": 1774,
+      "merged": "2026-12-23",
+      "title": "board: A skill a step names by its folder is on the Skills page and in the stats",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "981a5a0828",
+      "pull": 1770,
+      "merged": "2026-12-23",
+      "title": "server: Move to Node 26, which gives unused memory back",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4c54cea617",
+      "pull": 1769,
+      "merged": "2026-12-23",
+      "title": "programs: A factory's program goes before the steps that wait for memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "45fec24ce1",
+      "pull": 1767,
+      "merged": "2026-12-23",
+      "title": "e2e: A page's helper acts on a part once it is at rest",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e3489559fb",
+      "pull": 1765,
+      "merged": "2026-12-23",
+      "title": "run-core: Landed runs free their worktrees and leave the daemon",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "404ccd757b",
+      "pull": 1763,
+      "merged": "2026-12-23",
+      "title": "run-core: A run waiting on CI no longer wakes itself",
+      "rule": 2,
+      "why": "one actor"
+    },
+    {
+      "fix": "ac36985d41",
+      "pull": 1762,
+      "merged": "2026-12-23",
+      "title": "runtime: Work that fits starts, and a check asks its own memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2bbc56f8de",
+      "pull": 1761,
+      "merged": "2026-12-23",
+      "title": "A landing with a red ci says so and goes back to implement",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "be253c81a9",
+      "pull": 1760,
+      "merged": "2026-12-23",
+      "title": "board: The CloseoutReader story Authored passes every time",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8e41cab6a9",
+      "pull": 1758,
+      "merged": "2026-12-23",
+      "title": "runtime: A walled session reads only its own browser sign-ins",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6d38460f02",
+      "pull": 1756,
+      "merged": "2026-12-23",
+      "title": "board: The e2e page gate-questions passes every time",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "da7e725e05",
+      "pull": 1754,
+      "merged": "2026-12-23",
+      "title": "run-core: A gate with asks is named once in the runs list",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e71aa31c2f",
+      "pull": 1742,
+      "merged": "2026-12-22",
+      "title": "run-core: A server upgrade starts while the store is paused",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "166824a621",
+      "pull": 1738,
+      "merged": "2026-12-22",
+      "title": "design-system: The artifact's script is back under its cap, with room",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "073cc5eca6",
+      "pull": 1735,
+      "merged": "2026-12-22",
+      "title": "closeout: A served view points at its fields and carries no copy of them",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "626db81de4",
+      "pull": 1734,
+      "merged": "2026-12-22",
+      "title": "board: A factory's Skills page calls Nemia's own skills missing, and its rows break words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c00b1123a1",
+      "pull": 1731,
+      "merged": "2026-12-22",
+      "title": "runtime: A walled session never spends a sign-in",
+      "rule": 2,
+      "why": "the helper is another operating-system process"
+    },
+    {
+      "fix": "7bd4c9fe84",
+      "pull": 1729,
+      "merged": "2026-12-22",
+      "title": "sdlc: Iris, Seldon and Agora no longer name Nemia's SDK",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "764c88e4c7",
+      "pull": 1724,
+      "merged": "2026-12-22",
+      "title": "stats: The whole stats read answers 500 since v1.92.0",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "db94045878",
+      "pull": 1720,
+      "merged": "2026-12-22",
+      "title": "board: The text field's input fills its box, and the Library's catalog page fixes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "55c729a946",
+      "pull": 1715,
+      "merged": "2026-12-22",
+      "title": "factory: The landing refuses a failed ancestry read as not its own",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1ec6ae39a1",
+      "pull": 1713,
+      "merged": "2026-12-21",
+      "title": "run-core: decodeEvents still decodes journals each pass",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4b0d53f753",
+      "pull": 1709,
+      "merged": "2026-12-21",
+      "title": "run-core: Task events are read again each pass",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9c153ad2fd",
+      "pull": 1708,
+      "merged": "2026-12-21",
+      "title": "run-core: Frozen steps memo is evicted on a real store",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "28e18868a9",
+      "pull": 1697,
+      "merged": "2026-12-21",
+      "title": "board: The step-edit e2e page reads its step without a 422",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e28edb5212",
+      "pull": 1687,
+      "merged": "2026-12-21",
+      "title": "cli: doctor's unreachable-server test holds its port",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "89fc02c54c",
+      "pull": 1686,
+      "merged": "2026-12-21",
+      "title": "board: A step waiting for memory says so, not \"checking\"",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "88865acb91",
+      "pull": 1677,
+      "merged": "2026-12-21",
+      "title": "cli: A watch of the runs costs a few MiB, not a whole CLI",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "0fcbf68e55",
+      "pull": 1674,
+      "merged": "2026-12-21",
+      "title": "factory: A resolution is checked against the merged files",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a9ace5a4c1",
+      "pull": 1669,
+      "merged": "2026-12-21",
+      "title": "factories: A block and an add-on of one name do not replace each other unasked",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e04eb21854",
+      "pull": 1666,
+      "merged": "2026-12-21",
+      "title": "skills: Find the skills of the workflows Nemia ships",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2358950bfb",
+      "pull": 1663,
+      "merged": "2026-12-21",
+      "title": "board: Checks time counts the wait on CI",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "94c14edf3a",
+      "pull": 1656,
+      "merged": "2026-12-21",
+      "title": "board: a card node says what it did to its cards",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "add57d0719",
+      "pull": 1654,
+      "merged": "2026-12-21",
+      "title": "board: cut a long name in a page's trail",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e6c4378d3d",
+      "pull": 1645,
+      "merged": "2026-12-20",
+      "title": "fix: a factory whose template dropped a setting is told to upgrade",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "946a95c217",
+      "pull": 1639,
+      "merged": "2026-12-20",
+      "title": "fix: no false template change after a release, and a run starts from the latest commit",
+      "rule": 2,
+      "why": "a remote service"
+    },
+    {
+      "fix": "799f0a5806",
+      "pull": 1636,
+      "merged": "2026-12-20",
+      "title": "mcp: a long dry run is read in parts, never said to be written",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f5d69ba2cb",
+      "pull": 1635,
+      "merged": "2026-12-20",
+      "title": "sdlc: agents' instructions agree with their steps",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e391b3d075",
+      "pull": 1630,
+      "merged": "2026-12-20",
+      "title": "workflow: A command step with no agent is told to name one",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "35a10512c2",
+      "pull": 1620,
+      "merged": "2026-12-18",
+      "title": "team: A contract tsverify did not prove is the change's failure, not the machine's",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d7f5054131",
+      "pull": 1616,
+      "merged": "2026-12-18",
+      "title": "team: A base conflict on implement's ci check goes back to implement",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b5f15825c8",
+      "pull": 1615,
+      "merged": "2026-12-18",
+      "title": "board: Opening a run reads a step when it is opened",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fecd3d1df5",
+      "pull": 1613,
+      "merged": "2026-12-18",
+      "title": "sdlc: Approving candidates says what it approved, in a few words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "072d32eeb7",
+      "pull": 1610,
+      "merged": "2026-12-18",
+      "title": "operations: Measure what opening a run page costs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "94b0db0fec",
+      "pull": 1608,
+      "merged": "2026-12-17",
+      "title": "api: A run says each step's one-line sign-off",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8ab21edae4",
+      "pull": 1606,
+      "merged": "2026-12-17",
+      "title": "run-core: A command step says what it did",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4deabfd1d2",
+      "pull": 1605,
+      "merged": "2026-12-17",
+      "title": "sdlc: Build and quick implement and review say what they make",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "86344e294a",
+      "pull": 1604,
+      "merged": "2026-12-17",
+      "title": "run page: A finished run never says it is still moving",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5dba85ae2f",
+      "pull": 1603,
+      "merged": "2026-12-17",
+      "title": "team: ci-watch sends a land-step Unmerged back too",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "afcbc7f1dc",
+      "pull": 1598,
+      "merged": "2026-12-17",
+      "title": "board: Approving candidates already approved passes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "0ab4e45615",
+      "pull": 1596,
+      "merged": "2026-12-17",
+      "title": "operations: Daemon and store tests assert codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ad99cec400",
+      "pull": 1595,
+      "merged": "2026-12-17",
+      "title": "errors: Factory, library and access tests assert codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9a875eef02",
+      "pull": 1594,
+      "merged": "2026-12-17",
+      "title": "planning: Card, inbox and pause tests assert codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3396c3e98c",
+      "pull": 1593,
+      "merged": "2026-12-17",
+      "title": "errors: The run walks' tests assert codes, never words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "65793b0fa9",
+      "pull": 1592,
+      "merged": "2026-12-17",
+      "title": "errors: Workflow and start tests assert codes, never words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d4415dd7f6",
+      "pull": 1588,
+      "merged": "2026-12-17",
+      "title": "errors: The words rule sweeps the orchestrator's tests",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a175310b2d",
+      "pull": 1587,
+      "merged": "2026-12-17",
+      "title": "runtime: A conflict at landing goes back to the implementer",
+      "rule": 2,
+      "why": "new behaviour, not an order of steps"
+    },
+    {
+      "fix": "96f2872e56",
+      "pull": 1586,
+      "merged": "2026-12-17",
+      "title": "operations: The pre-commit hook refuses a test kept beside its source",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "aa80af892a",
+      "pull": 1571,
+      "merged": "2026-12-17",
+      "title": "runtime: The runtime's tests assert codes, not a refusal's words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fadb7ba0e1",
+      "pull": 1570,
+      "merged": "2026-12-17",
+      "title": "api: The api's tests assert codes, never a refusal's words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4c0f537e85",
+      "pull": 1569,
+      "merged": "2026-12-16",
+      "title": "cli: The cli's tests assert reasons, never a refusal's words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "499eaadc74",
+      "pull": 1568,
+      "merged": "2026-12-17",
+      "title": "team: Approving many candidates leaves the step unsigned",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e8ab7a7a30",
+      "pull": 1567,
+      "merged": "2026-12-15",
+      "title": "operations: Keep typecheck and lint as aliases of the check for runs already started",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e4e6b52873",
+      "pull": 1566,
+      "merged": "2026-12-17",
+      "title": "runtime: Codex held-task test fails now and then",
+      "rule": 2,
+      "why": "a test alone; the engine and another process"
+    },
+    {
+      "fix": "6b03be37bc",
+      "pull": 1565,
+      "merged": "2026-12-17",
+      "title": "board: The board's tests assert codes, never a refusal's words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "af905fb70d",
+      "pull": 1560,
+      "merged": "2026-12-15",
+      "title": "team: Land runs side by side where the branch need not be up to date",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cfb213fe70",
+      "pull": 1559,
+      "merged": "2026-12-17",
+      "title": "operations: The daemon's and the store's refusals carry codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "dcb9d57a66",
+      "pull": 1558,
+      "merged": "2026-12-15",
+      "title": "contracts: Prove every file that implements a contract",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cd89438bbe",
+      "pull": 1557,
+      "merged": "2026-12-15",
+      "title": "agents: Access refusals name their role, token or proposal",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b209d1bf71",
+      "pull": 1556,
+      "merged": "2026-12-15",
+      "title": "agents: Library refusals carry details; skill links decide by cause",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9a86aaa579",
+      "pull": 1555,
+      "merged": "2026-12-15",
+      "title": "factory: Template and release refusals carry codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "63fd0f95e2",
+      "pull": 1554,
+      "merged": "2026-12-15",
+      "title": "planning: Card refusals carry codes; needs-human reads the step's codes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "87894e17c8",
+      "pull": 1553,
+      "merged": "2026-12-15",
+      "title": "factory: Refusals name their factory or part",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "32a389dda2",
+      "pull": 1552,
+      "merged": "2026-12-15",
+      "title": "errors: Run refusals name their run and step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fea047be5e",
+      "pull": 1551,
+      "merged": "2026-12-15",
+      "title": "errors: Session refusals name their run and step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "093bb9b892",
+      "pull": 1545,
+      "merged": "2026-12-14",
+      "title": "errors: The test rule refuses matching a refusal's words",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d2dc526bc9",
+      "pull": 1543,
+      "merged": "2026-12-14",
+      "title": "errors: Refusal classes are the Status reasons",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "66c53c4e00",
+      "pull": 1539,
+      "merged": "2026-12-14",
+      "title": "errors: Runtime refusals keep their code up to the api",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a1d06c7425",
+      "pull": 1538,
+      "merged": "2026-12-14",
+      "title": "errors: File problems carry a cause code and the step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "790c39c572",
+      "pull": 1537,
+      "merged": "2026-12-14",
+      "title": "api: Own refusals carry reasons, causes and details",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cb6cdf9542",
+      "pull": 1536,
+      "merged": "2026-12-14",
+      "title": "errors: Every refusal answers Kubernetes' Status",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ab4985eeea",
+      "pull": 1534,
+      "merged": "2026-12-14",
+      "title": "nemia: The operator skills say to read a factory's rules",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cb406353b0",
+      "pull": 1529,
+      "merged": "2026-12-14",
+      "title": "board: A factory's Rules tab lists every rule, left-aligned, by section",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "676f985c35",
+      "pull": 1524,
+      "merged": "2026-12-13",
+      "title": "design-system: Bring the script back under its cap with room",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "96280f3fc9",
+      "pull": 1521,
+      "merged": "2026-12-13",
+      "title": "factory: An upgrade's resolution applies when it is approved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ab83b46c7f",
+      "pull": 1520,
+      "merged": "2026-12-13",
+      "title": "runtime: Checks are admitted against the memory the machine has left",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1da16a8ac9",
+      "pull": 1515,
+      "merged": "2026-12-13",
+      "title": "factory: Implement asks for the memory it uses",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f08e73d3b6",
+      "pull": 1514,
+      "merged": "2026-12-13",
+      "title": "ci: Three flaky tests stop costing a run a round",
+      "rule": 2,
+      "why": "two operating-system processes; also rule 4, an open issue told of it"
+    },
+    {
+      "fix": "d701ea5e03",
+      "pull": 1506,
+      "merged": "2026-12-13",
+      "title": "board: Prove the Template inspector's bounded laws, and list its contract",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "63fd415f44",
+      "pull": 1501,
+      "merged": "2026-12-12",
+      "title": "board: Prove the Template inspector's contract",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "df600f954a",
+      "pull": 1479,
+      "merged": "2026-12-12",
+      "title": "team: Drawing story candidates is never refused to a step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "0bb175ac75",
+      "pull": 1476,
+      "merged": "2026-12-12",
+      "title": "api: A .json file uploads like any other",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "91b841f350",
+      "pull": 1472,
+      "merged": "2026-12-12",
+      "title": "run-core: A run started before the node kinds still reads",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "033df978a9",
+      "pull": 1462,
+      "merged": "2026-12-11",
+      "title": "stats: Runs that finish are counted again since Nov 28",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "03ee9100e1",
+      "pull": 1461,
+      "merged": "2026-12-11",
+      "title": "run-core: A finished run whose row stays open has its dependencies cleared",
+      "rule": 2,
+      "why": "the sweep chose the wrong runs; no order of steps"
+    },
+    {
+      "fix": "e5cf79ffd1",
+      "pull": 1460,
+      "merged": "2026-12-11",
+      "title": "api: A long file read through the MCP port is served in parts",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d2bbd066eb",
+      "pull": 1458,
+      "merged": "2026-12-11",
+      "title": "api: A read too long for the MCP port is sent in parts",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d359b3f677",
+      "pull": 1457,
+      "merged": "2026-12-11",
+      "title": "api: Stats answer bounded tallies by default",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f03ee489f7",
+      "pull": 1455,
+      "merged": "2026-12-11",
+      "title": "run-core: A finished run's worktree dependencies are cleared too",
+      "rule": 2,
+      "why": "the sweep chose the wrong runs; no order of steps"
+    },
+    {
+      "fix": "efb189b8c4",
+      "pull": 1453,
+      "merged": "2026-12-10",
+      "title": "api: The finished runs page answers 500 now and then since v1.71.0",
+      "rule": 2,
+      "why": "old records lacked new keys"
+    },
+    {
+      "fix": "a548582e6d",
+      "pull": 1427,
+      "merged": "2026-12-10",
+      "title": "run-core: A program is filed again when what it is filed with changes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cb653170cb",
+      "pull": 1423,
+      "merged": "2026-12-10",
+      "title": "runtime: A session's token is never written into its task's journal or the feed",
+      "rule": 2,
+      "why": "what is written, not when"
+    },
+    {
+      "fix": "3b1cfaaf67",
+      "pull": 1421,
+      "merged": "2026-12-10",
+      "title": "run-core: Write a run's stats once, and make a change of shape a migration",
+      "rule": 2,
+      "why": "a redesign; no interleaving shown"
+    },
+    {
+      "fix": "ceb41c1137",
+      "pull": 1419,
+      "merged": "2026-12-10",
+      "title": "runtime: A factory's programs never wait behind each other for a slot",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c6d088f9fc",
+      "pull": 1418,
+      "merged": "2026-12-10",
+      "title": "run-core: The stats read rewrites a stats record of an older shape",
+      "rule": 2,
+      "why": "an older shape misread"
+    },
+    {
+      "fix": "2cb7dd0254",
+      "pull": 1417,
+      "merged": "2026-12-10",
+      "title": "run-core: A step waits for its added MCP server's sign-in too",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "369517ce89",
+      "pull": 1416,
+      "merged": "2026-12-10",
+      "title": "run-core: The programs' watch follows only unfinished runs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "99d8933d4a",
+      "pull": 1406,
+      "merged": "2026-12-09",
+      "title": "board: The runs page's e2e asks no record of a run its seed has not written",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "eeee4fb2b5",
+      "pull": 1403,
+      "merged": "2026-12-08",
+      "title": "board: A waiting card's actions stand on their own row, at its right",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fba0be95e4",
+      "pull": 1401,
+      "merged": "2026-12-07",
+      "title": "board: A proposal's line is red only where it failed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "422501a4cc",
+      "pull": 1400,
+      "merged": "2026-12-07",
+      "title": "api: One run whose steps cannot be read leaves the runs list answering",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b19866ae85",
+      "pull": 1399,
+      "merged": "2026-12-07",
+      "title": "runtime: A daemon's start reads no settled task's journal",
+      "rule": 2,
+      "why": "a cost, not a state"
+    },
+    {
+      "fix": "a4c7e30352",
+      "pull": 1398,
+      "merged": "2026-12-07",
+      "title": "run-core: Test fixtures plant a run's steps as the store keeps them",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3d10e780fa",
+      "pull": 1397,
+      "merged": "2026-12-07",
+      "title": "api: Stats read answers from each run's stats record",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9bfd14564e",
+      "pull": 1393,
+      "merged": "2026-12-07",
+      "title": "runtime: The journal reader keeps no finished task's lines",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9d1d2f448d",
+      "pull": 1388,
+      "merged": "2026-12-07",
+      "title": "run-core: The cards list reads no finished run whole",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "39550495ab",
+      "pull": 1387,
+      "merged": "2026-12-07",
+      "title": "run-core: A session's end or a deadline wakes its run",
+      "rule": 2,
+      "why": "a latency, not a state"
+    },
+    {
+      "fix": "6522c9299e",
+      "pull": 1385,
+      "merged": "2026-12-07",
+      "title": "run-core: The daemon's start reads no finished run whole",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f5446c6177",
+      "pull": 1383,
+      "merged": "2026-12-07",
+      "title": "board: A page's content is centred under a maximum width",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "26b079bc02",
+      "pull": 1380,
+      "merged": "2026-12-07",
+      "title": "api: Runs lists and the watch answer from memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a0ba32cd7d",
+      "pull": 1378,
+      "merged": "2026-12-07",
+      "title": "run-core: A run that waits on another run does not wait on you",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "bc3f223425",
+      "pull": 1370,
+      "merged": "2026-12-07",
+      "title": "run-core: The daemon reconciles only the run that moved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3c1883e9b6",
+      "pull": 1367,
+      "merged": "2026-12-06",
+      "title": "operations: Measure the daemon at 10,000 finished runs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9b9815f72f",
+      "pull": 1366,
+      "merged": "2026-12-06",
+      "title": "api: A run's timeline is read on its own",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "50a362e553",
+      "pull": 1365,
+      "merged": "2026-12-06",
+      "title": "run-core: Gates and holds answer through one wait service",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "29b7aedb68",
+      "pull": 1364,
+      "merged": "2026-12-06",
+      "title": "runtime: A session's end reaches the engine at once",
+      "rule": 2,
+      "why": "the worker is another process"
+    },
+    {
+      "fix": "3819c78a3c",
+      "pull": 1362,
+      "merged": "2026-12-06",
+      "title": "run-core: A warm pass judges only the runs that moved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9cc0d6a56c",
+      "pull": 1358,
+      "merged": "2026-12-06",
+      "title": "run-core: A warm pass walks the disk only for what moved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b7fc32e163",
+      "pull": 1356,
+      "merged": "2026-12-06",
+      "title": "run-core: A finished run's status is written once",
+      "rule": 2,
+      "why": "a cost, not a state"
+    },
+    {
+      "fix": "e0ad18bcc7",
+      "pull": 1353,
+      "merged": "2026-12-06",
+      "title": "run-core: A daemon start finishes at the default heap",
+      "rule": 2,
+      "why": "overlapping reads exhaust the heap: a cost, not a state"
+    },
+    {
+      "fix": "e140d8a16b",
+      "pull": 1352,
+      "merged": "2026-12-06",
+      "title": "api: Factories list carries each factory's commands",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "17e3184504",
+      "pull": 1350,
+      "merged": "2026-12-06",
+      "title": "api: A write through the port is never refused after it happened",
+      "rule": 2,
+      "why": "one request"
+    },
+    {
+      "fix": "122aaefc38",
+      "pull": 1349,
+      "merged": "2026-12-06",
+      "title": "operations: The quota a token's sessions heard is charted again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5276c488b0",
+      "pull": 1346,
+      "merged": "2026-12-06",
+      "title": "operations: Measure a daemon start and a warm pass",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fa20e3cbac",
+      "pull": 1345,
+      "merged": "2026-12-06",
+      "title": "board: Home preloads only what it draws",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5157920359",
+      "pull": 1344,
+      "merged": "2026-12-06",
+      "title": "api: One read answers every factory's commands",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "726ae3343e",
+      "pull": 1343,
+      "merged": "2026-12-06",
+      "title": "board: Home draws at once and reads nothing twice",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a63256bd7b",
+      "pull": 1342,
+      "merged": "2026-12-06",
+      "title": "api: Serve board files compressed once at build",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ceae254ad6",
+      "pull": 1338,
+      "merged": "2026-12-06",
+      "title": "run-core: A pruned run reads pruned, not failed, in Finished",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "dd2299e966",
+      "pull": 1335,
+      "merged": "2026-12-06",
+      "title": "board: AccessApplied True no longer reads red on a factory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a456ba3de1",
+      "pull": 1326,
+      "merged": "2026-12-05",
+      "title": "api: the paged lists test stops running into its 120 s limit on a CI runner",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4c965e9be8",
+      "pull": 1320,
+      "merged": "2026-12-05",
+      "title": "board: the waiting-approve page test stops failing on a slow CI shard",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ee8948ea13",
+      "pull": 1319,
+      "merged": "2026-12-05",
+      "title": "orchestrator: the left-behind sweep's boundary test stops failing on a slow machine",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9bd3678928",
+      "pull": 1318,
+      "merged": "2026-12-05",
+      "title": "board: Corners follow the look, square, a sticker alone rounded",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2bf8c62210",
+      "pull": 1317,
+      "merged": "2026-12-05",
+      "title": "board: Debug sheet draws the graph at 1:1 and scrolls sideways",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1ccd825c73",
+      "pull": 1316,
+      "merged": "2026-12-05",
+      "title": "board: A replaced read is cancelled",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "23720d6b4f",
+      "pull": 1315,
+      "merged": "2026-12-05",
+      "title": "nemia: When her keeper cannot file her, the person is told why",
+      "rule": 2,
+      "why": "no order of steps"
+    },
+    {
+      "fix": "976046fdac",
+      "pull": 1313,
+      "merged": "2026-12-05",
+      "title": "nemia: Her live session takes a new built-in definition",
+      "rule": 2,
+      "why": "no order of steps"
+    },
+    {
+      "fix": "26b41c7a93",
+      "pull": 1312,
+      "merged": "2026-12-05",
+      "title": "agents: A remote step is told the precedence of its layers",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e5bab7666c",
+      "pull": 1311,
+      "merged": "2026-12-05",
+      "title": "runtime: The feed is bounded, rotated by size",
+      "rule": 2,
+      "why": "a bound on the feed"
+    },
+    {
+      "fix": "515b69acf1",
+      "pull": 1309,
+      "merged": "2026-12-05",
+      "title": "run-core: a try that answered a session says so",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "55c1352482",
+      "pull": 1308,
+      "merged": "2026-12-05",
+      "title": "stats: Read a run's numbers from one record",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "45e60b9d3e",
+      "pull": 1307,
+      "merged": "2026-12-05",
+      "title": "run-core: A checkout reads lockfile keys outside the repo as installed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "73fe27d75b",
+      "pull": 1301,
+      "merged": "2026-12-04",
+      "title": "agents: an agent's overridable line is read and written on its object",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5f50950496",
+      "pull": 1300,
+      "merged": "2026-12-04",
+      "title": "runtime: a held-open task's A2A state says it waits on a person as soon as the engine's view does",
+      "rule": 2,
+      "why": "two operating-system processes"
+    },
+    {
+      "fix": "9baa6ede82",
+      "pull": 1298,
+      "merged": "2026-12-04",
+      "title": "board: a run from a factory's own folder links to its workflow",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4807757efb",
+      "pull": 1297,
+      "merged": "2026-12-04",
+      "title": "team: Iris runs cd alone, never joined to a command",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e261d057bb",
+      "pull": 1295,
+      "merged": "2026-12-04",
+      "title": "ci: The contracts job's `rest` leg proves within its time again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cb1f7f8eaf",
+      "pull": 1283,
+      "merged": "2026-12-04",
+      "title": "factory: sdlc's landing waits for CI on a head it just brought up to main",
+      "rule": 2,
+      "why": "a remote service"
+    },
+    {
+      "fix": "49ac26b152",
+      "pull": 1282,
+      "merged": "2026-12-04",
+      "title": "board: failed-check and paused read as what they are",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9254d551c1",
+      "pull": 1281,
+      "merged": "2026-12-04",
+      "title": "board: A harness whose install fails can be activated again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3de9b3e46e",
+      "pull": 1280,
+      "merged": "2026-12-04",
+      "title": "run-core: A check's verdict reads the same everywhere",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9d3105e98c",
+      "pull": 1279,
+      "merged": "2026-12-04",
+      "title": "board: A cut ask of hers takes no answer, and refused writes say so",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "bc06d35b36",
+      "pull": 1278,
+      "merged": "2026-12-04",
+      "title": "pairing: A failed mint keeps its ticket claimed, and the board says so",
+      "rule": 2,
+      "why": "sequential; no window between synchronous writes"
+    },
+    {
+      "fix": "85d2ac9711",
+      "pull": 1277,
+      "merged": "2026-12-04",
+      "title": "runtime: A task asked to stop reads stopping",
+      "rule": 2,
+      "why": "how a state reads"
+    },
+    {
+      "fix": "346fdd1a1e",
+      "pull": 1273,
+      "merged": "2026-12-04",
+      "title": "api: Checking an MCP server starts no session",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "935a255e66",
+      "pull": 1270,
+      "merged": "2026-12-04",
+      "title": "factory: The landing merges the base into a head that lacks it",
+      "rule": 2,
+      "why": "a remote service"
+    },
+    {
+      "fix": "995fedd404",
+      "pull": 1269,
+      "merged": "2026-12-04",
+      "title": "feed: A cancelled run's blocked step asks nobody anything",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d082518be5",
+      "pull": 1267,
+      "merged": "2026-12-04",
+      "title": "board: The factory servers page reads states once per event",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d50c456e7e",
+      "pull": 1266,
+      "merged": "2026-12-04",
+      "title": "harness: A factory's own Claude config keeps the trust the machine gave its places",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "655d617144",
+      "pull": 1261,
+      "merged": "2026-12-03",
+      "title": "board: A tooltip whose trigger moved while open stays closed again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2e9170de17",
+      "pull": 1260,
+      "merged": "2026-12-03",
+      "title": "board: The runs list's keyboard clock test stops failing by chance",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b02e4eaf5c",
+      "pull": 1256,
+      "merged": "2026-12-03",
+      "title": "board: The folded sidebar shows what waits in each factory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "901b4d29ea",
+      "pull": 1247,
+      "merged": "2026-12-03",
+      "title": "api: Read memos keep a run summary, not the whole run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f2c8b224a5",
+      "pull": 1246,
+      "merged": "2026-12-03",
+      "title": "objects: Drop the request attributes row of the removed instructions delete",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "12511d1188",
+      "pull": 1241,
+      "merged": "2026-12-03",
+      "title": "operations: Measure the daemon heap on a store copy",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "876db59f36",
+      "pull": 1240,
+      "merged": "2026-12-03",
+      "title": "run-core: A program's memory limit leaves room for the landing's install and refresh",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6fd61e9d94",
+      "pull": 1238,
+      "merged": "2026-12-03",
+      "title": "runtime: Finished tasks' briefs leave the journal's memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d9e0054efb",
+      "pull": 1237,
+      "merged": "2026-12-03",
+      "title": "run-core: A run handed another reads the files of its whole chain",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3c47596428",
+      "pull": 1231,
+      "merged": "2026-12-03",
+      "title": "factory: A server's sign-in is read right, and per factory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a2c9b86981",
+      "pull": 1230,
+      "merged": "2026-12-03",
+      "title": "run-core: A factory's programs ask for the memory they use, not a session's 2 GiB",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "53b9399ea5",
+      "pull": 1224,
+      "merged": "2026-12-02",
+      "title": "board: Four tests that fail by chance stop failing by chance",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "da44a71e9f",
+      "pull": 1221,
+      "merged": "2026-12-02",
+      "title": "runtime: A continued session that cannot take Code Mode goes on without it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d68fcdd988",
+      "pull": 1218,
+      "merged": "2026-12-01",
+      "title": "runtime: Two live tests expect a denial without its command",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6ee600cbef",
+      "pull": 1214,
+      "merged": "2026-11-30",
+      "title": "cli: The channel says so when it cannot read a line, and still sends it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "622a26e738",
+      "pull": 1213,
+      "merged": "2026-11-30",
+      "title": "run-core: Build's implement works on the run's branch again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "454b0839f3",
+      "pull": 1212,
+      "merged": "2026-11-30",
+      "title": "run-core: Count a skill offered from a factory's home in the stats",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ad99e93958",
+      "pull": 1211,
+      "merged": "2026-11-30",
+      "title": "run-core: A factory upgrade does not reopen an approved gate",
+      "rule": 2,
+      "why": "no order of steps"
+    },
+    {
+      "fix": "77bea1643e",
+      "pull": 1207,
+      "merged": "2026-11-30",
+      "title": "board: The RunActions \"On A Card\" story's picture holds steady",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6ad0c88e53",
+      "pull": 1205,
+      "merged": "2026-11-30",
+      "title": "team: Grace runs each check from the workspace root, no cd",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5b3ee22b46",
+      "pull": 1204,
+      "merged": "2026-11-30",
+      "title": "agents: Design and review can read the store they are asked to measure",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3ed0d09e0b",
+      "pull": 1203,
+      "merged": "2026-11-30",
+      "title": "factory: Two template changes in flight no longer block each other",
+      "rule": 2,
+      "why": "a separate program and a remote service"
+    },
+    {
+      "fix": "486e82fb4a",
+      "pull": 1202,
+      "merged": "2026-11-29",
+      "title": "team: Grace reads with Read and Grep and edits with Edit",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "689a4fb0b2",
+      "pull": 1201,
+      "merged": "2026-11-30",
+      "title": "team: review searches with Grep, not git grep",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e559bfcb2b",
+      "pull": 1200,
+      "merged": "2026-11-29",
+      "title": "team: design searches with Grep, not git grep",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "83a11f6eed",
+      "pull": 1199,
+      "merged": "2026-11-29",
+      "title": "team: implement-a-change stops asking for `timeout`",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f4a8d59aae",
+      "pull": 1198,
+      "merged": "2026-11-29",
+      "title": "run-core: A command node that exits 0 ends its run, not \"unsigned\"",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1187c0afa2",
+      "pull": 1192,
+      "merged": "2026-11-29",
+      "title": "agents: Intake can read the store it measures",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a9d0d71f3a",
+      "pull": 1191,
+      "merged": "2026-11-29",
+      "title": "factory: The janitor workflow starts again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a75c37642c",
+      "pull": 1189,
+      "merged": "2026-11-28",
+      "title": "board: An agent's spec plate says what its harness and mode are",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "384ea47104",
+      "pull": 1187,
+      "merged": "2026-11-28",
+      "title": "board: An agent's page matches its board",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6e5f69b5e4",
+      "pull": 1185,
+      "merged": "2026-11-27",
+      "title": "tools: npm run rules runs the board's rules that read every file",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "527ecc2c8c",
+      "pull": 1182,
+      "merged": "2026-11-27",
+      "title": "board: The first card's refused story holds steady",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "71f71d3dc1",
+      "pull": 1180,
+      "merged": "2026-11-27",
+      "title": "board: The inbox's list is a table like the runs'",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "338f78d7c4",
+      "pull": 1179,
+      "merged": "2026-11-27",
+      "title": "board: A chain names every end, counts in its tags' words, and draws a wire for each wait",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "792e926558",
+      "pull": 1178,
+      "merged": "2026-11-27",
+      "title": "board: Two tests that fail main's ci by chance hold steady",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "914e6ba2c4",
+      "pull": 1177,
+      "merged": "2026-11-27",
+      "title": "board: A cut text area takes its field's whole width",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "daa621f1a3",
+      "pull": 1175,
+      "merged": "2026-11-27",
+      "title": "board: A factory's Agents page lists the factory's agents",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "716f5ed018",
+      "pull": 1174,
+      "merged": "2026-11-27",
+      "title": "board: A chain with nothing left to start offers no Start chain",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9b5f69a02b",
+      "pull": 1173,
+      "merged": "2026-11-27",
+      "title": "board: The frame uses the window's width and a menu moves nothing",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "498207ddd7",
+      "pull": 1172,
+      "merged": "2026-11-27",
+      "title": "board: A copy button copies on the board's own address",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f5e0c7eb37",
+      "pull": 1171,
+      "merged": "2026-11-27",
+      "title": "tools: Touched runs at most half of a workspace's tests",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "068fc0916d",
+      "pull": 1170,
+      "merged": "2026-11-27",
+      "title": "runtime: A long session keeps its GitHub sign-in",
+      "rule": 2,
+      "why": "a sign-in's lifetime"
+    },
+    {
+      "fix": "813ff19a6b",
+      "pull": 1168,
+      "merged": "2026-11-27",
+      "title": "run-core: A card is parsed once per change",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4e000f8335",
+      "pull": 1167,
+      "merged": "2026-11-27",
+      "title": "run-core: An old run that landed reads as landed, not as awaiting approval",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "0629361c2d",
+      "pull": 1165,
+      "merged": "2026-11-27",
+      "title": "board: Two stories that fail one CI run in three hold steady",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "99c05fa6e7",
+      "pull": 1159,
+      "merged": "2026-11-27",
+      "title": "sdlc: A landing whose head lacks only an unchanged base lands",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9091898041",
+      "pull": 1156,
+      "merged": "2026-11-27",
+      "title": "runtime: Say reads only the session it speaks to",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d2a3121880",
+      "pull": 1155,
+      "merged": "2026-11-27",
+      "title": "board: Waiting card buttons say Approve or Answer",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "be00d6c2ab",
+      "pull": 1154,
+      "merged": "2026-11-27",
+      "title": "factory: Upgrades that remove an agent apply in one approval",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "deeb7e3cdc",
+      "pull": 1153,
+      "merged": "2026-11-27",
+      "title": "board: A land step shows the conditions it waits on",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "36db94382c",
+      "pull": 1151,
+      "merged": "2026-11-27",
+      "title": "cli: Channel says only what it saw when it loses the server",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "81ce1ae9c9",
+      "pull": 1142,
+      "merged": "2026-11-26",
+      "title": "board: Waiting card drops the repeated approve label",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ef7d00358f",
+      "pull": 1139,
+      "merged": "2026-11-26",
+      "title": "board: a server that signs in through Nemia offers Sign in whenever it is not connected, not only at needs-auth",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8ddd0ad23d",
+      "pull": 1135,
+      "merged": "2026-11-26",
+      "title": "run-core: a continued try past a round's first is told its replies are owed again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f474db44e8",
+      "pull": 1132,
+      "merged": "2026-11-26",
+      "title": "board: two stories that fail now and then in CI pass every time",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "85ee5c0744",
+      "pull": 1113,
+      "merged": "2026-11-26",
+      "title": "board: a run title's tooltip opens only when cut, beside its words, never in the window's corner",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "13a036f11b",
+      "pull": 1107,
+      "merged": "2026-11-26",
+      "title": "board-look: the text pairs under 4.5:1 on real pages are brought over the bar",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "62b8ed3eeb",
+      "pull": 1103,
+      "merged": "2026-11-26",
+      "title": "ci: the browser tests' time bound stops failing green work on a runner's noise",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a7c1131162",
+      "pull": 1098,
+      "merged": "2026-11-25",
+      "title": "landing: a landing that brings the base in installs before it runs the factory's refresh",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e9bd967d06",
+      "pull": 1095,
+      "merged": "2026-11-25",
+      "title": "board e2e: the contrast measure does not count a transparent placeholder as text",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f4be55cde0",
+      "pull": 1094,
+      "merged": "2026-11-25",
+      "title": "landing: a land step gives the checkout back before it waits on main's CI",
+      "rule": 2,
+      "why": "no order of steps"
+    },
+    {
+      "fix": "7cb3e9b415",
+      "pull": 1088,
+      "merged": "2026-11-22",
+      "title": "factory: a red CI with a failing line is reported after one run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f7751cab12",
+      "pull": 1087,
+      "merged": "2026-11-22",
+      "title": "agents: a step can copy the files its run was handed, on any machine",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "442f09f3d7",
+      "pull": 1082,
+      "merged": "2026-11-22",
+      "title": "planning: editing a card keeps the cards it waits on",
+      "rule": 2,
+      "why": "one write dropped a key"
+    },
+    {
+      "fix": "a13f4867b5",
+      "pull": 1081,
+      "merged": "2026-11-22",
+      "title": "ci: the look's browser tests and the stories run side by side, in minutes not eight",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7ff503fe2e",
+      "pull": 1079,
+      "merged": "2026-11-22",
+      "title": "contracts: nemia proves on tsverify 0.9.2, and the laws 0.9.1 could not hold go back into their contracts",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6cde377b97",
+      "pull": 1078,
+      "merged": "2026-11-22",
+      "title": "board: a factory's Inbox reads its own cards, not every card of every factory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ba10327e49",
+      "pull": 1076,
+      "merged": "2026-11-22",
+      "title": "board: a failed read says what to do on an install, on every page",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "257036fef6",
+      "pull": 1073,
+      "merged": "2026-11-22",
+      "title": "board: opening a factory draws at once, and never waits on the whole inbox",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "590aadb052",
+      "pull": 1072,
+      "merged": "2026-11-22",
+      "title": "front-door: a card filed with a picture starts, and what the refusal tells a person to do works",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "447a40f96c",
+      "pull": 1070,
+      "merged": "2026-11-22",
+      "title": "board: a factory's Proposals page opens, however many proposals it holds",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fababf2f87",
+      "pull": 1069,
+      "merged": "2026-11-22",
+      "title": "factory: an upgrade whose conflict touches a workflow with named checks is resolved, not refused over `checks`",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cee3f1fad9",
+      "pull": 1065,
+      "merged": "2026-11-22",
+      "title": "board: a table's row that opens something answers the pointer and opens it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3e01d8f007",
+      "pull": 1059,
+      "merged": "2026-11-21",
+      "title": "operations: a release archive carries every package its source imports, and v1.33.0 can be installed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "3e7654a9cb",
+      "pull": 1054,
+      "merged": "2026-11-21",
+      "title": "run-core: a try is handed every failure of the check that refused it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5250885c67",
+      "pull": 1050,
+      "merged": "2026-11-21",
+      "title": "nemia: every read she needs has a verb, and her fence allows each read verb",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4efe82eaed",
+      "pull": 1047,
+      "merged": "2026-11-21",
+      "title": "nemia: she starts again where a volume has claudeMd on",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5977d6fe09",
+      "pull": 1045,
+      "merged": "2026-11-21",
+      "title": "board: FileCard's Filed Opened story passes every time, not most times",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4cdf8d704b",
+      "pull": 1042,
+      "merged": "2026-11-21",
+      "title": "look: a cut corner draws its edge on the cut and holds what it frames",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9e4c22333c",
+      "pull": 1041,
+      "merged": "2026-11-21",
+      "title": "nemia: every read she is handed works, the quota first by a verb",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "fad4cee89c",
+      "pull": 1040,
+      "merged": "2026-11-19",
+      "title": "sdlc: the janitor's groom reads an inbox past 1 MB, and its cards carry labels",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "641e2d6258",
+      "pull": 1039,
+      "merged": "2026-11-19",
+      "title": "board: the Refused story of the factory's delegations takes its picture with the Save button's focus settled",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "613389dd28",
+      "pull": 1037,
+      "merged": "2026-11-19",
+      "title": "sdlc: write-a-spec reads another branch by its ref, not git -C",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "977541f4d1",
+      "pull": 1036,
+      "merged": "2026-11-19",
+      "title": "sdlc: Argus is allowed the Agent its tools give, and the home says to move to the workspace in a call of its own",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5995b8dd8d",
+      "pull": 1035,
+      "merged": "2026-11-19",
+      "title": "factory: a run's home is trusted before its first session, so its settings' allows apply",
+      "rule": 2,
+      "why": "the other writer is the harness, another process"
+    },
+    {
+      "fix": "26324a28c2",
+      "pull": 1027,
+      "merged": "2026-11-19",
+      "title": "templates: a red ci hands the step each failed job's failing lines, not only the job list",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f1c7cca4e4",
+      "pull": 1026,
+      "merged": "2026-11-19",
+      "title": "team: the settings allow `npm run lint:fast`, the lint every session is told to run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4b008727c3",
+      "pull": 1014,
+      "merged": "2026-11-19",
+      "title": "board: ✗ is drawn from a face the board serves, like ✓",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "923d83a596",
+      "pull": 1012,
+      "merged": "2026-11-19",
+      "title": "runtime: a session gets a dependency's CLAUDE.md as Claude Code's default gives it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f7acb2601e",
+      "pull": 1011,
+      "merged": "2026-11-19",
+      "title": "test-rules: the repository declares jq in its toolchain, as its CI step and guard need it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "077d803751",
+      "pull": 1009,
+      "merged": "2026-11-19",
+      "title": "api: a Workflow reads back as its files hold it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "dbecb68687",
+      "pull": 1007,
+      "merged": "2026-11-19",
+      "title": "board: a gate's tick sits where the approval is, after a step whose closeout waits, before an ending approved first",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7152339a48",
+      "pull": 990,
+      "merged": "2026-11-18",
+      "title": "api: the MCP port says how a session is told of the feed without polling",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "210a40d9a4",
+      "pull": 986,
+      "merged": "2026-11-17",
+      "title": "guards: npm run rules runs the board's two whole-board tests, so a board change meets them before its push",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b292a0eb65",
+      "pull": 978,
+      "merged": "2026-11-17",
+      "title": "board: a workflow's step page keeps its headings in order, and its story runs axe whole",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9ef7836843",
+      "pull": 972,
+      "merged": "2026-11-17",
+      "title": "planning: a card's gate: key starts its run as --gate does, with the factory's hires",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5dc7cd6af5",
+      "pull": 971,
+      "merged": "2026-11-17",
+      "title": "board: the run page reads a step's transcript once, and never starts a read it then abandons",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6b32f2c4b0",
+      "pull": 969,
+      "merged": "2026-11-17",
+      "title": "board: RunActions' EveryAction story proves a removal from a list stays on the page",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7768b6f54b",
+      "pull": 964,
+      "merged": "2026-11-17",
+      "title": "sdlc: quick's review knows when its run's land is gated",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5cf18c2217",
+      "pull": 962,
+      "merged": "2026-11-17",
+      "title": "board: two board changes that each cut the stories baseline merge without a conflict",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "dc0d8cee50",
+      "pull": 961,
+      "merged": "2026-11-16",
+      "title": "board: ContextPicker's OnePicked story waits for its list before it counts the ticked box, and no story reads a late part at once",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8ffa8e9e0a",
+      "pull": 959,
+      "merged": "2026-11-17",
+      "title": "orchestrator: a step's check asks the memory its command needs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "573c12bc0c",
+      "pull": 956,
+      "merged": "2026-11-16",
+      "title": "board: NemiaSettings' SemiAuto story waits for her level's options to show",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "583f76a021",
+      "pull": 954,
+      "merged": "2026-11-16",
+      "title": "board: CI proves the step mark's and the frame fold's contracts",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7225ac1a0d",
+      "pull": 953,
+      "merged": "2026-11-16",
+      "title": "board: the Start form uploads again a file the api no longer keeps, and its upload's promises are tested",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "688260ea15",
+      "pull": 952,
+      "merged": "2026-11-16",
+      "title": "board: the story pictures' script clears the pictures it wrote before, so a step never removes them by hand",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5df6d91f32",
+      "pull": 949,
+      "merged": "2026-11-16",
+      "title": "api: a step's file in a folder of its files is served, and the board opens it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "f44d878469",
+      "pull": 944,
+      "merged": "2026-11-16",
+      "title": "board: the runs e2e reads the Clock column against the same moment the page drew it at",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "730b87bebe",
+      "pull": 941,
+      "merged": "2026-11-16",
+      "title": "board: the quiet cut button's hairline follows its cut corners",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e9d5e1cfa4",
+      "pull": 940,
+      "merged": "2026-11-16",
+      "title": "board: the runs page's marks say their words in the kit's tooltip, not the browser's",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e8a407c2a3",
+      "pull": 939,
+      "merged": "2026-11-16",
+      "title": "board: Enter on the pager's Older leads to the next page every time, and the look's test holds it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d6a77cb8b6",
+      "pull": 930,
+      "merged": "2026-11-16",
+      "title": "api: a browser on another device pairs with an exposed store by the name it reaches it at",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "44d2ed0562",
+      "pull": 929,
+      "merged": "2026-11-16",
+      "title": "api: a run started with screenshots as inputs is not refused by the 1 MiB body cap",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "322e56dfdf",
+      "pull": 927,
+      "merged": "2026-11-16",
+      "title": "api: the daemon's event loop answers a read within a few hundred milliseconds while its pass runs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "29db0bd9e3",
+      "pull": 924,
+      "merged": "2026-11-16",
+      "title": "factory: a Workflow proposal that changes no fence says it changes none",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a41354245e",
+      "pull": 923,
+      "merged": "2026-11-16",
+      "title": "api: a factory's pages stop paying for the whole proposals list, and the list answers in under a second",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ce922f9966",
+      "pull": 920,
+      "merged": "2026-11-16",
+      "title": "runtime: the spawn-again test waits for the second run, not for a completed state the first one left",
+      "rule": 2,
+      "why": "two operating-system processes"
+    },
+    {
+      "fix": "e8517c0e41",
+      "pull": 917,
+      "merged": "2026-11-15",
+      "title": "factory: a Workflow proposal keeps the workflow's needs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "2acaf7b675",
+      "pull": 915,
+      "merged": "2026-11-15",
+      "title": "board: board:serve prints the token its store minted",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d57eb2326b",
+      "pull": 914,
+      "merged": "2026-11-15",
+      "title": "sdlc: the browser need checks the Chromium the browser tools' Playwright wants",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1a5d1eb01c",
+      "pull": 909,
+      "merged": "2026-11-15",
+      "title": "nemia: her folder is trusted by Nemia, never by a person",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e2160241dd",
+      "pull": 905,
+      "merged": "2026-11-15",
+      "title": "api: every answer is compressed when the client accepts it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "edd4f088f3",
+      "pull": 904,
+      "merged": "2026-11-15",
+      "title": "api: a served file names its path from its step's folder, never the server's disk",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "39e376ffe2",
+      "pull": 902,
+      "merged": "2026-11-15",
+      "title": "api: a list of runs answers in under a second, each item no deeper than a list needs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d3d470a3da",
+      "pull": 897,
+      "merged": "2026-11-14",
+      "title": "api: a factory's own agent shows the steps its hires fill",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "90097c605a",
+      "pull": 894,
+      "merged": "2026-11-14",
+      "title": "team: read GitHub's actions tool names and correct the fences",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ef870d8f5d",
+      "pull": 890,
+      "merged": "2026-11-14",
+      "title": "runtime, sdlc: a stopped orphan, a stop during the drain, and a re-run check at the merge",
+      "rule": 1,
+      "why": "its first bug is close to the known take-up case; its two others fail rule 2; rule 6 besides"
+    },
+    {
+      "fix": "af5643af02",
+      "pull": 880,
+      "merged": "2026-11-14",
+      "title": "retry: a blocked step's failed check can run again, as its words say",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c1a8c86d89",
+      "pull": 878,
+      "merged": "2026-11-14",
+      "title": "run-core: the send-back a land gate offers is accepted, not refused as \"nothing to try again\"",
+      "rule": 2,
+      "why": "a state, no interleaving"
+    },
+    {
+      "fix": "8913f30bc0",
+      "pull": 877,
+      "merged": "2026-11-14",
+      "title": "runtime: a test holds that an attempt an older runtime started spawns under its filed limit",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "97dc51244e",
+      "pull": 876,
+      "merged": "2026-11-14",
+      "title": "run-core: an ending that signed off with its result refreshed but not yet merged has its check filed, and the check judges it",
+      "rule": 2,
+      "why": "one pass; close to the known retry judged before the landing besides"
+    },
+    {
+      "fix": "85b862cf19",
+      "pull": 875,
+      "merged": "2026-11-14",
+      "title": "distribution: nemia upgrade says what the doctor finds missing",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1002ce7963",
+      "pull": 874,
+      "merged": "2026-11-14",
+      "title": "sdlc: the landing's receipt re-runs main's red `ci` jobs once before it refuses",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "321ab482dd",
+      "pull": 873,
+      "merged": "2026-11-14",
+      "title": "runtime: detached.test.ts passes on CI's runners every time",
+      "rule": 2,
+      "why": "two operating-system processes; also rule 4, an open issue told of it"
+    },
+    {
+      "fix": "6c86fb8f89",
+      "pull": 872,
+      "merged": "2026-11-14",
+      "title": "e2e: --workers <n> is capped by free memory, as the machine's own count is",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9ca0ceea42",
+      "pull": 871,
+      "merged": "2026-11-14",
+      "title": "factory: a conflict's resolution is checked against the tree the upgrade composes",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a1d8429dd2",
+      "pull": 870,
+      "merged": "2026-11-14",
+      "title": "runtime: a task queued with the engine's defaults is admitted by the defaults in force",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c625bf110b",
+      "pull": 868,
+      "merged": "2026-11-14",
+      "title": "team: an intake whose intent builds nothing can end on its intent, with no build or quick run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e46b993ebd",
+      "pull": 867,
+      "merged": "2026-11-14",
+      "title": "ci: every push to main keeps its own ci run, never cancelled",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "65e16d1884",
+      "pull": 865,
+      "merged": "2026-11-14",
+      "title": "runtime: a process the machine's OOM killer ended is told apart from one its own limit ended",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a19cd11583",
+      "pull": 864,
+      "merged": "2026-11-13",
+      "title": "runtime: the sessions' slice is capped at the machine's allocatable memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8ff5714f05",
+      "pull": 863,
+      "merged": "2026-11-14",
+      "title": "e2e: `npm run e2e -- --pages` runs the pages named, and the look's browser tests run bounded by memory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "22d6153783",
+      "pull": 862,
+      "merged": "2026-11-13",
+      "title": "factory: nemia workflows write factory loads the draft with the factory's hires",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b403687c30",
+      "pull": 860,
+      "merged": "2026-11-13",
+      "title": "board-layout: a page lays out by the column it is left beside her sheet, not by the window",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "83b097be2b",
+      "pull": 859,
+      "merged": "2026-11-13",
+      "title": "board: `npm run board:serve` serves on the server, and says why when its holder ends",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "da83c96a92",
+      "pull": 858,
+      "merged": "2026-11-13",
+      "title": "templates: runs that change a template side by side do not each claim its next version",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "edcc4c8d6c",
+      "pull": 857,
+      "merged": "2026-11-13",
+      "title": "lint: `npm run lint:fast` lints without the type-aware rules",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "9cde9b5dc3",
+      "pull": 856,
+      "merged": "2026-11-13",
+      "title": "runtime: sessions are admitted only while the machine has the memory they may take",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cbda658527",
+      "pull": 855,
+      "merged": "2026-11-13",
+      "title": "distribution: an upgrade asked before the release's archive is attached says to wait, not that no release exists",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8304dc9701",
+      "pull": 853,
+      "merged": "2026-11-13",
+      "title": "workspace: a worktree whose lockfile moved under it is installed again before its check runs",
+      "rule": 2,
+      "why": "other processes"
+    },
+    {
+      "fix": "e1c4bea4d4",
+      "pull": 852,
+      "merged": "2026-11-13",
+      "title": "sdlc: a moved base costs a round only where it can change the verdict",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "da56fbfbdd",
+      "pull": 851,
+      "merged": "2026-11-13",
+      "title": "board: a finished run nobody decided stays on the factory floor, read by its outcome",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "094b67aa2f",
+      "pull": 847,
+      "merged": "2026-11-13",
+      "title": "distribution: a step on an installed server finds the release's nemia on its PATH",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "5295d7e8fe",
+      "pull": 845,
+      "merged": "2026-11-13",
+      "title": "board: a chat message the api refused says why, and is not sent again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8d86a5bfe3",
+      "pull": 844,
+      "merged": "2026-11-13",
+      "title": "runtime: what a session's commands start ends with the session",
+      "rule": 2,
+      "why": "other processes"
+    },
+    {
+      "fix": "0f2f2aad3a",
+      "pull": 841,
+      "merged": "2026-11-13",
+      "title": "board: the Factory, Home and the pickers stop loading every run",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a42de41a5c",
+      "pull": 837,
+      "merged": "2026-11-13",
+      "title": "distribution: a factory on a server gives its worktrees their dependencies, with no hand step",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "454a594b05",
+      "pull": 835,
+      "merged": "2026-11-13",
+      "title": "planning: a title read from a body drops its heading's #",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "19d21d1200",
+      "pull": 833,
+      "merged": "2026-11-13",
+      "title": "mcp: an agent answers a gate's questions over the MCP as the tools say, and decide names the questions it answers",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a98089f489",
+      "pull": 825,
+      "merged": "2026-11-12",
+      "title": "upgrade: a release installed by an older nemia upgrade carries its harnesses",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e7106d3926",
+      "pull": 823,
+      "merged": "2026-11-12",
+      "title": "needs: nemia doctor fix runs on the daemon's engine",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6d6db01ab2",
+      "pull": 821,
+      "merged": "2026-11-12",
+      "title": "factory: an upgrade's resolution is approved on a tree whose steps carry a harness's block",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "a01b16fe4a",
+      "pull": 818,
+      "merged": "2026-11-12",
+      "title": "distribution: the readiness read names every harness a run would be held on, wherever its agent is found",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4f2d893a39",
+      "pull": 817,
+      "merged": "2026-11-12",
+      "title": "factory: an upgrade's resolution is proposed on the factory's tree as it stands",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ca48dad4d7",
+      "pull": 815,
+      "merged": "2026-11-12",
+      "title": "factory: a step's map key is accepted when a factory upgrade is resolved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8b569ef8d8",
+      "pull": 814,
+      "merged": "2026-11-12",
+      "title": "api: a card filed over the api on an install is placed by its own factory or repo",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e3b5fe64af",
+      "pull": 812,
+      "merged": "2026-11-12",
+      "title": "cli: a daemon of another release answers in a shape this nemia does not read, and the cli says so instead of crashing",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "24c468edfd",
+      "pull": 811,
+      "merged": "2026-11-12",
+      "title": "tests: the test seats drop the daemon's serving variables (NEMIA_BIND, WF_EXPOSED)",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e9eaed3c10",
+      "pull": 810,
+      "merged": "2026-11-12",
+      "title": "api: a person's own definitions (yours) are read and written on an install with no repository and no factory named",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "db6ca0e818",
+      "pull": 808,
+      "merged": "2026-11-12",
+      "title": "api: the Capabilities page on an installed release reads a factory's repository, never the release's download address",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "66f6237c75",
+      "pull": 805,
+      "merged": "2026-11-12",
+      "title": "board: the setup banner says what a missing piece costs",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1ecffd2bbf",
+      "pull": 804,
+      "merged": "2026-11-12",
+      "title": "place: a factory's checkout follows its remote's base branch when others land on it",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "04797847db",
+      "pull": 802,
+      "merged": "2026-11-12",
+      "title": "sdlc: a red CI's failing lines reach the step on a gh that refuses to print escape sequences",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "b88f72be3a",
+      "pull": 800,
+      "merged": "2026-11-12",
+      "title": "cli: a card filed on another machine's daemon is started by the command its own words give",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ce2f8d98ef",
+      "pull": 799,
+      "merged": "2026-11-12",
+      "title": "cli: a write with no body sent to another machine's api carries content-type: application/json",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "077b0bc299",
+      "pull": 797,
+      "merged": "2026-11-12",
+      "title": "cli: nemia factory add --template is refused naming nemia factory apply",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6910e0acfe",
+      "pull": 794,
+      "merged": "2026-11-12",
+      "title": "api: every read that can grow pages, and no single request can take the daemon down",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "c46deabbc0",
+      "pull": 790,
+      "merged": "2026-11-12",
+      "title": "runtime: the live auto-mode test holds what Claude Code does for a model whose answer varies, so no run spends a try on a coin flip",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e76df50748",
+      "pull": 789,
+      "merged": "2026-11-12",
+      "title": "runtime: the quota asks the Claude Code the sessions run — on an install, the release's own — not a claude on PATH",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "6ec2b52d4f",
+      "pull": 788,
+      "merged": "2026-11-12",
+      "title": "contracts: npm run contracts ends on what was not proved",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "18862066d8",
+      "pull": 787,
+      "merged": "2026-11-12",
+      "title": "api: a host's first call after a pause is not reset — the daemon keeps an idle connection as long as its clients do",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7d73aa504c",
+      "pull": 786,
+      "merged": "2026-11-12",
+      "title": "release: nemia version, GET /api/version and the board's bottom bar say the release, not the orchestrator's own 1.0.0",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "ff502f2998",
+      "pull": 785,
+      "merged": "2026-11-12",
+      "title": "runtime: a detached session whose first beat is late is slow, not dead, and a session the runtime calls dead is stopped",
+      "rule": 2,
+      "why": "another process"
+    },
+    {
+      "fix": "09feff11f0",
+      "pull": 778,
+      "merged": "2026-11-12",
+      "title": "nemia: the port says what Nemia is, so a host that defers its tools knows when to search them",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "82cd7637a8",
+      "pull": 777,
+      "merged": "2026-11-12",
+      "title": "api: a card started through its namespace runs in that factory",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7919e45ef3",
+      "pull": 776,
+      "merged": "2026-11-12",
+      "title": "board: the floating waits-on-you bar never covers the end of a page",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "193801490e",
+      "pull": 775,
+      "merged": "2026-11-12",
+      "title": "distribution: install.sh takes a release tag of digits and dots alone, so its folder can never reach above releases/",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "d793bc377d",
+      "pull": 774,
+      "merged": "2026-11-12",
+      "title": "orchestrator: words said to a step not yet filed are kept, and its first try's brief carries them",
+      "rule": 2,
+      "why": "no order of steps"
+    },
+    {
+      "fix": "d8033a528b",
+      "pull": 773,
+      "merged": "2026-11-12",
+      "title": "nemia: a port tool's answer fits what the host reads — ls answers its table, and every list pages",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "259ecfd765",
+      "pull": 769,
+      "merged": "2026-11-12",
+      "title": "sdlc: a CI job cut off by its own timeout-minutes is the work's, not a person's",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "cd169a9659",
+      "pull": 768,
+      "merged": "2026-11-11",
+      "title": "sdlc: a check run GitHub leaves queued forever is dispatched once more before the check refuses",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "e385701f4a",
+      "pull": 766,
+      "merged": "2026-11-11",
+      "title": "runtime: what `logs` returns of a remote agent is bounded",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "8d05a56896",
+      "pull": 757,
+      "merged": "2026-11-11",
+      "title": "operations: the sweep frees a cancelled run that is held",
+      "rule": 2,
+      "why": "two marks in sequence, one actor"
+    },
+    {
+      "fix": "bb39a439f1",
+      "pull": 752,
+      "merged": "2026-11-10",
+      "title": "runtime: a job settled on its result records its exit once it has one",
+      "rule": 2,
+      "why": "the engine and a job's process; also rule 4, an open issue told of it"
+    },
+    {
+      "fix": "25b6642ca2",
+      "pull": 751,
+      "merged": "2026-11-10",
+      "title": "sdlc: a failed e2e shard hands the next try the page that failed",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7d62883422",
+      "pull": 749,
+      "merged": "2026-11-10",
+      "title": "cli: nemia ls says again what it said before it printed the run Table",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "7306c82b74",
+      "pull": 745,
+      "merged": "2026-11-10",
+      "title": "board: a step link in her chat reads the run it names, never the run with its query in its id",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "0ee7e7838e",
+      "pull": 744,
+      "merged": "2026-11-10",
+      "title": "cli: a verb's whole output reaches a pipe before nemia exits",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "4eedd9eb4c",
+      "pull": 742,
+      "merged": "2026-11-10",
+      "title": "runtime: the models that drop `auto` are the ones measured to on today's Claude Code",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "70a5c23120",
+      "pull": 741,
+      "merged": "2026-11-10",
+      "title": "board: the e2e's overview strip page passes in the first hour after midnight",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    },
+    {
+      "fix": "1cf88f58d6",
+      "pull": 740,
+      "merged": "2026-11-10",
+      "title": "runtime: the live tests pass on main again",
+      "rule": 2,
+      "why": "no order of steps between actors of one process and no kill between synchronous writes; judged from the pull request's text, and from its diff where the wording hinted otherwise"
+    }
+  ],
+  "tries": [],
+  "dryRun": null,
+  "informed": [],
+  "departures": [
+    {
+      "what": "5 bugs, all of an order of steps, and 15 tries counted; the protocol aims for 6 bugs, 2 of them kills, and 18 tries.",
+      "why": "Going through every fix back to 10 November 2026 gave five that meet every rule. No bug of a kill between synchronous writes qualified: the one candidate (pull request 1285) is an asynchronous program.",
+      "touched": "the size; the count of kill bugs"
+    },
+    {
+      "what": "The fixes were read by a sub-agent of the operator's session, then the five chosen were checked by the operator: their commits, the effect release they lock (4.1.5) and the passages their sentences come from.",
+      "why": "1,168 pull requests were merged in the range, 431 of them labelled fix. Those of the engine, the runtime, the api, the factory and the store were read by their text; the rest, and every pull request not labelled fix, were searched by words (race, crash, kill, between, in flight) in their text, their diffs and the names of the tests they added. A quiet bug fixed under a title about cost or shape may have been missed.",
+      "touched": "passedOver, which lists every pull request labelled fix and the three others read closely"
+    },
+    {
+      "what": "One bug (proposal) comes from a pull request labelled internal.",
+      "why": "Its text names the bug it closes; the label is how the release notes file it, not whether it fixes.",
+      "touched": "bugs"
+    },
+    {
+      "what": "The branch is pushed to GitHub rather than made in the factory's checkout on the server.",
+      "why": "The operator's session writes to the server's files only on the owner's word; a pushed branch reaches the same checkout by a fetch.",
+      "touched": "where the branch is"
+    }
+  ]
+}
