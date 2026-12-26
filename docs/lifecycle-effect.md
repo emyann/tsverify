@@ -228,8 +228,8 @@ at a smaller budget alone, it needs the automatic yield to fall in one place: ra
   it inside, by `Effect.sync` or `Effect.suspend`, as Effect asks anyway.
 - **An actor that runs several fibers at once** is taken to be at rest when one is held and no call is under way. Another of
   its fibers that is between two calls then runs on beside the next actor's step.
-- **At a small budget, read a finding against the code.** A yield inside a wrapped call is held at that call's answer. If the
-  call waits first and changes memory last, no one can really step in after the change.
+- **Read a finding at a call's answer against the code**, at a small budget above all. A call that gave way inside is held at
+  its answer. If it waits first, and reads or changes memory last, no one can really step in after that.
 - **Several forced switches at a small budget** use several automatic yields close together, which production does not have.
   One is the default.
 

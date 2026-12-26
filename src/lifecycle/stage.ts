@@ -45,6 +45,11 @@ interface Actor {
   last: string | null
   /** The synchronous stretch it was last seen in. */
   seen: number
+  /**
+   * The calls under way when it was seen again past a place it gave way at and was not held at, since it was last let go: each has
+   * waited, though `seen` no longer tells.
+   */
+  readonly waited: Set<Call>
   /** In the order of the calls. */
   held: Array<Held>
   /** The calls made that have not answered. */
@@ -106,7 +111,8 @@ export interface OrderStage {
   /** Numbers a call a library's program comes to: `begin` says it is made, `end` that it is over. */
   readonly number: (actor: string, label: string, within: Call | undefined) => Call
   readonly begin: (actor: string, call: Call) => void
-  readonly end: (actor: string, call: Call) => void
+  /** Answers whether the actor gave way inside the call and was not held since, so is to be held at its answer. */
+  readonly end: (actor: string, call: Call) => boolean
   /** Whether anything else of the process can have run since the actor was last seen. */
   readonly gaveWay: (actor: string) => boolean
   /** Holds the actor before `call`, or at its answer, until the search lets it go on, by `go`. Answers how to give the hold up. */
@@ -196,6 +202,7 @@ export const openStage = (library?: Library): OrderStage => {
       from: at === "answer" ? made.label : a.last,
       go: () => {
         a.seen = stretchNow()
+        a.waited.clear()
         running.run({ stage, actor: a.name, within: made.within }, go)
       },
     }
@@ -216,8 +223,15 @@ export const openStage = (library?: Library): OrderStage => {
     const a = actorOf(actor)
     a.flying.delete(made)
     a.last = made.label
-    if (a.seen === stretchNow()) atOnce.add(made.label)
+    const waited = a.waited.delete(made) || a.seen !== stretchNow()
+    if (!waited) atOnce.add(made.label)
     moved()
+    return waited
+  }
+  /** Sees the actor at a call made already, so a yield before it is past: what follows in this stretch is of its step. */
+  const seenMaking = (a: Actor) => {
+    if (a.seen !== stretchNow()) for (const c of a.flying) a.waited.add(c)
+    a.seen = stretchNow()
   }
 
   const call: OrderStage["call"] = (label, make, actor) => {
@@ -238,7 +252,7 @@ export const openStage = (library?: Library): OrderStage => {
     try {
       answer = running.run({ stage, actor: a.name, within: made }, make)
     } catch (error) {
-      a.seen = stretchNow()
+      seenMaking(a)
       throw error
     }
     const program = library?.program(stage, label, answer)
@@ -248,8 +262,7 @@ export const openStage = (library?: Library): OrderStage => {
       if (a.calls === made.n) a.calls--
       return program
     }
-    // Made already, so a yield before it is past: what follows in this stretch is of its step.
-    a.seen = stretchNow()
+    seenMaking(a)
     if (!isPromise(answer)) {
       if (!isThenable(answer)) {
         atOnce.add(label)
@@ -284,7 +297,7 @@ export const openStage = (library?: Library): OrderStage => {
 
   const play: OrderStage["play"] = async (actors, { patience, until, choose }) => {
     for (const [name, run] of Object.entries(actors)) {
-      const a: Actor = { name, calls: 0, last: null, seen: -1, held: [], flying: new Set(), ended: undefined }
+      const a: Actor = { name, calls: 0, last: null, seen: -1, waited: new Set(), held: [], flying: new Set(), ended: undefined }
       const over = (ended: Ended) => {
         a.ended = ended
         moved()

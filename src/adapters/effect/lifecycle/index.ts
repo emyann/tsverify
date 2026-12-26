@@ -120,9 +120,7 @@ const seen = <A, E, R>(stage: OrderStage, label: string, program: Effect.Effect<
       // On an interruption too, and before anything more of the actor's runs.
       Effect.onExit(() =>
         Effect.sync(() => {
-          if (!begun) return
-          waited = stage.gaveWay(actor)
-          stage.end(actor, call)
+          if (begun) waited = stage.end(actor, call)
         }),
       ),
       Effect.exit,

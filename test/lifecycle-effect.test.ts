@@ -243,6 +243,61 @@ describe("a sweep of the orders of Effect programs", () => {
       )
     })
 
+  /** Two additions, each a read and a write with `between` run from the one to the other, inside one wrapped call. */
+  const adding =
+    (between: (clock: typeof clocks, read: Effect.Effect<number>) => Effect.Effect<unknown>, from: "before" | "inside"): EffectSetup =>
+    ({ through, budgeted }) => {
+      let n = 0
+      const s = through("s", { read: Effect.sync(() => n), write: (to: number) => Effect.sync(() => void (n = to)) })
+      const outer = through("outer", { audit: between(through("clock", clocks), s.read) })
+      const add = Effect.gen(function* () {
+        const before = yield* s.read
+        const inside = yield* outer.audit
+        yield* s.write(1 + (from === "before" ? before : Number(inside)))
+      })
+      const run = () => Effect.runPromise(budgeted(add))
+      return { actors: { a: run, b: run }, invariant: () => (n === 2 ? null : "an addition was lost") }
+    }
+  const clocks = {
+    "a value": (): unknown => 1,
+    "an effect already over": (): unknown => Effect.succeed(1),
+    "an effect": (): unknown => Effect.sync(() => 1),
+    "a promise": (): unknown => Promise.resolve(1),
+    "a thrown error": (): unknown => {
+      throw new Error("no clock")
+    },
+  }
+  for (const kind of Object.keys(clocks) as Array<keyof typeof clocks>)
+    it(`holds a call that waited though it then calls a method that answers ${kind}`, async () => {
+      const asks = (clock: typeof clocks) =>
+        Effect.suspend(() => {
+          try {
+            const now = clock[kind]()
+            if (Effect.isEffect(now)) return now as Effect.Effect<unknown>
+            return now instanceof Promise ? Effect.promise(() => now) : Effect.void
+          } catch {
+            return Effect.void
+          }
+        })
+      await refused(
+        "broken",
+        adding((clock) => Effect.andThen(waits, asks(clock)), "before"),
+        { budgets: [2048] },
+      )
+    })
+
+  it("holds a call that waited once, where it last gave way, and not again at its answer", async () => {
+    // The read is made after the last wait, so no other actor can step in between it and the write.
+    const between = (clock: typeof clocks, read: Effect.Effect<number>) =>
+      Effect.gen(function* () {
+        yield* waits
+        clock["a value"]()
+        yield* Effect.yieldNow
+        return yield* read
+      })
+    await explored(adding(between, "inside"), { budgets: [2048] })
+  })
+
   it("sees the automatic yield wherever it falls between two calls", async () => {
     // A little more work between the two calls each time, so that the first yield falls on each operation in turn, the adapter's own
     // among them. `gaveWay` is the truth: whether any other code of the process could run between the check and the write.
