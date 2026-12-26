@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+stdout | test/duty-answers.world.test.ts > an answer to a setup duty never settles the asking after it, and one accepted as True leaves it done, beside a pass that asks again
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 48 steps (123 ms)
+    ended in an error: program in 5 orders, at first Conflict: cache of r-1 is on asking 2, and this speaks of 1: what was done then may be gone. Do it again, then: nemia condition r-1 cache --status True --try 2.
+  at 64 operations: 11 orders, 2 with no forced switch, 9 with 1 forced switch; 121 steps (111 ms)
+    ended in an error: program in 7 orders, at first Conflict: cache of r-1 is on asking 2, and this speaks of 1: what was done then may be gone. Do it again, then: nemia condition r-1 cache --status True --try 2.
+  at 16 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 196 steps (137 ms)
+    ended in an error: program in 9 orders, at first Conflict: cache of r-1 is on asking 2, and this speaks of 1: what was done then may be gone. Do it again, then: nemia condition r-1 cache --status True --try 2.
+  at 4 operations: 18 orders, 2 with no forced switch, 16 with 1 forced switch; 324 steps (209 ms)
+    ended in an error: program in 11 orders, at first Conflict: cache of r-1 is on asking 2, and this speaks of 1: what was done then may be gone. Do it again, then: nemia condition r-1 cache --status True --try 2.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/duty-answers.world.test.ts > an answer to a teardown duty accepted as True leaves it done, beside a pass that opens it again
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 48 steps (50 ms)
+    ended in an error: program in 5 orders, at first Conflict: Nobody has asked for preview-gone of r-1 yet: it is asked when the ended run gives back what it holds. Read where it stands with nemia get runs/r-1, and write it once it is asked: nemia condition r-1 preview-gone --status True.
+  at 64 operations: 11 orders, 2 with no forced switch, 9 with 1 forced switch; 121 steps (83 ms)
+    ended in an error: program in 7 orders, at first Conflict: Nobody has asked for preview-gone of r-1 yet: it is asked when the ended run gives back what it holds. Read where it stands with nemia get runs/r-1, and write it once it is asked: nemia condition r-1 preview-gone --status True.
+  at 16 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 196 steps (98 ms)
+    ended in an error: program in 9 orders, at first Conflict: Nobody has asked for preview-gone of r-1 yet: it is asked when the ended run gives back what it holds. Read where it stands with nemia get runs/r-1, and write it once it is asked: nemia condition r-1 preview-gone --status True.
+  at 4 operations: 18 orders, 2 with no forced switch, 16 with 1 forced switch; 324 steps (144 ms)
+    ended in an error: program in 11 orders, at first Conflict: Nobody has asked for preview-gone of r-1 yet: it is asked when the ended run gives back what it holds. Read where it stands with nemia get runs/r-1, and write it once it is asked: nemia condition r-1 preview-gone --status True.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/duty-answers.world.test.ts > an answer accepted as True leaves the duty done beside another answer to the same asking
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 6 orders, 2 with no forced switch, 4 with 1 forced switch; 37 steps (44 ms)
+  at 64 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 100 steps (75 ms)
+  at 16 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 196 steps (102 ms)
+  at 4 operations: 18 orders, 2 with no forced switch, 16 with 1 forced switch; 324 steps (128 ms)
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/duty-answers.world.test.ts (3 tests) 2372ms
+   ✓ an answer to a setup duty never settles the asking after it, and one accepted as True leaves it done, beside a pass that asks again 1130ms
+   ✓ an answer to a teardown duty accepted as True leaves it done, beside a pass that opens it again 789ms
+   ✓ an answer accepted as True leaves the duty done beside another answer to the same asking 441ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:11:52
+   Duration  7.48s (transform 55%, tests 32%, import 11%, setup 2%)
+
+
+exit code: 0
+wall ms: 8259

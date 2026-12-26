@@ -1,0 +1,191 @@
+
+ RUN  v5.1.2 <copy>/apps/api
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent
+22:34:05  GET /api/runs 200 9ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent
+22:34:07  GET /api/runs 200 3ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent
+22:34:07  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:07  GET /api/runs 200 3ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 4ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 1ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:10  GET /api/runs 200 2ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:12  GET /api/runs 200 3ms
+
+stdout | test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+22:34:12  GET /api/runs 200 1ms
+
+ ❯ test/watch-state.test.ts (2 tests | 2 failed) 7957ms
+   × a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent 2171ms
+   × a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent 5771ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent
+NotExplored: broken, with no forced switch: MODIFIED for moves, which the watcher was not sent: ADDED held, MODIFIED moves
+  1. watcher starts, calls store.ask  (controller could go)
+  2. watcher goes on from store.ask, calls store.ask  (controller could go)
+  3. watcher goes on from store.ask, calls list.read  (controller could go)
+  4. watcher goes on from list.read, calls store.ask  (controller could go)
+  5. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  6. watcher goes on from clock.beat, calls store.ask  (controller could go)
+  7. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  8. watcher goes on from clock.beat, calls store.ask  (controller could go)
+  9. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  10. controller starts, calls controller.step  (watcher taken to wait)
+  11. controller goes on from controller.step  (watcher taken to wait)
+  12. watcher goes on from clock.beat, calls store.ask
+  13. watcher goes on from store.ask, calls store.ask
+  14. watcher goes on from store.ask, calls list.read
+  15. watcher goes on from list.read, calls clock.beat
+  16. watcher goes on from clock.beat, calls store.ask
+  17. watcher goes on from store.ask
+  tried: 1 order, 1 with no forced switch; 17 steps (2158 ms)
+  limits: 1 forced switch, 10000 orders, 100000 ms, 100000 steps an order, patience 1000 ms
+  taken to wait: watcher in 1 order, on clock.beat
+    Nothing was seen of them for 1000 ms. A slow call looks the same as a wait, and then orders around it
+    go untried: `patience` has to be longer than the slowest call.
+ ❯ exploreOrders ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:175:15
+ ❯ test/watch-state.test.ts:215:3
+    213|
+    214| test('a watch of the runs waiting says ADDED for a run at work that co…
+    215|   await explored(async (store, step) => {
+       |   ^
+    216|     store.finish('moves');
+    217|     await step(store.pass);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/watch-state.test.ts > a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent
+NotExplored: broken, with 1 forced switch: MODIFIED for filed, which the watcher was not sent: ADDED held, MODIFIED filed
+  1. controller starts, calls controller.step  (watcher could go)
+  2. watcher starts, calls store.ask  (forced; controller could go)
+  3. watcher goes on from store.ask, calls store.ask  (controller could go)
+  4. watcher goes on from store.ask, calls list.read  (controller could go)
+  5. watcher goes on from list.read, calls store.ask  (controller could go)
+  6. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  7. watcher goes on from clock.beat, calls store.ask  (controller could go)
+  8. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  9. watcher goes on from clock.beat, calls store.ask  (controller could go)
+  10. watcher goes on from store.ask, calls clock.beat  (controller could go)
+  11. controller goes on from controller.step, calls controller.step  (watcher taken to wait)
+  12. controller goes on from controller.step  (watcher taken to wait)
+  13. watcher goes on from clock.beat, calls store.ask
+  14. watcher goes on from store.ask, calls store.ask
+  15. watcher goes on from store.ask, calls list.read
+  16. watcher goes on from list.read, calls clock.beat
+  17. watcher goes on from clock.beat, calls store.ask
+  18. watcher goes on from store.ask
+  tried: 11 orders, 2 with no forced switch, 9 with 1 forced switch; 194 steps (5758 ms)
+  limits: 1 forced switch, 10000 orders, 100000 ms, 100000 steps an order, patience 1000 ms
+  taken to wait: watcher in 2 orders, on clock.beat
+    Nothing was seen of them for 1000 ms. A slow call looks the same as a wait, and then orders around it
+    go untried: `patience` has to be longer than the slowest call.
+ ❯ exploreOrders ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:175:15
+ ❯ test/watch-state.test.ts:222:3
+    220|
+    221| test('a watch of the runs waiting says ADDED for a run filed beside it…
+    222|   await explored(async (store, step) => {
+       |   ^
+    223|     await step(() => store.file('filed'));
+    224|     store.finish('filed');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  17:33:59
+   Duration  12.94s (tests 62%, transform 30%, setup 8%)
+
+
+exit code: 1
+wall ms: 13294

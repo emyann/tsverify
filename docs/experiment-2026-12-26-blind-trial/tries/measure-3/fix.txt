@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ✓ test/measured-count.test.ts (2 tests) 34368ms
+   ✓ the count of the tasks answers with it while the daemon files a task and marks the settled ones 27395ms
+   ✓ the count of the tasks answers with it at Effect's own budget, while the daemon marks many settled tasks in one transaction 3027ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:02:32
+   Duration  34.79s (tests 99%, transform 1%)
+
+
+exit code: 0
+wall ms: 35192

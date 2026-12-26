@@ -1,0 +1,36 @@
+
+ RUN  v5.1.0 <copy>/apps/api
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  GET /api/daemon 200 12ms
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  DELETE /api/session 200 2ms
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  DELETE /api/session 200 1ms
+
+stderr | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  GET /api/daemon 401 1ms
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  DELETE /api/session 200 1ms
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+22:38:43  GET /api/daemon 200 3ms
+
+stdout | test/forget.test.ts > once Forget has cleared the person's cookie, no answer to a read under way sets it again
+explored: no order tried breaks the invariant, which is no proof that none does
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 8 steps (67 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/forget.test.ts (1 test) 81ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:38:38
+   Duration  4.62s (transform 75%, setup 20%, import 4%, tests 2%)
+
+
+exit code: 0
+wall ms: 4976

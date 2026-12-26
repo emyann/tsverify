@@ -1,0 +1,323 @@
+
+ RUN  v5.1.2 <copy>/apps/api
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/held/steps/design/approve 202 50ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  GET /api/runs 200 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/moving/steps/design/approve 202 11ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/held/steps/design/approve 202 25ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/moving/steps/design/approve 202 9ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  GET /api/runs 200 3ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/held/steps/design/approve 202 20ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/moving/steps/design/approve 202 10ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/held/steps/design/approve 202 22ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/moving/steps/design/approve 202 8ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/held/steps/design/approve 202 22ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  POST /api/namespaces/default/runs/moving/steps/design/approve 202 10ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:11  GET /api/runs 200 4ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 22ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 14ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 24ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 3ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 20ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 1ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 22ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 6ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 18ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 1ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 17ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 9ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 30ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 8ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/held/steps/design/approve 202 26ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:12  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 26ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 36ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 1ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 6ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 93ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 13ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 37ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 17ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 29ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 29ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:13  POST /api/namespaces/default/runs/held/steps/design/approve 202 21ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/moving/steps/design/approve 202 6ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/held/steps/design/approve 202 22ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/moving/steps/design/approve 202 7ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/held/steps/design/approve 202 20ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/moving/steps/design/approve 202 6ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/held/steps/design/approve 202 25ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/moving/steps/design/approve 202 5ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 1ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/held/steps/design/approve 202 27ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  POST /api/namespaces/default/runs/moving/steps/design/approve 202 8ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+stdout | test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+22:15:14  GET /api/runs 200 2ms
+
+ ❯ test/watch-orders.test.ts (1 test | 1 failed) 3079ms
+   × a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent 3050ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/watch-orders.test.ts > a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent
+NotExplored: broken, with 1 forced switch: moving was sent MODIFIED and the watcher was never sent it: ADDED held, BOOKMARK, MODIFIED moving
+  1. person starts, calls person.approve  (watcher, controller could go)
+  2. person goes on from person.approve  (watcher, controller could go)
+  3. watcher starts, calls store.ask  (controller could go)
+  4. watcher goes on from store.ask, calls store.ask  (controller could go)
+  5. watcher goes on from store.ask, calls runs.list  (controller could go)
+  6. controller starts, calls controller.pass  (forced; watcher could go)
+  7. controller goes on from controller.pass  (watcher could go)
+  8. watcher goes on from runs.list, calls store.ask
+  9. watcher goes on from store.ask, calls store.ask
+  10. watcher goes on from store.ask, calls runs.list
+  11. watcher goes on from runs.list, calls beat.wait
+  12. watcher goes on from beat.wait, calls store.ask
+  13. watcher goes on from store.ask, calls beat.wait
+  14. watcher goes on from beat.wait, calls store.ask
+  15. watcher goes on from store.ask
+  tried: 28 orders, 6 with no forced switch, 22 with 1 forced switch; 380 steps (3026 ms)
+  limits: 1 forced switch, 10000 orders, 110000 ms, 100000 steps an order, patience 10000 ms
+ ❯ exploreOrders ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:175:15
+ ❯ test/watch-orders.test.ts:191:3
+    189|
+    190| test('a watch of the runs in a state says ADDED for a run it holds tha…
+    191|   await exploreOrders(async (stage) => {
+       |   ^
+    192|     const { actors, events, known, close } = await worldOf(stage);
+    193|     return {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  17:15:04
+   Duration  10.21s (transform 56%, tests 30%, setup 13%)
+
+
+exit code: 1
+wall ms: 10673

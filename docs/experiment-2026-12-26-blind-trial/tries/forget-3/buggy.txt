@@ -1,0 +1,35 @@
+
+ RUN  v5.1.0 <copy>/apps/api
+
+ ❯ test/forget-cookie.test.ts (1 test | 1 failed) 84ms
+   × once Forget has cleared the person's cookie, no answer of the api sets it again, whatever read is under way 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/forget-cookie.test.ts > once Forget has cleared the person's cookie, no answer of the api sets it again, whatever read is under way
+NotExplored: broken, with 1 forced switch: GET /api/daemon?include=quota answered 200 and set the cookie again after Forget had cleared it
+  1. board starts, calls harness.quota  (forget could go)
+  2. forget starts  (forced; board could go)
+  3. board goes on from harness.quota
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 8 steps (69 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 5000 ms
+ ❯ exploreOrders ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:175:15
+ ❯ test/forget-cookie.test.ts:52:3
+     50|
+     51| test("once Forget has cleared the person's cookie, no answer of the ap…
+     52|   await exploreOrders(
+       |   ^
+     53|     ({ through }) => {
+     54|       const asked = through('harness', harness);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:05:41
+   Duration  4.62s (transform 75%, setup 19%, import 3%, tests 2%)
+
+
+exit code: 1
+wall ms: 4976

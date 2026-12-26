@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 <copy>/apps/api
+
+ ✓ test/watch-orders.test.ts (1 test) 9524ms
+   ✓ a watch of the runs in a state says ADDED for a run it holds that the watcher was not sent, and MODIFIED only for one it was sent 9476ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:15:31
+   Duration  15.44s (tests 62%, transform 30%, setup 8%)
+
+
+exit code: 0
+wall ms: 15857

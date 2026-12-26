@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+stdout | test/run-status-world.test.ts > a pass writes nothing back for a run removed beside it, and writes the status of every other run
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 4 orders, 2 with no forced switch, 2 with 1 forced switch; 16 steps (144 ms)
+  at 64 operations: 5 orders, 2 with no forced switch, 3 with 1 forced switch; 25 steps (137 ms)
+  at 16 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 64 steps (208 ms)
+  at 4 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 64 steps (204 ms)
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/run-status-world.test.ts (1 test) 735ms
+   ✓ a pass writes nothing back for a run removed beside it, and writes the status of every other run 715ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:07:27
+   Duration  4.40s (transform 66%, tests 17%, import 14%, setup 3%)
+
+
+exit code: 0
+wall ms: 4743
