@@ -79,6 +79,11 @@ of the worlds, which fell to about 60 lines each. The third, a take-up cut by a 
 since synchronous `fs` code cannot be parked at a gate. On the second case's own fix the checker found an order the review had not: a
 retry at a gate written after the run had moved on, which is true on Nemia's main too.
 
+## Step 3: the entry for Effect
+
+`step3/README.md` holds the third pass: the pilot's case and the first two of step 2, run through the entry built after them for
+Effect programs, `@emyann/tsverify/lifecycle/effect` ([Orders of Effect programs](../lifecycle-effect.md)), at its default budgets.
+
 ## Next
 
 1. Three more lifecycle bugs that Nemia's reviews caught, each with a world of its own: how many the checker finds without being told

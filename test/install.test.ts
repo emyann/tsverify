@@ -6,7 +6,8 @@
 // declared in a `.d.ts` (read by the statements and by the purity check), and
 // the lodash pack from under `node_modules`. A planted bug exits 1, with a
 // counterexample the installed code breaks on when it runs. A second project,
-// without `effect`, runs a world through `@emyann/tsverify/lifecycle`.
+// without `effect`, runs a world through `@emyann/tsverify/lifecycle`; the
+// first runs one through `@emyann/tsverify/lifecycle/effect`.
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
@@ -70,6 +71,21 @@ const verdict: Verdict = await exploreOrders(({ through }) => {
   }
 })
 export const orders: ReadonlyArray<number> = verdict.tried.orders
+`
+/** The same of Effect programs, in the project that has `effect`. */
+const EFFECT_WORLD = `import { exploreEffects } from "@emyann/tsverify/lifecycle/effect"
+import { Effect } from "effect"
+
+const verdict = await exploreEffects(({ through, budgeted }) => {
+  const names = new Set<string>()
+  const store = through("store", { add: (name: string) => Effect.promise(async () => void names.add(name)) })
+  const adds = (name: string) => () => Effect.runPromise(budgeted(store.add(name)))
+  return {
+    actors: { ada: adds("ada"), bob: adds("bob") },
+    invariant: (ended) => (ended("ada").ok && names.size === 2 ? null : "a name was lost"),
+  }
+})
+export const budgets: ReadonlyArray<number> = verdict.budgets.map((b) => b.ops)
 `
 const COMPILER = {
   target: "es2023",
@@ -139,12 +155,13 @@ before(() => {
   for (const f of FILES) cpSync(path.join(root, f), path.join(project, f))
   writeFileSync(path.join(project, "examples/charge/overdraw.ts"), PLANTED)
   writeFileSync(path.join(project, "replay.ts"), REPLAY)
+  writeFileSync(path.join(project, "world.ts"), EFFECT_WORLD)
   writeFileSync(path.join(project, "package.json"), JSON.stringify({ name: "project", private: true, type: "module" }))
   writeFileSync(
     path.join(project, "tsconfig.json"),
     JSON.stringify({
       compilerOptions: COMPILER,
-      include: ["examples"],
+      include: ["examples", "world.ts"],
     }),
   )
   const tarball = path.join(dir, TARBALL)
@@ -231,6 +248,10 @@ describe("tsverify, installed from its tarball", () => {
     assert.ok(!existsSync(path.join(plain, "node_modules/effect")))
     sync(process.execPath, [path.join(plain, "node_modules/typescript/bin/tsc"), "-p", "."], plain)
     assert.match(sync(process.execPath, ["world.ts"], plain), /^explored/)
+  })
+
+  it("runs a world of Effect programs in a project with `effect`", () => {
+    assert.match(sync(process.execPath, ["world.ts"], project), /^explored/)
   })
 
   it("exits 1 on a planted bug, with a counterexample the installed code breaks on", async () => {

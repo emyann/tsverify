@@ -6,7 +6,7 @@
   // The fixtures are what the verifier is given to read, some written wrong on purpose (a comparison that is always false, a cast it
   // must refuse), so no rule reads them.
   // An experiment's pilot is kept as it ran, written against another repository's code and rules, so no rule reads it either.
-  "ignorePatterns": ["fixtures/**", "docs/experiment-*/pilot/**", "docs/experiment-*/step2/**"],
+  "ignorePatterns": ["fixtures/**", "docs/experiment-*/pilot/**", "docs/experiment-*/step2/**", "docs/experiment-*/step3/**"],
   "plugins": ["typescript", "unicorn", "oxc"],
   "categories": {
     "correctness": "error"
@@ -54,7 +54,7 @@
                 "message": "Only src/run imports fast-check: the verifier's process never generates nor runs code"
               },
               {
-                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle", "@emyann/tsverify/lifecycle/**"],
                 "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
               }
             ]
@@ -75,8 +75,25 @@
                 "message": "Only src/run imports fast-check: the verifier's process never generates nor runs code"
               },
               {
-                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle", "@emyann/tsverify/lifecycle/**"],
                 "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The Effect side of the search of orders runs the project's code beside its tests too: Effect, Node and src/lifecycle, never the verifier.
+      "files": ["src/adapters/effect/lifecycle/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*", "!./*", "!node:*", "!node:*/**", "!effect", "!effect/**", "!../../../lifecycle", "!../../../lifecycle/*"],
+                "message": "src/adapters/effect/lifecycle imports only Effect, Node, src/lifecycle and itself: it needs nothing of fast-check or the verifier"
               }
             ]
           }
@@ -96,7 +113,7 @@
                 "message": "Only src/adapters/effect imports effect: read what you need of it there, and hand the core what the adapter makes"
               },
               {
-                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle", "@emyann/tsverify/lifecycle/**"],
                 "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
               }
             ]

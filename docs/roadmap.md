@@ -45,11 +45,12 @@ In rough order:
 
 The orders of actors' steps are now searched on the real code, by an entry of their own, `@emyann/tsverify/lifecycle`
 ([Orders of actors' steps](lifecycle.md)): "one writer at a time", asked of every order its limits allow. It is
-experimental, and a clean search is no proof. The same entry kills a program before each of its file writes and asks what
-its recovery makes of it ([Kills between two writes](kills.md)). What comes next for it:
+experimental, and a clean search is no proof. Effect programs have an entry of their own beside it
+([Orders of Effect programs](lifecycle-effect.md)), which sweeps the yield nobody writes. The first entry also kills a
+program before each of its file writes and asks what its recovery makes of it ([Kills between two writes](kills.md)). What
+comes next for them:
 
-- A world written blind, by someone who does not know the bug, shown to find one: until then the entry stays experimental.
-- An adapter for Effect programs, whose service calls are where another actor steps in.
+- A world written blind, by someone who does not know the bug, shown to find one: until then they stay experimental.
 - The kill joined to the orders, so one actor dies while another goes on, and two kills in a row, the second in the
   recovery.
 - Bugs planted in the code, and which of them a world's invariant catches.

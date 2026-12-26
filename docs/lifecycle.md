@@ -6,8 +6,9 @@
 A law reads one call of one function. Some bugs are in no one call: each function is right, and the order of two actors'
 steps is wrong. `exploreOrders`, from `@emyann/tsverify/lifecycle`, runs your real code in the orders its actors' steps can
 take, and asks after each order whether an invariant still holds. It is called from your own tests, under any test runner.
-It needs nothing more to install, and nothing of Effect. A bug that needs no second actor, only a process that dies between
-two writes, is for its neighbour `exploreKills`: [Kills between two writes](kills.md).
+It needs nothing more to install, and nothing of Effect. For programs written in Effect, use
+[its own entry](lifecycle-effect.md), which sees where their fibers give way. A bug that needs no second actor, only a
+process that dies between two writes, is for its neighbour `exploreKills`: [Kills between two writes](kills.md).
 
 It is no part of what `npx tsverify` runs, and its word for a clean search is `explored`, never `proved`: it says what was
 tried, and nothing of the orders that were not.
@@ -75,7 +76,8 @@ NotExplored: broken, with 1 forced switch: 160 was paid out of 100
 ```
 
 Read the steps from the top. `forced` marks the one place where the search made an actor stop although it could go on, and
-`could go` names who else could have gone there. Here `second` reads the balance before `first` has written it.
+`could go` names who else could have gone there. In the data, `at` says where the actor was held: at its `start` or at an
+`answer`. Here `second` reads the balance before `first` has written it.
 
 The fix is to write only if the balance is still the one that was read:
 

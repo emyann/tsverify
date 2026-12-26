@@ -67,7 +67,7 @@ const search = async (setup: KillSetup, given: KillLimits): Promise<KillVerdict>
     ms: Math.round(now() - began),
   })
   const traceOf = (seen: ReadonlyArray<Seen>): Trace => [
-    { actor: "program", from: null, calls: labels(seen), forced: false, others: [], waiting: [] },
+    { actor: "program", at: "start", from: null, calls: labels(seen), forced: false, others: [], waiting: [] },
   ]
 
   /** Where a run killed before the write `at` went another way than the whole one: by its calls alone, since a temporary name differs. */

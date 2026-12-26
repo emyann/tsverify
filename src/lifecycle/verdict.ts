@@ -49,7 +49,9 @@ export const MOST_STEPS = 100_000
 
 export interface Step {
   readonly actor: string
-  /** What it went on from: the call whose answer it was handed, or null at its start. */
+  /** Where it was held: at its start, at a call's answer, or at a yield, which only an Effect program is held at: before the first of `calls`. */
+  readonly at: "start" | "answer" | "yield"
+  /** The call it went on from: the one that answered, or at a yield the last that had. Null at its start, or where none had. */
   readonly from: string | null
   /**
    * The calls made in this step, in order, those that answered at once among them. One that another actor made meanwhile, woken by
@@ -168,16 +170,23 @@ export type KillsExplored = Extract<KillVerdict, { status: "explored" }>
  */
 export class NotExplored extends Error {
   readonly verdict: Exclude<Verdict, Explored> | Exclude<KillVerdict, KillsExplored>
-  constructor(verdict: Exclude<Verdict, Explored> | Exclude<KillVerdict, KillsExplored>) {
-    super(report(verdict))
+  constructor(verdict: Exclude<Verdict, Explored> | Exclude<KillVerdict, KillsExplored>, message = report(verdict)) {
+    super(message)
     this.name = "NotExplored"
     this.verdict = verdict
   }
 }
 
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 const forcedSwitches = (n: number) => (n === 0 ? "no forced switch" : count(n, "forced switch", "forced switches"))
 const errorText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : inspect(e))
+
+/** Where an actor goes on from, in words. */
+export const placeText = ({ at, from }: Pick<Step, "at" | "from">) => {
+  if (at === "start") return "starts"
+  if (at === "answer") return `goes on from ${from}`
+  return `goes on from a yield${from === null ? "" : ` after ${from}`}`
+}
 
 const stepText = (s: Step) => {
   const notes = [
@@ -186,7 +195,7 @@ const stepText = (s: Step) => {
     ...(s.waiting.length > 0 ? [`${s.waiting.join(", ")} taken to wait`] : []),
   ]
   return [
-    `${s.actor} ${s.from === null ? "starts" : `goes on from ${s.from}`}`,
+    `${s.actor} ${placeText(s)}`,
     s.calls.length > 0 ? `, calls ${s.calls.join(", ")}` : "",
     notes.length > 0 ? `  (${notes.join("; ")})` : "",
   ].join("")
@@ -201,14 +210,19 @@ const traceText = (trace: Trace, most = Infinity): Array<string> => {
   ]
 }
 
-const triedText = (t: Tried): Array<string> => {
-  const { switches, orders, ms, patience } = t.limits
+export const ranText = (t: Tried): string => {
   const ran = t.orders.reduce((a, b) => a + b, 0)
-  const waited = Object.entries(t.waited)
   const by = t.orders.map((n, s) => `${n} with ${forcedSwitches(s)}`).join(", ")
+  return `${count(ran, "order")}${ran > 0 ? `, ${by}` : ""}; ${count(t.steps, "step")} (${t.ms} ms)`
+}
+export const limitsText = ({ switches, orders, ms, patience }: Tried["limits"]): string =>
+  `${forcedSwitches(switches)}, ${count(orders, "order")}, ${ms} ms, ${MOST_STEPS} steps an order, patience ${patience} ms`
+
+/** What a person has to know of a search to read its verdict: the actors taken to wait, those that failed, the calls of no actor. */
+export const notesText = (t: Tried): Array<string> => {
+  const { patience } = t.limits
+  const waited = Object.entries(t.waited)
   return [
-    `  tried: ${count(ran, "order")}${ran > 0 ? `, ${by}` : ""}; ${count(t.steps, "step")} (${t.ms} ms)`,
-    `  limits: ${forcedSwitches(switches)}, ${count(orders, "order")}, ${ms} ms, ${MOST_STEPS} steps an order, patience ${patience} ms`,
     ...(waited.length > 0
       ? [
           `  taken to wait: ${waited.map(([actor, w]) => `${actor} in ${count(w.orders, "order")}, on ${w.on.map((c) => c ?? "something `through` does not wrap").join(", ")}`).join("; ")}`,
@@ -223,7 +237,7 @@ const triedText = (t: Tried): Array<string> => {
   ]
 }
 
-const headText = (v: Verdict): Array<string> => {
+export const headText = (v: Verdict): Array<string> => {
   switch (v.status) {
     case "explored":
       return ["explored: no order tried breaks the invariant, which is no proof that none does"]
@@ -255,6 +269,8 @@ const headText = (v: Verdict): Array<string> => {
       ]
   }
 }
+
+const triedText = (t: Tried) => [`  tried: ${ranText(t)}`, `  limits: ${limitsText(t.limits)}`, ...notesText(t)]
 
 /** The most writes a report lists. */
 const MOST_WRITES = 20
@@ -313,6 +329,9 @@ const killTriedText = (t: KillsTried): Array<string> => [
   ...(t.commands.length > 0 ? [`  commands, whose own writes are not cut: ${[...new Set(t.commands)].join(", ")}`] : []),
 ]
 
-/** A verdict as a person reads it. */
-export const report = (v: Verdict | KillVerdict): string =>
-  (v.search === "kills" ? [...killHeadText(v), ...killTriedText(v.tried)] : [...headText(v), ...triedText(v.tried)]).join("\n")
+/** A verdict as a person reads it, with `extra` lines of the caller's before what was tried. */
+export const report = (v: Verdict | KillVerdict, extra: ReadonlyArray<string> = []): string =>
+  (v.search === "kills"
+    ? [...killHeadText(v), ...extra, ...killTriedText(v.tried)]
+    : [...headText(v), ...extra, ...triedText(v.tried)]
+  ).join("\n")

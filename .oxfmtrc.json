@@ -7,5 +7,5 @@
   "trailingComma": "all",
   // Code only. Markdown is prose, whose examples are run as written (test/docs.test.ts); JSON is data, the bench's results among it; the
   // fixtures are the verifier's input, kept as their tests read them; an experiment's pilot is kept as it ran.
-  "ignorePatterns": ["**/*.md", "**/*.json", "**/*.yaml", "**/*.yml", "fixtures/**", "dist/**", "docs/experiment-*/pilot/**", "docs/experiment-*/step2/**"]
+  "ignorePatterns": ["**/*.md", "**/*.json", "**/*.yaml", "**/*.yml", "fixtures/**", "dist/**", "docs/experiment-*/pilot/**", "docs/experiment-*/step2/**", "docs/experiment-*/step3/**"]
 }

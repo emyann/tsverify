@@ -3,6 +3,8 @@
 // the next choice waits until all have come to rest. So a step runs from one
 // answer to the next wait, its synchronous code and the start of the next call
 // in it: between them, in plain async code, no other actor can step in.
+// A library whose answers are programs not yet run, Effect say, says through a
+// `Library` when one is run, and holds the actor where it gave way unasked.
 import { AsyncLocalStorage } from "node:async_hooks"
 import { performance } from "node:perf_hooks"
 import timers from "node:timers"
@@ -16,27 +18,38 @@ export const now = performance.now.bind(performance)
 const LONGEST = 2 ** 31 - 1
 
 /** A call under way: the actor's `n`th, made inside another of its calls or of none. */
-interface Call {
+export interface Call {
   readonly n: number
   readonly label: string
   readonly within: Call | undefined
 }
 /** Who runs: kept by Node along everything the actor awaits. */
 interface Who {
-  readonly stage: object
+  readonly stage: OrderStage
   readonly actor: string
   readonly within: Call | undefined
 }
 const running = new AsyncLocalStorage<Who>()
 
-/** What an actor may go on from: its start, or a call's answer. */
+/** What an actor may go on from: its start, a call's answer, or a place it had given way at before `call`. */
 interface Held {
+  readonly at: Step["at"]
   readonly call: Call | undefined
+  readonly from: string | null
   readonly go: () => void
 }
 interface Actor {
   readonly name: string
   calls: number
+  /** The last call that answered. */
+  last: string | null
+  /** The synchronous stretch it was last seen in. */
+  seen: number
+  /**
+   * The calls under way when it was seen again past a place it gave way at and was not held at, since it was last let go: each has
+   * waited, though `seen` no longer tells.
+   */
+  readonly waited: Set<Call>
   /** In the order of the calls. */
   held: Array<Held>
   /** The calls made that have not answered. */
@@ -47,8 +60,9 @@ interface Actor {
 /** One of the steps that can be taken next. */
 export interface Choice {
   readonly actor: string
+  readonly at: Step["at"]
   readonly from: string | null
-  /** Which of the actor's calls that is, from 1; 0 is its start. */
+  /** Which of the actor's calls it was held at, from 1; 0 is its start. */
   readonly n: number
   readonly forced: boolean
 }
@@ -63,9 +77,9 @@ export interface Played {
   /** The actors taken to wait, and on which calls: null for something no wrapped call shows. */
   readonly waited: ReadonlyMap<string, ReadonlySet<string | null>>
   readonly outside: number
-  /** Whether, at some point, an actor held an answer while another could go. */
+  /** Whether, at some point, an actor was held past its start while another could go. */
   readonly between: boolean
-  /** The calls actors made, by whether what they answered was a promise. */
+  /** The calls an actor was held at, and those that answered at once. */
   readonly promised: ReadonlySet<string>
   readonly atOnce: ReadonlySet<string>
 }
@@ -78,7 +92,35 @@ export interface Rules {
   readonly choose: (choices: ReadonlyArray<Choice>) => number | null
 }
 
+/** A library whose functions answer programs, which call nothing until they are run. */
+export interface Library {
+  /** `value` made so that each run of it is a call `label`; undefined where it is no such program. */
+  readonly program: (stage: OrderStage, label: string, value: unknown) => unknown
+  /** Whether a service's field is a value of the library's own, handed on as it is. */
+  readonly whole: (value: object) => boolean
+  /** Whose code runs now, and inside which call, where the library knows. Refuses a caller of `label` it cannot drive. */
+  readonly caller: (stage: OrderStage, label: string) => { readonly actor: string; readonly within: Call | undefined } | undefined
+}
+
 export interface OrderStage {
+  readonly library: Library | undefined
+  /** The actor of the async context, while its order runs. */
+  readonly here: () => string | undefined
+  /** Whether the order is under way, so an actor of it can be held. */
+  readonly runs: () => boolean
+  /** Numbers a call a library's program comes to: `begin` says it is made, `end` that it is over. */
+  readonly number: (actor: string, label: string, within: Call | undefined) => Call
+  readonly begin: (actor: string, call: Call) => void
+  /** Answers whether the actor gave way inside the call and was not held since, so is to be held at its answer. */
+  readonly end: (actor: string, call: Call) => boolean
+  /** Whether anything else of the process can have run since the actor was last seen. */
+  readonly gaveWay: (actor: string) => boolean
+  /** Holds the actor before `call`, or at its answer, until the search lets it go on, by `go`. Answers how to give the hold up. */
+  readonly hold: (actor: string, at: "yield" | "answer", call: Call, go: () => void) => () => void
+  /** Ends the search by a fault of the world, and answers it. */
+  readonly refuse: (why: string) => Error
+  /** Counts a call no actor made. */
+  readonly outside: () => void
   /**
    * Makes a call of something wrapped. `actor` is who makes it, found by the async context where it is not named: a library that runs
    * several actors in one context has to name it.
@@ -103,8 +145,24 @@ const waitsOn = (a: Actor): ReadonlyArray<string | null> => {
 }
 const isOver = (a: Actor) => a.ended !== undefined && a.held.length === 0 && a.flying.size === 0
 
-export const openStage = (): OrderStage => {
-  const stage = {}
+/**
+ * The synchronous stretch under way, for the whole process: a microtask ends it, asked for the first time the stretch is read, so
+ * before anything the actor read does next can let other code run.
+ */
+let stretch = 0
+let watched = false
+const stretchNow = () => {
+  if (!watched) {
+    watched = true
+    queueMicrotask(() => {
+      watched = false
+      stretch++
+    })
+  }
+  return stretch
+}
+
+export const openStage = (library?: Library): OrderStage => {
   const cast = new Map<string, Actor>()
   let open = false
   let fault: Error | undefined
@@ -120,47 +178,118 @@ export const openStage = (): OrderStage => {
   const promised = new Set<string>()
   const atOnce = new Set<string>()
 
+  const actorOf = (name: string): Actor => {
+    const a = cast.get(name)
+    if (a === undefined) throw new Error(`no actor is named ${name}`)
+    return a
+  }
+  const said = (a: Actor, label: string) => current?.calls.push(current.actor === a.name ? label : `${a.name}: ${label}`)
+  const refuse: OrderStage["refuse"] = (why) => {
+    fault = new Error(why)
+    moved()
+    return fault
+  }
+  const mineNow = () => {
+    const who = running.getStore()
+    return who?.stage === stage ? who : undefined
+  }
+
+  /** Lets an actor go only by its own async context, which a library that resumes it from here would lose. */
+  const hold = (a: Actor, at: "yield" | "answer", made: Call, go: () => void) => {
+    const held: Held = {
+      at,
+      call: made,
+      from: at === "answer" ? made.label : a.last,
+      go: () => {
+        a.seen = stretchNow()
+        a.waited.clear()
+        running.run({ stage, actor: a.name, within: made.within }, go)
+      },
+    }
+    promised.add(made.label)
+    a.held.push(held)
+    a.held.sort((x, y) => (x.call?.n ?? 0) - (y.call?.n ?? 0))
+    moved()
+    return held
+  }
+  const begin: OrderStage["begin"] = (actor, made) => {
+    const a = actorOf(actor)
+    a.seen = stretchNow()
+    a.flying.add(made)
+    said(a, made.label)
+    moved()
+  }
+  const end: OrderStage["end"] = (actor, made) => {
+    const a = actorOf(actor)
+    a.flying.delete(made)
+    a.last = made.label
+    const waited = a.waited.delete(made) || a.seen !== stretchNow()
+    if (!waited) atOnce.add(made.label)
+    moved()
+    return waited
+  }
+  /** Sees the actor at a call made already, so a yield before it is past: what follows in this stretch is of its step. */
+  const seenMaking = (a: Actor) => {
+    if (a.seen !== stretchNow()) for (const c of a.flying) a.waited.add(c)
+    a.seen = stretchNow()
+  }
+
   const call: OrderStage["call"] = (label, make, actor) => {
-    const here = running.getStore()
-    const mine = here?.stage === stage ? here : undefined
+    const known = open ? library?.caller(stage, label) : undefined
+    const mine = known ?? mineNow()
     const a = open ? cast.get(actor ?? mine?.actor ?? "") : undefined
     if (a === undefined) {
+      const answer = make()
+      const program = library?.program(stage, label, answer)
+      if (program !== undefined) return program
       if (open) outside++
-      return make()
+      return answer
     }
     const made: Call = { n: ++a.calls, label, within: mine?.actor === a.name ? mine.within : undefined }
-    current?.calls.push(current.actor === a.name ? label : `${a.name}: ${label}`)
-    const answer = running.run({ stage, actor: a.name, within: made }, make)
+    const at = current?.calls.length ?? 0
+    said(a, label)
+    let answer: unknown
+    try {
+      answer = running.run({ stage, actor: a.name, within: made }, make)
+    } catch (error) {
+      seenMaking(a)
+      throw error
+    }
+    const program = library?.program(stage, label, answer)
+    if (program !== undefined) {
+      // Nothing is called yet: each run of the program will be.
+      current?.calls.splice(at, 1)
+      if (a.calls === made.n) a.calls--
+      return program
+    }
+    seenMaking(a)
     if (!isPromise(answer)) {
       if (!isThenable(answer)) {
         atOnce.add(label)
         return answer
       }
-      fault = new Error(
+      throw refuse(
         `${label} answers a thenable that is no promise, as a query builder does, and the search cannot hold it: wrap a function that awaits it and answers its result`,
       )
-      moved()
-      throw fault
     }
     promised.add(label)
     a.flying.add(made)
     // A call under way is something shown. One that answered at once is not: an actor that polls with it would never be taken to wait.
     moved()
     // Never let go once the order is done with: an order given up leaves its actors where they are.
-    const hold = () =>
+    const answered = () =>
       new Promise<void>((go) => {
         a.flying.delete(made)
-        a.held.push({ call: made, go })
-        a.held.sort((x, y) => (x.call?.n ?? 0) - (y.call?.n ?? 0))
-        moved()
+        a.last = label
+        hold(a, "answer", made, go)
       })
     return answer.then(
       async (value) => {
-        await hold()
+        await answered()
         return value
       },
       async (error: unknown) => {
-        await hold()
+        await answered()
         throw error
       },
     )
@@ -168,19 +297,23 @@ export const openStage = (): OrderStage => {
 
   const play: OrderStage["play"] = async (actors, { patience, until, choose }) => {
     for (const [name, run] of Object.entries(actors)) {
-      const a: Actor = { name, calls: 0, held: [], flying: new Set(), ended: undefined }
-      const end = (ended: Ended) => {
+      const a: Actor = { name, calls: 0, last: null, seen: -1, waited: new Set(), held: [], flying: new Set(), ended: undefined }
+      const over = (ended: Ended) => {
         a.ended = ended
         moved()
       }
       const start = async () => run()
       a.held.push({
+        at: "start",
         call: undefined,
-        go: () =>
+        from: null,
+        go: () => {
+          a.seen = stretchNow()
           void running.run({ stage, actor: name, within: undefined }, start).then(
-            (value) => end({ ok: true, value }),
-            (error: unknown) => end({ ok: false, error }),
-          ),
+            (value) => over({ ok: true, value }),
+            (error: unknown) => over({ ok: false, error }),
+          )
+        },
       })
       cast.set(name, a)
     }
@@ -247,25 +380,46 @@ export const openStage = (): OrderStage => {
       const restless = all.filter((a) => !atRest(a))
       for (const a of restless) waited.set(a.name, new Set([...(waited.get(a.name) ?? []), ...waitsOn(a)]))
       const waiting = restless.map((a) => a.name)
-      if (able.length > 1 && able.some((a) => a.held.some((h) => h.call !== undefined))) between = true
+      if (able.length > 1 && able.some((a) => a.held.some((h) => h.at !== "start"))) between = true
 
       const before = able.find((a) => a.name === last)
       const steps = (before === undefined ? able : [before, ...able.filter((a) => a !== before)]).flatMap((a) =>
         a.held.map((held, i) => ({ a, held, forced: i > 0 || (before !== undefined && a !== before) })),
       )
-      const at = choose(
-        steps.map(({ a, held, forced }) => ({ actor: a.name, from: held.call?.label ?? null, n: held.call?.n ?? 0, forced })),
-      )
+      const at = choose(steps.map(({ a, held, forced }) => ({ actor: a.name, at: held.at, from: held.from, n: held.call?.n ?? 0, forced })))
       const step = at === null ? undefined : steps[at]
       if (step === undefined) return played("stopped")
       const { a, held, forced } = step
       a.held = a.held.filter((h) => h !== held)
       current = { actor: a.name, calls: [] }
       const others = able.filter((x) => x !== a).map((x) => x.name)
-      trace.push({ actor: a.name, from: held.call?.label ?? null, calls: current.calls, forced, others, waiting })
+      trace.push({ actor: a.name, at: held.at, from: held.from, calls: current.calls, forced, others, waiting })
       last = a.name
       held.go()
     }
   }
-  return { call, play }
+  const stage: OrderStage = {
+    library,
+    here: () => (open ? mineNow()?.actor : undefined),
+    runs: () => open,
+    number: (actor, label, within) => ({ n: ++actorOf(actor).calls, label, within }),
+    begin,
+    end,
+    gaveWay: (actor) => actorOf(actor).seen !== stretchNow(),
+    hold: (actor, at, made, go) => {
+      const a = actorOf(actor)
+      const held = hold(a, at, made, go)
+      return () => {
+        a.held = a.held.filter((h) => h !== held)
+        moved()
+      }
+    },
+    refuse,
+    outside: () => {
+      if (open) outside++
+    },
+    call,
+    play,
+  }
+  return stage
 }
