@@ -29,7 +29,8 @@ has no such page, the installed release is too old to have the search: report th
 1. **Find the actors.** Name the state the sentence speaks of, and search the code for every place that writes it. Each
    writer that can be under way while another is, is an actor. Two calls of one function are two actors.
 2. **Run the real functions**, never a copy. Wrap by `through` what the actors share, the store or the client they call,
-   and never the code under test: what happens inside a wrapped call is one step.
+   and everything else they wait at, even where one actor alone uses it. Never wrap the code under test: what happens
+   inside a wrapped call is one step.
 3. **Turn the sentence round into the invariant.** It reads the state at the end, or how each actor ended, and returns the
    violation in words with the values it saw, or null. It is asked only once every actor is over: where the sentence
    forbids something that can come and go, have the stand-in note it when it happens.
@@ -46,20 +47,24 @@ functions first, and borrow from them.
 - **What the world must settle by hand**: a job somebody has to finish, an answer somebody has to give. With nobody to
   give it, an actor waits for ever, or ends before the part you want to check.
 - **The single calls that are many writes**: a recursive removal or copy, a file overwritten in place. `exploreKills` cuts
-  between the writes of those of `node:fs`. What a command, a database or a wrapped call does inside stays whole.
+  between the writes of those of `node:fs`. A command it runs is one write, never cut inside. In the searches of orders,
+  a wrapped call is one step.
 
 ## The rule: a stand-in waits where production waits
 
-**Every wrapped call that production waits at answers with a promise in the world.** A stand-in that answers at once takes
-away the place where another actor could step in. The bug is still in the code, and the verdict can still be `explored`.
-Nothing in the report warns of it, and test helpers often answer at once. So check the rule in every world, before you
-believe a clean search:
+**Every call that production waits at is wrapped, and answers with a promise in the world.** A stand-in that answers at once
+takes away the place where another actor could step in, and so does a wait that is not wrapped. The bug is still in the
+code, and the verdict can still be `explored`. Nothing in the report warns of it, and test helpers often answer at once. So
+check the rule in every world, before you believe a clean search:
 
-1. List the calls you wrapped. For each, read what production does there: a request, a query, a file read by a promise or a
-   lock is a wait.
+1. List the waits from the code under test, not from what you wrapped. Go through every `await` and `yield*` each actor
+   reaches, and read what production does there: a request, a query, a file read by a promise, a timer or a lock is a
+   wait. Wrap each one, shared or not. One you cannot hand a stand-in for, a bare `fetch` say, goes in your report: the
+   orders around it may be untried.
 2. Have the invariant return any words, `"look"` say, for one search: it stops at its first order and prints the steps.
 3. Each call of your list that waits and that an actor makes has a step that `goes on from` it. If it only stands among
    the `calls` of a step, it answered at once: make the stand-in `async`, or `Effect.promise(async () => …)`, and look again.
+   If it is nowhere in the steps, it is not wrapped, or the actor did not reach it.
 
 Here is the rule broken. The sentence is "an order is never both shipped and refunded":
 
@@ -331,6 +336,9 @@ NotExplored: broken, the program killed before its write 2, writeFile last: invo
 - **The recovery is what really runs after a restart**: a repair where the project has one, else the program's next
   ordinary call, as here. Do not write one for the test.
 - **The program is synchronous.** One that writes by promises is refused: report that its kills were not searched.
+- **A database's writes are not seen**, `node:sqlite` among them: no kill comes before, between or after them, and with a
+  file written beside them the verdict can still be `explored`. Where the sentence rests on such writes, this search does
+  not check it. Report that.
 - **The recovery reads its state again from disk.** Memory outlives a kill in this search, and would not in production.
 
 ## Reading the verdict
@@ -367,7 +375,7 @@ After `explored`, write the word itself, never "proved" or "no race". Then:
   a slow call go untried;
 - for kills, that you compared the writes seen with the program. The report lists the first 20, and `verdict.tried.writes`
   holds them all;
-- that each stand-in waits where production does, and how you saw it;
+- that each wait of the code is wrapped and waits in the world too, and how you saw it;
 - whether you saw the world `broken`, and on what;
 - what the world leaves out: actors, calls not wrapped, what a wrapped call does inside;
 - that the search is experimental.

@@ -97,7 +97,7 @@ write, and asks each time whether an invariant holds.
 **Your change owes a world** when it adds or alters:
 
 - a write to state another actor also writes: another request, worker, fiber or process, or a second call of the same function;
-- a sequence of writes a kill could cut, where what is left in between has to be put right by what runs next.
+- a sequence of writes a kill could cut, whether or not anything repairs what it leaves.
 
 | What could break it | Search |
 | --- | --- |
