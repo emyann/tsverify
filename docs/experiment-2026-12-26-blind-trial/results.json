@@ -3726,8 +3726,8 @@
               "patience": 200
             },
             "budgets": [
-              64,
               256,
+              64,
               16,
               4
             ]
@@ -3783,8 +3783,8 @@
               "patience": 200
             },
             "budgets": [
-              64,
               256,
+              64,
               16,
               4
             ]
@@ -3840,8 +3840,8 @@
               "patience": 200
             },
             "budgets": [
-              64,
               256,
+              64,
               16,
               4
             ]
@@ -3913,7 +3913,7 @@
           "switches": 1,
           "budget": null
         },
-        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. This world reaches it by a run already held that moves into the state, with 1 forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
         "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
       },
       "fix": {
@@ -3975,7 +3975,7 @@
           "switches": 0,
           "budget": null
         },
-        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. This world reaches it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
         "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
       },
       "fix": {
@@ -4037,7 +4037,7 @@
           "switches": 0,
           "budget": null
         },
-        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. The worlds reach it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
+        "reading": "framesOfChanges (apps/api/src/watch/watch.ts) types a frame by the store's change and reads what the watcher was sent only for DELETED, so a run that comes into the watched state leaves as MODIFIED. This world reaches it by a run already held that moves into the state, with no forced switch; the fix's pull request tells it by a new run replayed before the pass judged it. Same function and same fix (ADDED for a MODIFIED of an object the watcher was not sent, on a watch opened from its state); the way in differs, and a stricter reader could count it as a neighbouring finding.",
         "reader": "a sub-agent of the operator's session, from the report and the fix's diff; checked by the operator, who also wrote the sentences"
       },
       "fix": {
@@ -4570,6 +4570,11 @@
       "what": "tsverify's own docs, installed with the package, name Nemia (docs/kills.md) and tell three bugs of 'a real Effect project' (docs/lifecycle-effect.md). Every session read the second page.",
       "why": "The protocol's first rule leaves out bugs the docs tell of; none of the five chosen is among them, as far as the operator could tell.",
       "touched": "what a session knew beside the sentence"
+    },
+    {
+      "what": "The adaptation of proposal 1's world to the fix (fix.patch) renames a method the world wraps and calls (write to move) and also rewrites the arguments of one call, in the world's setup that approves a proposal; the protocol allows an adaptation of names and imports alone.",
+      "why": "The fix replaced the door's write(proposal) by move(proposal, event, status, holder), so the call cannot be renamed without its arguments. What the world asserts is unchanged, and the unadapted run is kept as fix.unadapted.txt: two of its searches fail at their setup and two pass without reaching the decline.",
+      "touched": "proposal 1's fix side, which is read as clean on the adapted world"
     }
   ]
 }
