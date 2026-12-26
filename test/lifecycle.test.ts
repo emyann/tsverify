@@ -262,14 +262,16 @@ describe("a search of the orders of actors' steps", () => {
     const { answer, printed } = await quietly(() =>
       exploreOrders(
         ({ through }) => {
-          const s = through("s", { quick: async () => {}, slow: () => pause(100) })
+          const s = through("s", { quick: async () => {}, slow: () => pause(60) })
+          // Never due together with the slow call, whichever starts first, or the world would not repeat; and each well inside the ten
+          // times `patience` after which an actor alone is stuck.
           const unseen = async () => {
-            await pause(100)
+            await pause(120)
             await s.quick()
           }
           return { actors: { late: () => s.slow(), unseen, prompt: () => s.quick() }, invariant: () => null }
         },
-        { switches: 0, patience: 10 },
+        { switches: 0, patience: 20 },
       ),
     )
     assert.deepEqual(answer.tried.waited["late"]?.on, ["s.slow"])

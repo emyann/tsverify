@@ -3,7 +3,7 @@
 // steps it could have taken instead; each opens a branch, kept under the
 // switches it needs, and one past the limit is dropped there, never run. So no
 // order runs twice, and a finding's switches are the fewest that reach it.
-import { type Choice, now, openStage, type Played } from "./stage.ts"
+import { type Choice, type Library, now, openStage, type OrderStage, type Played } from "./stage.ts"
 import { throughOf } from "./through.ts"
 import {
   type Ended,
@@ -11,8 +11,10 @@ import {
   type Limits,
   MOST_STEPS,
   NotExplored,
+  placeText,
   report,
   type Setup,
+  type Stage,
   type Tried,
   type Verdict,
   type World,
@@ -42,7 +44,7 @@ interface Branch {
   readonly take: number
 }
 
-const choiceText = (c: Choice) => (c.from === null ? `${c.actor} starts` : `${c.actor} goes on from ${c.from} (its call ${c.n})`)
+const choiceText = (c: Choice) => `${c.actor} ${placeText(c)}${c.at === "start" ? "" : ` (its call ${c.n})`}`
 
 /** Runs a part of the world, and names it where it throws. */
 const asked = async <A>(part: string, order: number, run: () => A | Promise<A>): Promise<A> => {
@@ -53,7 +55,13 @@ const asked = async <A>(part: string, order: number, run: () => A | Promise<A>):
   }
 }
 
-const search = async (setup: Setup, given: Limits): Promise<Verdict> => {
+/** The search itself, and its verdict whatever it is. `stageOf` makes what the setup is handed; `library` is one whose programs are driven too. */
+export const search = async <S extends Stage>(
+  setup: (stage: S) => World | Promise<World>,
+  given: Limits,
+  stageOf: (stage: OrderStage) => S,
+  library?: Library,
+): Promise<Verdict> => {
   const limits = limitsOf(given)
   const began = now()
   const until = began + limits.ms
@@ -98,9 +106,9 @@ const search = async (setup: Setup, given: Limits): Promise<Verdict> => {
 
   /** Runs one order of `switches` forced switches, and keeps the branches it opens. `left` is how many are known, this one among them. */
   const run = async (branch: Branch, switches: number, left: () => number): Promise<Verdict | undefined> => {
-    const stage = openStage()
+    const stage = openStage(library)
     const order = ran + 1
-    const world: World = await asked("the setup", order, () => setup({ through: throughOf(stage) }))
+    const world: World = await asked("the setup", order, () => setup(stageOf(stage)))
     const path: Path = { choices: [], taken: [] }
     let differs: { readonly expected: string; readonly got: string } | undefined
     let endless = false
@@ -192,8 +200,8 @@ const search = async (setup: Setup, given: Limits): Promise<Verdict> => {
 const whyEmpty = (actors: ReadonlyArray<string>, promised: ReadonlySet<string>, atOnce: ReadonlySet<string>, outside: number) => {
   if (actors.length < 2) return `the world has ${actors.length === 0 ? "no actor" : "one actor"}`
   if (promised.size > 0)
-    return `each call that answers with a promise (${[...promised].join(", ")}) was made when no other actor was left to go`
-  if (atOnce.size > 0) return `every wrapped call answered at once, with no promise: ${[...atOnce].join(", ")}`
+    return `an actor gave way only when no other was left to go, at each of the calls that waited (${[...promised].join(", ")})`
+  if (atOnce.size > 0) return `every wrapped call answered at once, with nothing to wait for: ${[...atOnce].join(", ")}`
   return outside > 0
     ? `the calls of what \`through\` wraps (${outside}) were made in no actor's own async context`
     : "no actor called anything `through` wraps"
@@ -205,7 +213,7 @@ const whyEmpty = (actors: ReadonlyArray<string>, promised: ReadonlySet<string>, 
  * any other verdict, and with a plain `Error` where the world itself threw.
  */
 export const exploreOrders = async (setup: Setup, limits: Limits = {}): Promise<Explored> => {
-  const verdict = await search(setup, limits)
+  const verdict = await search(setup, limits, (stage) => ({ through: throughOf(stage) }))
   if (verdict.status !== "explored") throw new NotExplored(verdict)
   console.log(report(verdict))
   return verdict

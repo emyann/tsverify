@@ -44,6 +44,11 @@
       "types": "./dist/src/lifecycle/index.d.ts",
       "default": "./dist/src/lifecycle/index.js"
     },
+    "./lifecycle/effect": {
+      "tsverify-source": "./src/adapters/effect/lifecycle/index.ts",
+      "types": "./dist/src/adapters/effect/lifecycle/index.d.ts",
+      "default": "./dist/src/adapters/effect/lifecycle/index.js"
+    },
     "./mutants": {
       "tsverify-source": "./src/mutants.ts",
       "types": "./dist/src/mutants.d.ts",

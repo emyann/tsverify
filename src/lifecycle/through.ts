@@ -14,7 +14,11 @@ const isClass = (f: object) => Object.getOwnPropertyDescriptor(f, "prototype")?.
 export const throughOf = (stage: OrderStage): Stage["through"] => {
   /** `value` wrapped, `self` the object it was read from. */
   const wrap = (label: string, value: unknown, self?: object): unknown => {
-    if (typeof value === "function") return isClass(value) ? value : proxied(label, value, self)
+    if (typeof value === "function" && isClass(value)) return value
+    const program = stage.library?.program(stage, label, value)
+    if (program !== undefined) return program
+    if (typeof value === "function") return proxied(label, value, self)
+    if (typeof value === "object" && value !== null && stage.library?.whole(value) === true) return value
     return typeof value === "object" && value !== null && !Array.isArray(value) && !isPromise(value) ? proxied(label, value) : value
   }
 
