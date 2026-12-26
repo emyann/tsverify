@@ -122,7 +122,7 @@
       }
     },
     {
-      // The search of orders runs the project's code beside its tests: Node and itself, so neither the verifier nor a library is loaded there.
+      // The searches of orders and of kills run the project's code beside its tests: Node and itself, so neither the verifier nor a library is loaded there.
       "files": ["src/lifecycle/**"],
       "rules": {
         "no-restricted-imports": [

@@ -3,6 +3,7 @@
 // steps it could have taken instead; each opens a branch, kept under the
 // switches it needs, and one past the limit is dropped there, never run. So no
 // order runs twice, and a finding's switches are the fewest that reach it.
+import { asked, limitOf, thenClosed } from "./part.ts"
 import { type Choice, type Library, now, openStage, type OrderStage, type Played } from "./stage.ts"
 import { throughOf } from "./through.ts"
 import {
@@ -22,13 +23,7 @@ import {
 
 const DEFAULTS: Required<Limits> = { switches: 1, orders: 10_000, ms: 60_000, patience: 200 }
 const limitsOf = (given: Limits): Required<Limits> => {
-  const of = (name: keyof Limits) => {
-    const limit = given[name] ?? DEFAULTS[name]
-    const least = name === "switches" ? 0 : 1
-    if (!(Number.isInteger(limit) || limit === Infinity) || limit < least)
-      throw new RangeError(`\`${name}\` is a whole number from ${least}, or Infinity: ${limit}`)
-    return limit
-  }
+  const of = (name: keyof Limits) => limitOf(name, given[name] ?? DEFAULTS[name], name === "switches" ? 0 : 1)
   return { switches: of("switches"), orders: of("orders"), ms: of("ms"), patience: of("patience") }
 }
 
@@ -45,15 +40,6 @@ interface Branch {
 }
 
 const choiceText = (c: Choice) => `${c.actor} ${placeText(c)}${c.at === "start" ? "" : ` (its call ${c.n})`}`
-
-/** Runs a part of the world, and names it where it throws. */
-const asked = async <A>(part: string, order: number, run: () => A | Promise<A>): Promise<A> => {
-  try {
-    return await run()
-  } catch (cause) {
-    throw new Error(`${part} threw, in order ${order}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause })
-  }
-}
 
 /** The search itself, and its verdict whatever it is. `stageOf` makes what the setup is handed; `library` is one whose programs are driven too. */
 export const search = async <S extends Stage>(
@@ -108,7 +94,7 @@ export const search = async <S extends Stage>(
   const run = async (branch: Branch, switches: number, left: () => number): Promise<Verdict | undefined> => {
     const stage = openStage(library)
     const order = ran + 1
-    const world: World = await asked("the setup", order, () => setup(stageOf(stage)))
+    const world: World = await asked("the setup", `in order ${order}`, () => setup(stageOf(stage)))
     const path: Path = { choices: [], taken: [] }
     let differs: { readonly expected: string; readonly got: string } | undefined
     let endless = false
@@ -144,16 +130,23 @@ export const search = async <S extends Stage>(
       count(p)
       const { trace } = p
       const by = p.end === "late" ? "ms" : endless ? "steps" : undefined
-      if (by !== undefined) return { status: "cut-short", by, switches, left: left(), trace, tried: tried() }
+      if (by !== undefined) return { search: "orders", status: "cut-short", by, switches, left: left(), trace, tried: tried() }
       // An order run again that ends before the step it was run for: that step never came.
       if (p.end !== "stopped" && path.taken.length <= branch.at)
         differs = {
           expected: branch.path.choices[path.taken.length] ?? "",
           got: p.end === "over" ? "every actor was over" : "no actor could go on",
         }
-      if (differs !== undefined) return { status: "unrepeatable", ...differs, trace, tried: tried() }
+      if (differs !== undefined) return { search: "orders", status: "unrepeatable", ...differs, trace, tried: tried() }
       if (p.end === "stuck")
-        return { status: "stuck", actors: [...p.unanswered.keys()], on: Object.fromEntries(p.unanswered), trace, tried: tried() }
+        return {
+          search: "orders",
+          status: "stuck",
+          actors: [...p.unanswered.keys()],
+          on: Object.fromEntries(p.unanswered),
+          trace,
+          tried: tried(),
+        }
 
       ran++
       orders[switches] = (orders[switches] ?? 0) + 1
@@ -162,23 +155,13 @@ export const search = async <S extends Stage>(
         if (e === undefined) throw new RangeError(`no actor is named ${JSON.stringify(name)}: the world has ${actors.join(", ")}`)
         return e
       }
-      const violation = await asked("the invariant", order, () => world.invariant(ended))
-      if (violation !== null && violation !== undefined) return { status: "broken", violation, switches, trace, tried: tried() }
+      const violation = await asked("the invariant", `in order ${order}`, () => world.invariant(ended))
+      if (violation !== null && violation !== undefined)
+        return { search: "orders", status: "broken", violation, switches, trace, tried: tried() }
       for (const { to, branch: next } of opened) (levels[to] ??= []).push(next)
       return undefined
     }
-    const close = () => asked("`close`", order, () => world.close?.())
-    let verdict: Verdict | undefined
-    try {
-      verdict = await judged()
-    } catch (error) {
-      // What was found first is what is told: a world already at fault may well not close.
-      await close().catch(() => {})
-      throw error
-    }
-    if (verdict === undefined) await close()
-    else await close().catch(() => {})
-    return verdict
+    return thenClosed(judged, () => asked("`close`", `in order ${order}`, () => world.close?.()))
   }
 
   for (let switches = 0; switches < levels.length; switches++) {
@@ -187,14 +170,14 @@ export const search = async <S extends Stage>(
     for (let i = 0; i < level.length; i++) {
       const left = () => level.length - i + levels.slice(switches + 1).reduce((n, l) => n + l.length, 0)
       const by = ran >= limits.orders ? "orders" : now() >= until ? "ms" : undefined
-      if (by !== undefined) return { status: "cut-short", by, switches, left: left(), trace: [], tried: tried() }
+      if (by !== undefined) return { search: "orders", status: "cut-short", by, switches, left: left(), trace: [], tried: tried() }
       const branch = level[i]
       const verdict = branch && (await run(branch, switches, left))
       if (verdict !== undefined) return verdict
     }
   }
-  if (between) return { status: "explored", tried: tried() }
-  return { status: "empty", why: whyEmpty(actors, promised, atOnce, outside), tried: tried() }
+  if (between) return { search: "orders", status: "explored", tried: tried() }
+  return { search: "orders", status: "empty", why: whyEmpty(actors, promised, atOnce, outside), tried: tried() }
 }
 
 const whyEmpty = (actors: ReadonlyArray<string>, promised: ReadonlySet<string>, atOnce: ReadonlySet<string>, outside: number) => {

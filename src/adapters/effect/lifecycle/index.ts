@@ -180,7 +180,8 @@ const exploredText = (v: Explored, swept: ReadonlyArray<Swept>) =>
     `  limits at each budget: ${limitsText(v.tried.limits)}`,
   ].join("\n")
 
-const STOPPED: Readonly<Record<NotExplored["verdict"]["status"], string>> = {
+type Found = Exclude<Verdict, Explored>
+const STOPPED: Readonly<Record<Found["status"], string>> = {
   broken: "broken",
   "cut-short": "cut short",
   empty: "no actor could step in",
@@ -190,13 +191,14 @@ const STOPPED: Readonly<Record<NotExplored["verdict"]["status"], string>> = {
 
 /** What `exploreEffects` rejects with on every verdict but `explored`: `verdict` is that of the search at `ops` operations. */
 export class NotSwept extends NotExplored {
+  declare readonly verdict: Found
   /** The budget the verdict came at. */
   readonly ops: number
   /** The searches before it, each run to its limits with nothing broken. */
   readonly before: ReadonlyArray<Swept>
   /** The budgets not tried. */
   readonly left: ReadonlyArray<number>
-  constructor(verdict: NotExplored["verdict"], ops: number, before: ReadonlyArray<Swept>, left: ReadonlyArray<number>) {
+  constructor(verdict: Found, ops: number, before: ReadonlyArray<Swept>, left: ReadonlyArray<number>) {
     const said =
       verdict.status === "empty"
         ? sweptText([...before, { ops, tried: verdict.tried, empty: verdict.why }])

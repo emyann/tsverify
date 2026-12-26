@@ -437,7 +437,9 @@ cached by it, asked again only when the spec changes. This is the roadmap's "Che
 > **26 December 2026.** This phase, and the one-paragraph answer above, gave every question across steps and actors to a
 > model checker. The order of actors' steps ("one writer at a time") is now searched on the real code, with no model beside
 > it, by `@emyann/tsverify/lifecycle` ([Orders of actors' steps](lifecycle.md)), after the experiment in
-> `experiment-2026-12-26-lifecycle/`. Liveness ("eventually resumed"), crashes and the TLA+ or Quint pilot remain as below.
+> `experiment-2026-12-26-lifecycle/`. So is a kill of one program before each of its file writes
+> ([Kills between two writes](kills.md)). Liveness ("eventually resumed"), the crashes of a whole system and the TLA+ or
+> Quint pilot remain as below.
 
 What happens across steps, actors and crashes ("every parked session is eventually resumed", "one writer at a time")
 is a model checker's question, not a contract's. The pilot, its properties and how to choose between TLA+ and Quint are
