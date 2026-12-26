@@ -5,10 +5,11 @@
 // declarations of `@emyann/tsverify` and `@emyann/tsverify/effect`, a loop's `invariant`
 // declared in a `.d.ts` (read by the statements and by the purity check), and
 // the lodash pack from under `node_modules`. A planted bug exits 1, with a
-// counterexample the installed code breaks on when it runs.
+// counterexample the installed code breaks on when it runs. A second project,
+// without `effect`, runs a world through `@emyann/tsverify/lifecycle`.
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { cpSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -56,6 +57,30 @@ import { overdraw } from "./examples/charge/overdraw.ts"
 const [balance, amount] = (JSON.parse(process.argv[2]!) as Array<string>).map((x) => BigInt(x.slice(0, -1))) as [bigint, bigint]
 console.log(JSON.stringify(holds(chargeSpec.ensures.neverNegative!)(balance, amount, overdraw(balance, amount))))
 `
+
+/** A world of two actors, in a project that has neither `effect` nor Node's types. */
+const WORLD = `import { exploreOrders, type Verdict } from "@emyann/tsverify/lifecycle"
+
+const verdict: Verdict = await exploreOrders(({ through }) => {
+  const names = new Set<string>()
+  const store = through("store", { add: async (name: string) => void names.add(name) })
+  return {
+    actors: { ada: () => store.add("ada"), bob: () => store.add("bob") },
+    invariant: (ended) => (ended("ada").ok && names.size === 2 ? null : "a name was lost"),
+  }
+})
+export const orders: ReadonlyArray<number> = verdict.tried.orders
+`
+const COMPILER = {
+  target: "es2023",
+  module: "nodenext",
+  moduleResolution: "nodenext",
+  strict: true,
+  allowImportingTsExtensions: true,
+  noEmit: true,
+  skipLibCheck: true,
+  types: [],
+}
 
 /**
  * The environment without a `NODE_OPTIONS` of this run's, so what runs in the project runs as it would there, and
@@ -118,16 +143,7 @@ before(() => {
   writeFileSync(
     path.join(project, "tsconfig.json"),
     JSON.stringify({
-      compilerOptions: {
-        target: "es2023",
-        module: "nodenext",
-        moduleResolution: "nodenext",
-        strict: true,
-        allowImportingTsExtensions: true,
-        noEmit: true,
-        skipLibCheck: true,
-        types: [],
-      },
+      compilerOptions: COMPILER,
       include: ["examples"],
     }),
   )
@@ -201,6 +217,20 @@ describe("tsverify, installed from its tarball", () => {
       labels.trusted.map((t) => [t.purity, t.laws.length]),
       [["unchecked", 4]],
     )
+  })
+
+  it("runs a world of actors in a project without `effect`, whose declarations name nothing of Node", () => {
+    const plain = path.join(dir, "plain")
+    mkdirSync(plain)
+    writeFileSync(path.join(plain, "package.json"), JSON.stringify({ name: "plain", private: true, type: "module" }))
+    // The declarations are checked too, not skipped.
+    const compilerOptions = { ...COMPILER, skipLibCheck: false }
+    writeFileSync(path.join(plain, "tsconfig.json"), JSON.stringify({ compilerOptions, include: ["world.ts"] }))
+    writeFileSync(path.join(plain, "world.ts"), WORLD)
+    sync("npm", ["install", "--prefer-offline", "--no-audit", "--no-fund", path.join(dir, TARBALL)], plain)
+    assert.ok(!existsSync(path.join(plain, "node_modules/effect")))
+    sync(process.execPath, [path.join(plain, "node_modules/typescript/bin/tsc"), "-p", "."], plain)
+    assert.match(sync(process.execPath, ["world.ts"], plain), /^explored/)
   })
 
   it("exits 1 on a planted bug, with a counterexample the installed code breaks on", async () => {

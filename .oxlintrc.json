@@ -39,7 +39,7 @@
       // Effect is an adapter's, never the core's: the verifier reads every other library through TypeScript's checker alone. And
       // fast-check is a run's, in its child process: the verifier's own never generates nor runs the code it reads.
       "files": ["src/**"],
-      "excludeFiles": ["src/adapters/effect/**", "src/run/**"],
+      "excludeFiles": ["src/adapters/effect/**", "src/run/**", "src/lifecycle/**"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -52,6 +52,10 @@
               {
                 "group": ["fast-check", "fast-check/**"],
                 "message": "Only src/run imports fast-check: the verifier's process never generates nor runs code"
+              },
+              {
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
               }
             ]
           }
@@ -69,6 +73,10 @@
               {
                 "group": ["fast-check", "fast-check/**"],
                 "message": "Only src/run imports fast-check: the verifier's process never generates nor runs code"
+              },
+              {
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
               }
             ]
           }
@@ -86,6 +94,27 @@
               {
                 "group": ["effect", "effect/**"],
                 "message": "Only src/adapters/effect imports effect: read what you need of it there, and hand the core what the adapter makes"
+              },
+              {
+                "group": ["**/lifecycle/**", "@emyann/tsverify/lifecycle"],
+                "message": "The verifier never imports src/lifecycle: it runs the project's code, which the verifier's process never does"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The search of orders runs the project's code beside its tests: Node and itself, so neither the verifier nor a library is loaded there.
+      "files": ["src/lifecycle/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*", "!./*", "!node:*", "!node:*/**"],
+                "message": "src/lifecycle imports only Node and itself: it needs nothing of Effect, fast-check or the verifier"
               }
             ]
           }

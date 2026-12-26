@@ -69,6 +69,7 @@ A counterexample's `where names.get gave ""` is the part of w the model chose.
 | `src/concrete.ts` | model to JS values (replay), and JS values to constraints (the translator check) |
 | `src/verify.ts` | the queries: laws, vacuity, reachability, the cross-check of every proof, the loop invariants it guesses, and a first ask of each law with a loop's writes unknown, where a loop is read key by key; each contract in a Z3 context of its own, deleted after, so its verdicts are the same on every run, but where a query runs into the 5-minute clock |
 | `src/run/` | running first: the run's plan and the child it is handed to (`runs.ts`), the shapes of the inputs read from the checker (`shape.ts`), fast-check's generators of them (`arbitrary.ts`), and the child that loads the code and runs it (`child.ts`) |
+| `src/lifecycle/` | the entry `@emyann/tsverify/lifecycle` ([Orders of actors' steps](lifecycle.md)), which runs a project's code in its own tests and which the verifier never loads: the search of orders (`orders.ts`), one order driven to its end (`stage.ts`), a service wrapped so its calls are seen (`through.ts`), and the verdicts and their words (`verdict.ts`) |
 | `src/cache.ts` | the verdicts kept between runs (`--cache`), keyed by the text of every file of a contract's program |
 | `src/computation.ts` | outcomes, traces, operations, and the lowering of a computation's body step by step |
 | `src/adapter.ts`, `src/adapters/` | the adapter interface and the three adapters |

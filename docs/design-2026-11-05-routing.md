@@ -1,6 +1,7 @@
 # tsverify: each question to the engine suited to it
 
-**Date:** 5 November 2026. **Status:** Phases 0 and 1 built and measured; Phase 3(a) built and measured (below); the rest proposed. A plan in six phases: time each question, cap the
+**Date:** 5 November 2026. **Status:** Phases 0 and 1 built and measured; Phase 3(a) built and measured (below); the rest proposed. Of Phase 5, the
+order of actors' steps is since 26 December 2026 searched on the real code (`lifecycle.md`). A plan in six phases: time each question, cap the
 slowest one, move to effect 4.1.2, find examples by running the code, ask the spec's own questions of the spec alone,
 and check actors over time with TLA+ beside tsverify. Every number below is measured unless it is marked as a
 prediction.
@@ -432,6 +433,11 @@ cached by it, asked again only when the spec changes. This is the roadmap's "Che
   the spec. The two axes of verification, proving and checking, and the spec's own.
 
 ## Phase 5: actors over a lifetime, TLA+ beside tsverify
+
+> **26 December 2026.** This phase, and the one-paragraph answer above, gave every question across steps and actors to a
+> model checker. The order of actors' steps ("one writer at a time") is now searched on the real code, with no model beside
+> it, by `@emyann/tsverify/lifecycle` ([Orders of actors' steps](lifecycle.md)), after the experiment in
+> `experiment-2026-12-26-lifecycle/`. Liveness ("eventually resumed"), crashes and the TLA+ or Quint pilot remain as below.
 
 What happens across steps, actors and crashes ("every parked session is eventually resumed", "one writer at a time")
 is a model checker's question, not a contract's. The pilot, its properties and how to choose between TLA+ and Quint are

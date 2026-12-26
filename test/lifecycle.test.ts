@@ -256,6 +256,20 @@ describe("a search of the orders of actors' steps", () => {
     assert.deepEqual(held.answer.tried.waited, {})
   })
 
+  it("names an actor whose call was only slow, since the search still ends explored", async () => {
+    const { answer, printed } = await quietly(() =>
+      exploreOrders(
+        ({ through }) => {
+          const s = through("s", { quick: async () => {}, slow: () => new Promise<void>((done) => setTimeout(done, 100)) })
+          return { actors: { late: () => s.slow(), prompt: () => s.quick() }, invariant: () => null }
+        },
+        { patience: 10 },
+      ),
+    )
+    assert.deepEqual(Object.keys(answer.tried.waited), ["late"])
+    assert.match(printed, /taken to wait: late in \d+ orders?/)
+  })
+
   it("says who is stuck and on which call, where two locks are taken in opposite orders", async () => {
     const v = await refused(
       "stuck",
