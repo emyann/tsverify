@@ -1,0 +1,12 @@
+
+/** The helpers above, with a fresh store root for each schedule in place of the per-test hook. */
+export const W = {
+  fresh: () => {
+    vi.useRealTimers();
+    ROOT = scratch('wf-pilot-');
+    ENV.WF_ROOT = ROOT;
+    fs.mkdirSync(path.join(ROOT, 'runs'), { recursive: true });
+    return ROOT;
+  },
+  stage, engine, mill, pass, swept, answered, rows, worked, later, dutyOf, statusOf, programOf, SETUP, GONE, WARM, PERSON,
+};
