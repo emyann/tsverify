@@ -45,10 +45,10 @@ In rough order:
 
 The orders of actors' steps are now searched on the real code, by an entry of their own, `@emyann/tsverify/lifecycle`
 ([Orders of actors' steps](lifecycle.md)): "one writer at a time", asked of every order its limits allow. It is
-experimental, and a clean search is no proof. What comes next for it:
+experimental, and a clean search is no proof. Effect programs have an entry of their own beside it
+([Orders of Effect programs](lifecycle-effect.md)), which sweeps the yield nobody writes. What comes next for both:
 
 - A world written blind, by someone who does not know the bug, shown to find one: until then the entry stays experimental.
-- An adapter for Effect programs, whose service calls are where another actor steps in.
 - A search that kills: bugs planted in the code, and which of them a world's invariant catches.
 - A slow call told from a wait, which `patience` only guesses today.
 - The part of the skill that says when to write a world, and how.

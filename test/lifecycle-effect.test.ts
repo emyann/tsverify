@@ -291,7 +291,7 @@ describe("a sweep of the orders of Effect programs", () => {
       Effect.andThen(
         s.slow,
         Effect.promise(async () => {
-          await null
+          await Promise.resolve()
           return s.later()
         }),
       ),
