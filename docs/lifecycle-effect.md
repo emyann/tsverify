@@ -166,8 +166,9 @@ the program runs.
   production.
 - **At a call's answer** (`goes on from runs.read`), where the fiber gave way inside the call: it waited on a promise, a
   `Deferred` or a clock, or the automatic yield fell there.
-- **At a yield** (`goes on from a yield after runs.read`), where it gave way after that call and before the next one: at the
-  automatic yield, an explicit `Effect.yieldNow`, or a wait on something not wrapped.
+- **At a yield** (`goes on from a yield after runs.read`), where it gave way after that call and before the next one that is
+  an Effect: at the automatic yield, an explicit `Effect.yieldNow`, or a wait on something not wrapped. A method that returns
+  a promise or a plain value [cannot be held there](#what-a-sweep-misses).
 
 In the data of a trace, a step's `at` says which: `start`, `answer` or `yield`.
 
@@ -185,7 +186,7 @@ search with an error that names both: its verdict would claim budgets that never
 
 ```ts
 const program = Effect.updateService(sweep, Runs, (runs) => through("runs", runs))
-const actor = () => Effect.runPromise(budgeted(program).pipe(Effect.provide(live)))
+const actor = () => Effect.runPromise(budgeted(program.pipe(Effect.provide(live))))
 ```
 
 A layer that took the service before it was wrapped keeps the real one, and its calls are not seen.
@@ -219,8 +220,12 @@ at a smaller budget alone, it needs the automatic yield to fall in one place: ra
   budgets of 512 and 128 found nothing where 256 and 64 found it. The counts include this entry's own operations, so a window can move from one budget to another
   between releases. More budgets miss less.
 - **State read outside a wrapped service is not seen**, a `Ref` the actors share say. Put it behind a service, and wrap that.
-- **A method that does its work before it returns its Effect** has done it by the time the call is seen. Do the work inside,
-  by `Effect.sync` or `Effect.suspend`, as Effect asks anyway.
+- **A yield just before a call that is no Effect is not a place to step in.** A method that returns a promise or a plain value
+  runs as soon as it is called, so nobody can be held before it: only a promise's answer is a place. A check, then a write by
+  `Effect.promise(() => db.write(row))`, can so end `explored` with `db` wrapped, though another fiber can step in between the
+  two. Put `db` behind a service whose methods return Effects, and wrap that service.
+- **A method that does its work before it returns its Effect** is the same: the work is done by the time the call is seen. Do
+  it inside, by `Effect.sync` or `Effect.suspend`, as Effect asks anyway.
 - **An actor that runs several fibers at once** is taken to be at rest when one is held and no call is under way. Another of
   its fibers that is between two calls then runs on beside the next actor's step.
 - **At a small budget, read a finding against the code.** A yield inside a wrapped call is held at that call's answer. If the
@@ -246,11 +251,11 @@ One forced switch was enough for every bug. Two fixes do not come out clean, and
 
 - On the first, the bug that was reviewed is gone. Below 512 operations the sweep finds another race, already known and
   reported on that project's main branch: the retry reads the run, its fiber gives way, the sweep marks the run, and the retry
-  is written without taking the mark back. At 16 and 4 it reports a second order, in which the sweep marks the run again after
+  is written without taking the mark back. At 64, 16 and 4 it reports a second order, in which the sweep marks the run again after
   the retry took the mark back. That one was read in a trace and not checked against the project's code.
 - On the third, one forced switch finds a retry judged before the landing and written after it, which is real too.
 
-The heaviest run took 38 seconds and held 0.8 GB.
+The heaviest run took 35 seconds and held 0.8 GB.
 
 How it was run, and every figure, is in the repository
 ([step 3 of the experiment](https://github.com/emyann/tsverify/blob/main/docs/experiment-2026-12-26-lifecycle/step3/README.md)).

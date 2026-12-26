@@ -88,6 +88,13 @@ const held = ({ stage, actor }: Here, at: "yield" | "answer", call: Call) =>
     return Effect.sync(giveUp)
   })
 
+/**
+ * Whether Effect makes the fiber give way before the operation this one answers. Asked for, since a yield there would fall after the
+ * call is begun and before anything of it has run, where nobody would be held.
+ */
+const givesWayNext = (fiber: Fiber.Fiber<unknown, unknown>) =>
+  !fiber.getRef(Scheduler.PreventSchedulerYield) && fiber.currentOpCount + 1 >= fiber.getRef(Scheduler.MaxOpsBeforeYield)
+
 /** `program`, each run of which is a call `label`. */
 const seen = <A, E, R>(stage: OrderStage, label: string, program: Effect.Effect<A, E, R>): Effect.Effect<A, E, R> =>
   Effect.withFiber((fiber) => {
@@ -100,12 +107,15 @@ const seen = <A, E, R>(stage: OrderStage, label: string, program: Effect.Effect<
     const call = stage.number(actor, label, here.within)
     let begun = false
     let waited = false
-    const begin = Effect.suspend(() => {
+    const begin = () => {
       begun = true
       stage.begin(actor, call)
       return program
-    })
-    return Effect.suspend(() => (stage.gaveWay(actor) ? Effect.andThen(held(here, "yield", call), begin) : begin)).pipe(
+    }
+    // Asked and begun in one operation: between two of them the fiber could give way unseen.
+    return Effect.withFiber((now) =>
+      stage.gaveWay(actor) || givesWayNext(now) ? Effect.andThen(held(here, "yield", call), Effect.suspend(begin)) : begin(),
+    ).pipe(
       Effect.provideService(Here, { stage, actor, within: call }),
       // On an interruption too, and before anything more of the actor's runs.
       Effect.onExit(() =>

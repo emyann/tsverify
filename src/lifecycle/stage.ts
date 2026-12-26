@@ -234,7 +234,13 @@ export const openStage = (library?: Library): OrderStage => {
     const made: Call = { n: ++a.calls, label, within: mine?.actor === a.name ? mine.within : undefined }
     const at = current?.calls.length ?? 0
     said(a, label)
-    const answer = running.run({ stage, actor: a.name, within: made }, make)
+    let answer: unknown
+    try {
+      answer = running.run({ stage, actor: a.name, within: made }, make)
+    } catch (error) {
+      a.seen = stretchNow()
+      throw error
+    }
     const program = library?.program(stage, label, answer)
     if (program !== undefined) {
       // Nothing is called yet: each run of the program will be.
@@ -242,6 +248,8 @@ export const openStage = (library?: Library): OrderStage => {
       if (a.calls === made.n) a.calls--
       return program
     }
+    // Made already, so a yield before it is past: what follows in this stretch is of its step.
+    a.seen = stretchNow()
     if (!isPromise(answer)) {
       if (!isThenable(answer)) {
         atOnce.add(label)

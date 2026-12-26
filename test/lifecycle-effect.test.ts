@@ -208,6 +208,82 @@ describe("a sweep of the orders of Effect programs", () => {
     assert.equal(v.switches, 1)
   })
 
+  const reads: Readonly<Record<string, (n: () => number) => unknown>> = {
+    "answers an effect": (n) => Effect.sync(n),
+    "answers an effect already over": (n) => Effect.succeed(n()),
+    "answers a value": (n) => n(),
+    throws: (n) => {
+      throw new Error(String(n()))
+    },
+  }
+  for (const [name, read] of Object.entries(reads))
+    it(`keeps a method that ${name} in one step with the Effect call after it`, async () => {
+      await explored(
+        ({ through, budgeted }) => {
+          let n = 0
+          const s = through("s", { wait: waits, read: () => read(() => n), write: (to: number) => Effect.sync(() => void (n = to)) })
+          const reading = Effect.suspend(() => {
+            try {
+              const was = s.read()
+              return Effect.isEffect(was) ? (was as Effect.Effect<unknown>) : Effect.succeed(was)
+            } catch (thrown) {
+              return Effect.succeed((thrown as Error).message)
+            }
+          })
+          // Once it goes on from its yield, nothing else can run between the read and the write.
+          const add = Effect.gen(function* () {
+            yield* s.wait
+            yield* Effect.yieldNow
+            yield* s.write(1 + Number(yield* reading))
+          })
+          const run = () => Effect.runPromise(budgeted(add))
+          return { actors: { a: run, b: run }, invariant: () => (n === 2 ? null : "an addition was lost") }
+        },
+        { budgets: [2048] },
+      )
+    })
+
+  it("sees the automatic yield wherever it falls between two calls", async () => {
+    // A little more work between the two calls each time, so that the first yield falls on each operation in turn, the adapter's own
+    // among them. `gaveWay` is the truth: whether any other code of the process could run between the check and the write.
+    const verdicts = new Set<string>()
+    for (let n = 0; n < 40; n++) {
+      let gaveWay = false
+      const setup: EffectSetup = ({ through, budgeted }) => {
+        let asking = 1
+        let done = false
+        let ended = false
+        const door = through("door", {
+          asking: Effect.sync(() => {
+            queueMicrotask(() => (ended = true))
+            return asking
+          }),
+          settle: Effect.sync(() => {
+            gaveWay ||= ended
+            done = true
+          }),
+          again: Effect.sync(() => void (done || asking++)),
+        })
+        const work = Array.from({ length: n }).reduce<Effect.Effect<void>>((all) => Effect.andThen(all, Effect.void), Effect.void)
+        const answer = Effect.flatMap(door.asking, (at) => (at === 1 ? Effect.andThen(work, door.settle) : Effect.void))
+        return {
+          actors: { answer: () => Effect.runPromise(budgeted(answer)), pass: () => Effect.runPromise(budgeted(door.again)) },
+          invariant: () => (done && asking === 2 ? "asking 2 was never answered" : null),
+        }
+      }
+      const verdict = await quietly(() => exploreEffects(setup, { budgets: [64] })).then(
+        () => "explored",
+        (e: unknown) => {
+          if (!(e instanceof NotSwept)) throw e
+          return e.verdict.status
+        },
+      )
+      assert.equal(verdict === "broken", gaveWay, `${n} operations of work: ${verdict}`)
+      verdicts.add(verdict)
+    }
+    assert.ok(verdicts.has("broken") && verdicts.size > 1)
+  })
+
   it("passes where an actor could step in at one budget at least, and says at which it could not", async () => {
     const world = both((s) => Effect.andThen(Effect.andThen(s.get, busy(10)), s.add))
     const { answer, printed } = await quietly(() => exploreEffects(world, { budgets: [256, 4] }))
@@ -367,8 +443,8 @@ describe("a sweep of the orders of Effect programs", () => {
         })
         const run = () =>
           Effect.runPromise(
-            budgeted(Effect.updateService(program, Ledger, (l) => through("ledger", l))).pipe(
-              Effect.provide(Layer.succeed(Ledger, store())),
+            budgeted(
+              Effect.updateService(program, Ledger, (l) => through("ledger", l)).pipe(Effect.provide(Layer.succeed(Ledger, store()))),
             ),
           )
         return {

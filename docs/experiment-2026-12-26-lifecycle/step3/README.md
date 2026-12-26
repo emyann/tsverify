@@ -14,13 +14,13 @@ Nemia was changed, on any commit. All six lock effect 4.1.5.
 
 | Run | Verdict | Orders | Steps | Sweep | Wall | Peak memory |
 | --- | --- | --- | --- | --- | --- | --- |
-| teardown, buggy | broken at 256, one switch | 6 | 52 | 2.7 s | 23.2 s \* | 642 MB \* |
-| teardown, fixed | **broken at 256, one switch** | 11 | 106 | 4.0 s | 37.9 s \* | 795 MB \* |
-| duty, buggy | broken at 256, one switch | 4 | 23 | 1.8 s | 11.1 s | 480 MB |
-| duty, fixed | explored | 6, 9, 11, 13 | 407 | 8.5 s | 17.0 s | 575 MB |
-| gate, buggy | broken at 256, no forced switch | 1 | 24 | 1.7 s | 10.1 s | 468 MB |
-| gate, fixed | **broken at 256, one switch** | 47 | 1008 | 29.3 s | 37.5 s | 502 MB |
-| gate, fixed, `switches: 0` | explored | 6 at each | 1020 | 16.0 s | 19.3 s | 497 MB |
+| teardown, buggy | broken at 256, one switch | 6 | 52 | 2.7 s | 24.0 s \* | 646 MB \* |
+| teardown, fixed | **broken at 256, one switch** | 11 | 106 | 4.2 s | 34.9 s \* | 801 MB \* |
+| duty, buggy | broken at 256, one switch | 4 | 23 | 2.1 s | 11.0 s | 484 MB |
+| duty, fixed | explored | 6, 9, 11, 13 | 407 | 8.9 s | 17.4 s | 575 MB |
+| gate, buggy | broken at 256, no forced switch | 1 | 24 | 1.7 s | 9.9 s | 488 MB |
+| gate, fixed | **broken at 256, one switch** | 47 | 1008 | 30.0 s | 33.3 s | 510 MB |
+| gate, fixed, `switches: 0` | explored | 6 at each | 1020 | 16.1 s | 24.6 s | 493 MB |
 
 \* The whole process, which ran the sweeps of the next table too. Wall time and peak memory are `/usr/bin/time` of the Vitest run, one
 run at a time, `patience` at 2000 ms since these worlds run git. No actor was taken to wait in any run, and no call was made by no actor.
@@ -33,7 +33,7 @@ forced switch.
 | Run | 2048 | 1024 | 512 | 256 | 64 | 16 | 4 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | teardown, buggy | broken, 5 | | | broken, 6 | broken, 10 | broken, 15 | broken, 16 |
-| teardown, fixed | clean, 6 | clean, 6 | clean, 7 | broken, 11 | broken, 14 | broken, 21 | broken, 26 |
+| teardown, fixed | clean, 6 | clean, 6 | clean, 7 | broken, 11 | broken, 14 | broken, 22 | broken, 26 |
 | duty, buggy | clean, 4 | | | broken, 4 | broken, 5 | broken, 6 | broken, 8 |
 
 So the duty bug needs the automatic yield moved, and the teardown bug does not. The defaults stay as they were proposed: each of the
@@ -57,16 +57,16 @@ sweep finds the lost retry the pilot reported on Nemia's main (`../pilot/result-
   12. retry goes on from door.asks.write
 ```
 
-At 16 and 4 the order it reports is another one. The sweep reads its mark, the retry runs whole and takes the mark back, and the sweep
-then marks the run again:
+At 64, 16 and 4 the order it reports is another one. The sweep reads its mark, the retry runs whole and takes the mark
+back, and the sweep then marks the run again. At 16:
 
 ```text
-  19. sweep goes on from a yield after door.runs.keepBeside, calls door.runs.pruned  (retry could go)
-  20. retry starts  (forced; sweep could go)
+  20. sweep goes on from a yield after door.runs.keepBeside, calls door.runs.pruned  (retry could go)
+  21. retry starts  (forced; sweep could go)
   ...
-  25. retry goes on from a yield after door.asks.read, calls door.asks.write  (sweep could go)
-  26. retry goes on from door.asks.write  (sweep could go)
-  27. sweep goes on from door.runs.pruned, calls door.runs.prune
+  26. retry goes on from a yield after door.asks.read, calls door.asks.write  (sweep could go)
+  27. retry goes on from door.asks.write  (sweep could go)
+  28. sweep goes on from door.runs.pruned, calls door.runs.prune
 ```
 
 **This second order was read in the trace and not checked against Nemia's code**: whether production can reach it is not known.
