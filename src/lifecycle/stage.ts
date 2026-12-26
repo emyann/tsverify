@@ -60,7 +60,8 @@ export interface Played {
   readonly ended: ReadonlyMap<string, Ended>
   /** Of each actor not over, the calls that have not answered. */
   readonly unanswered: ReadonlyMap<string, ReadonlyArray<string>>
-  readonly waited: ReadonlySet<string>
+  /** The actors taken to wait, and on which calls: null for something no wrapped call shows. */
+  readonly waited: ReadonlyMap<string, ReadonlySet<string | null>>
   readonly outside: number
   /** Whether, at some point, an actor held an answer while another could go. */
   readonly between: boolean
@@ -95,6 +96,11 @@ const isWithin = (call: Call | undefined, outer: Call): boolean =>
 /** Whether nothing more is to come of an actor before it is let go. A call waits on the calls made inside it, so one held there explains it. */
 const atRest = (a: Actor) =>
   (a.held.length > 0 || a.ended !== undefined) && [...a.flying].every((c) => a.held.some((h) => isWithin(h.call, c)))
+/** What an actor not at rest waits on: of its calls under way, those no other explains. */
+const waitsOn = (a: Actor): ReadonlyArray<string | null> => {
+  const inner = [...a.flying].filter((c) => ![...a.flying, ...a.held.map((h) => h.call)].some((x) => isWithin(x, c)))
+  return inner.length > 0 ? inner.map((c) => c.label) : [null]
+}
 const isOver = (a: Actor) => a.ended !== undefined && a.held.length === 0 && a.flying.size === 0
 
 export const openStage = (): OrderStage => {
@@ -138,6 +144,8 @@ export const openStage = (): OrderStage => {
     }
     promised.add(label)
     a.flying.add(made)
+    // A call under way is something shown. One that answered at once is not: an actor that polls with it would never be taken to wait.
+    moved()
     // Never let go once the order is done with: an order given up leaves its actors where they are.
     const hold = () =>
       new Promise<void>((go) => {
@@ -207,7 +215,7 @@ export const openStage = (): OrderStage => {
     }
 
     const trace: Array<Step> = []
-    const waited = new Set<string>()
+    const waited = new Map<string, Set<string | null>>()
     let between = false
     let last: string | undefined
     const played = (end: Played["end"]): Played => {
@@ -236,8 +244,9 @@ export const openStage = (): OrderStage => {
       if (now() >= until) return played("late")
       const able = all.filter((a) => a.held.length > 0)
       if (able.length === 0) return played("stuck")
-      const waiting = all.filter((a) => !atRest(a)).map((a) => a.name)
-      for (const name of waiting) waited.add(name)
+      const restless = all.filter((a) => !atRest(a))
+      for (const a of restless) waited.set(a.name, new Set([...(waited.get(a.name) ?? []), ...waitsOn(a)]))
+      const waiting = restless.map((a) => a.name)
       if (able.length > 1 && able.some((a) => a.held.some((h) => h.call !== undefined))) between = true
 
       const before = able.find((a) => a.name === last)

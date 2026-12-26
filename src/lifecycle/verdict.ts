@@ -11,7 +11,10 @@ export interface Ended {
 }
 
 export interface Stage {
-  /** `service` as the actors are to be handed it: each call of its functions is seen, and each promise one answers is a place to step in. */
+  /**
+   * `service` as the actors are to be handed it: each call they make of its functions is seen, and each promise one answers is a place
+   * to step in. What a function does inside, the service's calls to itself among it, is one step. A class or an array is refused.
+   */
   readonly through: <S extends object>(name: string, service: S) => S
 }
 
@@ -70,8 +73,8 @@ export interface Tried {
   readonly orders: ReadonlyArray<number>
   readonly steps: number
   readonly ms: number
-  /** Orders in which an actor was taken to wait, by its name. */
-  readonly waited: Readonly<Record<string, number>>
+  /** Orders in which an actor was taken to wait, by its name, and the calls it waited on: null for something no wrapped call shows. */
+  readonly waited: Readonly<Record<string, { readonly orders: number; readonly on: ReadonlyArray<string | null> }>>
   /** Orders in which an actor ended in an error, by its name, and the first such error. */
   readonly failed: Readonly<Record<string, { readonly orders: number; readonly first: unknown }>>
   /** Calls of what `through` wraps that no actor made while an order ran: seen, and no step. */
@@ -149,7 +152,7 @@ const triedText = (t: Tried): Array<string> => {
     `  limits: ${forcedSwitches(switches)}, ${count(orders, "order")}, ${ms} ms, ${MOST_STEPS} steps an order, patience ${patience} ms`,
     ...(waited.length > 0
       ? [
-          `  taken to wait: ${waited.map(([actor, n]) => `${actor} in ${count(n, "order")}`).join(", ")}`,
+          `  taken to wait: ${waited.map(([actor, w]) => `${actor} in ${count(w.orders, "order")}, on ${w.on.map((c) => c ?? "something `through` does not wrap").join(", ")}`).join("; ")}`,
           `    Nothing was seen of them for ${patience} ms. A slow call looks the same as a wait, and then orders around it`,
           "    go untried: `patience` has to be longer than the slowest call.",
         ]

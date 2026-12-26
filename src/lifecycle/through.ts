@@ -46,5 +46,13 @@ export const throughOf = (stage: OrderStage): Stage["through"] => {
       },
     })
   }
-  return <S extends object>(name: string, service: S) => wrap(name, service) as S
+  return <S extends object>(name: string, service: S) => {
+    const wrapped = wrap(name, service)
+    // Handed on as it is, its calls would go unseen, and the search could still end `explored`.
+    if (wrapped === service)
+      throw new TypeError(
+        `\`through\` cannot wrap ${name}, which is ${typeof service === "function" ? "a class: wrap an object made of it, or one that holds its functions" : "no object with functions of its own: wrap each service it holds"}`,
+      )
+    return wrapped as S
+  }
 }

@@ -243,6 +243,7 @@ describe("a search of the orders of actors' steps", () => {
       ),
     )
     assert.deepEqual(Object.keys(acquired.answer.tried.waited).sort(), ["first", "second"])
+    assert.deepEqual(acquired.answer.tried.waited["first"]?.on, ["lock.acquire"])
     assert.match(acquired.printed, /taken to wait: .*first in \d+ orders?/)
     assert.match(acquired.printed, /taken to wait: .*second in \d+ orders?/)
 
@@ -256,18 +257,59 @@ describe("a search of the orders of actors' steps", () => {
     assert.deepEqual(held.answer.tried.waited, {})
   })
 
-  it("names an actor whose call was only slow, since the search still ends explored", async () => {
+  it("names an actor whose call was only slow, and that call, since the search still ends explored", async () => {
+    const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
     const { answer, printed } = await quietly(() =>
       exploreOrders(
         ({ through }) => {
-          const s = through("s", { quick: async () => {}, slow: () => new Promise<void>((done) => setTimeout(done, 100)) })
-          return { actors: { late: () => s.slow(), prompt: () => s.quick() }, invariant: () => null }
+          const s = through("s", { quick: async () => {}, slow: () => pause(100) })
+          const unseen = async () => {
+            await pause(100)
+            await s.quick()
+          }
+          return { actors: { late: () => s.slow(), unseen, prompt: () => s.quick() }, invariant: () => null }
         },
-        { patience: 10 },
+        { switches: 0, patience: 10 },
       ),
     )
-    assert.deepEqual(Object.keys(answer.tried.waited), ["late"])
-    assert.match(printed, /taken to wait: late in \d+ orders?/)
+    assert.deepEqual(answer.tried.waited["late"]?.on, ["s.slow"])
+    assert.deepEqual(answer.tried.waited["unseen"]?.on, [null])
+    assert.deepEqual(Object.keys(answer.tried.waited).sort(), ["late", "unseen"])
+    assert.match(printed, /late in \d+ orders?, on s\.slow/)
+  })
+
+  it("counts a call made as something shown, so two waits in a row are not taken for one", async () => {
+    const pause = () => new Promise<void>((done) => setTimeout(done, 150))
+    const { answer } = await quietly(() =>
+      exploreOrders(
+        ({ through }) => {
+          const s = through("s", { pause, quick: async () => {} })
+          const twice = async () => {
+            await pause()
+            await s.pause()
+          }
+          return { actors: { twice, other: () => s.quick() }, invariant: () => null }
+        },
+        { switches: 0, patience: 280 },
+      ),
+    )
+    assert.deepEqual(answer.tried.waited, {})
+  })
+
+  it("refuses by its name a service it would hand on unseen: a class or an array", async () => {
+    for (const service of [
+      class {
+        static async read() {}
+      },
+      [{ read: async () => {} }],
+    ]) {
+      const e = await fault(({ through }) => {
+        through("bank", service)
+        return { actors: {}, invariant: () => null }
+      })
+      assert.ok(e.cause instanceof TypeError)
+      assert.match(e.message, /bank/)
+    }
   })
 
   it("says who is stuck and on which call, where two locks are taken in opposite orders", async () => {

@@ -140,13 +140,19 @@ on, the search takes it to wait for that other, on a lock say, and lets the othe
 exactly the same. The search then goes on without that actor, the orders in which it would have gone next are never
 tried, **and the verdict can still be `explored`**.
 
-So every report names each actor that was taken to wait, and in how many orders, on its `taken to wait` line:
+So every report names each actor that was taken to wait, in how many orders, and every call it waited on, on its
+`taken to wait` line:
 
-- **You expected a wait there** (the actor waits on a lock another holds): the line is right, and nothing was missed.
-- **You did not**: a call took longer than `patience`. Set `patience` above your slowest call, or have the world answer
-  from memory, and run again until the line is gone.
+- **Each call named waits for another actor by design** (it takes a lock): the waits are what they seem, as long as taking
+  a free lock is itself faster than `patience`.
+- **Any other call is named**: it took longer than `patience`, and orders around it may be untried. Set `patience` above
+  your slowest call, or have the world answer from memory, and run again until the call is gone from the line.
+- **Something `through` does not wrap is named**: the search cannot say whether that was a lock or a slow `await`. Wrap
+  what the actor waits on, and run again.
 
-Each such wait costs one `patience`, so a world with locks runs faster with a small one, if all else in it is fast.
+A wait costs one `patience` for **each step** the others take while it lasts, in each order. Two actors that make five calls
+under one lock can so take about 8 seconds at the default 200 ms. A world with locks runs faster with a small `patience`, if
+all else in it is fast.
 
 ## What a step is
 
@@ -169,8 +175,14 @@ Nothing declares these places. The search sees them as the code runs:
 Only what goes through `through` is seen. An order that depends on anything else is not tried, and the report cannot say so:
 
 - an `await` on something not wrapped: a timer, a `fetch`, another module's function;
+- **what happens inside a wrapped call, which is one step.** The calls a service makes to its own methods are among it: with
+  `through("bank", new Bank())`, a `bank.withdraw()` that awaits `this.read()` then `this.write()` runs whole, and a race
+  between the two ends `explored`. So wrap what the code under test calls, never the code under test;
+- a class or an array inside a wrapped service: it is handed on as it is, and so are the static functions of the one and
+  the services in the other (`db.shards[0]`). Wrap each of those by a `through` of its own. Handed to `through` itself,
+  either is refused;
 - async iterators, streams and callbacks, and the methods of an object a wrapped function returned (wrap a function that
-  does the whole job, and hand the actors that);
+  does the whole job, and hand the actors that: the job is then one step);
 - calls between processes that are synchronous, `readFileSync` say: another process can step in there, and this search,
   in one process, cannot;
 - code that loses its async context, as some callback pools do: its calls belong to no actor. The report counts them
@@ -196,7 +208,7 @@ verdict it rejects with a `NotExplored`, so a test fails without reading anythin
 
 | Verdict | What it means | What to do |
 | --- | --- | --- |
-| `explored` | Every order within the limits ran, and none broke the invariant. No proof. | Read the `taken to wait` line, if there is one. |
+| `explored` | Every order the search saw within the limits ran, and none broke the invariant. [A slow call](#what-a-slow-call-hides) can hide others. No proof. | Read the `taken to wait` line, if there is one. |
 | `broken` | An order broke the invariant. | Follow the steps, and fix the code. |
 | `cut-short` | `orders`, `ms` or the 100,000 steps an order may take ran out first. It says how many orders, at the least, were left. | Raise the limit, or make the world smaller. At 100,000 steps, look for a loop that never ends, such as one that polls. |
 | `empty` | No actor could ever step in between another's steps, so nothing was checked. | It says why: one actor, nothing wrapped, or only calls that answer at once. |
@@ -217,7 +229,7 @@ await exploreOrders(setup, { switches: 1, orders: 10_000, ms: 60_000, patience: 
 | --- | --- |
 | `switches` | The forced switches an order may take. `Infinity` for every order the search can see. |
 | `orders` | The orders run. |
-| `ms` | The time of the whole search. Code that never leaves a synchronous loop cannot be stopped by it. |
+| `ms` | The time of the whole search. It is looked at between steps, so it cannot stop code in a synchronous loop, nor a setup, an invariant or a `close` that takes long or never ends. |
 | `patience` | How long an actor may show nothing before it is taken to wait ([above](#what-a-slow-call-hides)). |
 
 Every report prints them. Your runner has a limit of its own for a test, 5 seconds in Vitest and Jest: raise it for a long

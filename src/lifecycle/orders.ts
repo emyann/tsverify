@@ -59,7 +59,7 @@ const search = async (setup: Setup, given: Limits): Promise<Verdict> => {
   const until = began + limits.ms
   const levels: Array<Array<Branch>> = [[{ path: { choices: [], taken: [] }, at: -1, take: 0 }]]
   const orders: Array<number> = []
-  const waited = new Map<string, number>()
+  const waited = new Map<string, { orders: number; on: ReadonlyArray<string | null> }>()
   const failed = new Map<string, { orders: number; first: unknown }>()
   const promised = new Set<string>()
   const atOnce = new Set<string>()
@@ -83,7 +83,10 @@ const search = async (setup: Setup, given: Limits): Promise<Verdict> => {
     steps += p.trace.length
     outside += p.outside
     between ||= p.between
-    for (const name of p.waited) waited.set(name, (waited.get(name) ?? 0) + 1)
+    for (const [name, on] of p.waited) {
+      const before = waited.get(name)
+      waited.set(name, { orders: (before?.orders ?? 0) + 1, on: [...new Set([...(before?.on ?? []), ...on])] })
+    }
     for (const label of p.promised) promised.add(label)
     for (const label of p.atOnce) atOnce.add(label)
     for (const [name, { ok, error }] of p.ended) {
