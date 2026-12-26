@@ -1,0 +1,3 @@
+
+/** The helpers above, as they are. */
+export const W = { folders, plant, at, everything, ID, claudeFolderReady };

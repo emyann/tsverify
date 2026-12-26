@@ -70,6 +70,14 @@ Then on Nemia's main (`90bbe3cb0f`), with a step counted only where the code tru
 - **Not tested itself.** The checker has no tests, and its first search order missed sibling schedules until it was fixed.
 - **Not measured in production.** How often the lost retry happens there is unknown.
 
+## Step 2: three more bugs
+
+`step2/README.md` holds the second pass: three more order bugs that Nemia's reviews caught, each driven on its buggy and its fixed
+commit, with no line of Nemia changed. All three were found on the buggy commit. A harness of 76 lines that names no case served two
+of the worlds, which fell to about 60 lines each. The third, a take-up cut by a kill, needed a second explorer (`step2/crash.ts`),
+since synchronous `fs` code cannot be parked at a gate. On the second case's own fix the checker found an order the review had not: a
+retry at a gate written after the run had moved on, which is true on Nemia's main too.
+
 ## Next
 
 1. Three more lifecycle bugs that Nemia's reviews caught, each with a world of its own: how many the checker finds without being told
