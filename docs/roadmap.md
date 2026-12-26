@@ -45,16 +45,19 @@ In rough order:
 
 The orders of actors' steps are now searched on the real code, by an entry of their own, `@emyann/tsverify/lifecycle`
 ([Orders of actors' steps](lifecycle.md)): "one writer at a time", asked of every order its limits allow. It is
-experimental, and a clean search is no proof. What comes next for it:
+experimental, and a clean search is no proof. The same entry kills a program before each of its file writes and asks what
+its recovery makes of it ([Kills between two writes](kills.md)). What comes next for it:
 
 - A world written blind, by someone who does not know the bug, shown to find one: until then the entry stays experimental.
 - An adapter for Effect programs, whose service calls are where another actor steps in.
-- A search that kills: bugs planted in the code, and which of them a world's invariant catches.
+- The kill joined to the orders, so one actor dies while another goes on, and two kills in a row, the second in the
+  recovery.
+- Bugs planted in the code, and which of them a world's invariant catches.
 - A slow call told from a wait, which `patience` only guesses today.
 - The part of the skill that says when to write a world, and how.
 
-Beside tsverify, not in it: what must happen in the end ("eventually settled"), and a model of a whole system with its
-crashes, are a model checker's questions. An experiment with TLA+ or Quint on Nemia's daemon handover, and where the line
+Beside tsverify, not in it: what must happen in the end ("eventually settled"), and a model of a whole system, the
+crashes of its machines among it, are a model checker's questions. An experiment with TLA+ or Quint on Nemia's daemon handover, and where the line
 between the two falls, is in `docs/experiment-2026-11-02-tla-and-quint.md`. A model checker's trace could then be replayed
 against the real code, the world a run is given scripted from it in place of a generated one, so the model is kept from
 drifting from the code (`docs/design-2026-11-05-routing.md`, Phase 5).

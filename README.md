@@ -283,6 +283,8 @@ verdict, what to do about it, the notes, and `--json` for tools.
 - [Loops and proof code](docs/proofs.md): the invariants it guesses, and `invariant`, `assert` and lemmas.
 - [Orders of actors' steps](docs/lifecycle.md), experimental: a bug in no one call, found by running your real code in the
   orders its actors' steps can take.
+- [Kills between two writes](docs/kills.md), experimental: what a process that dies halfway leaves, found by killing your
+  real code before each file write it makes.
 - [What it reads, refuses and trusts](docs/reads.md): the TypeScript it reads, each refusal and its fix, `assume`.
 - [What the examples show](docs/measurements.md): every measurement, beside property testing.
 - [How it works](docs/how-it-works.md): the two sides of each check, and how code becomes Z3.
@@ -295,7 +297,7 @@ verdict, what to do about it, the notes, and `--json` for tools.
 | `@emyann/tsverify/effect` | `spec` and `computation` for an Effect program |
 | `@emyann/tsverify/packs/lodash` | what tsverify may assume of the lodash functions it covers |
 | `@emyann/tsverify/api` | the verifier as a library: `loadProject`, `verify`, `openZ3` |
-| `@emyann/tsverify/lifecycle` | experimental: `exploreOrders`, called from your own tests, runs your code in the orders its actors' steps can take |
+| `@emyann/tsverify/lifecycle` | experimental: `exploreOrders`, called from your own tests, runs your code in the orders its actors' steps can take; `exploreKills` kills it before each file write it makes |
 | `@emyann/tsverify/mutants` | bugs planted against your laws: the solver beside property testing |
 
 ## Status
