@@ -1,6 +1,7 @@
 # Experiment: a lifecycle checker that runs the real code
 
-**Date:** 26 December 2026. **Status:** a pilot that ran, kept here as it was; nothing is built into tsverify. It follows
+**Date:** 26 December 2026. **Status:** a pilot that ran, kept here as it was. The entry built after it is
+`@emyann/tsverify/lifecycle` ([Orders of actors' steps](../lifecycle.md)), which shares none of its code. It follows
 `../experiment-2026-11-02-tla-and-quint.md`, which asked where tsverify's job ends, and tries another answer to it: check the order of
 steps between actors on the code itself, with no model written beside it.
 

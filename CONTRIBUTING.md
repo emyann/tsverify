@@ -3,7 +3,7 @@
 ## Run it
 
 ```sh
-npm test            # 641 tests, the documentation's examples among them; ~21 min one file at a time (--test-concurrency=1)
+npm test            # 948 tests, the documentation's examples among them; ~21 min one file at a time (--test-concurrency=1)
 npm run verify      # every contract below here, a line each, the laws that need a look under it, then the totals
 npm run verify -- examples/account                                   # one folder, or one file
 npm run verify -- examples/account/withdraw.ts withdraw              # one contract, with all it knows
@@ -25,6 +25,8 @@ holds goes on its list (`.github/workflows/ci.yml`).
 files into a project of their own, in the page's order, runs each command the page shows, and compares what it prints. A
 page marks its blocks with comments the reader does not see: `<!-- file: src/charge.ts -->` before a block makes it that
 file, and `<!-- run -->` (or `<!-- run, exits 1 -->`) before a block of `$ npx tsverify ...` and its output runs it.
+`<!-- shows -->` (or `<!-- shows, exits 1 -->`) runs a block of `$ node <file>`, a test file of the page say, and looks for
+the block's other lines among what it prints, in a row, indentation set aside: a test runner prints lines of its own.
 
 Before you commit, run the typecheck, the lint and the tests. CI runs the same on every push and pull request
 (`.github/workflows/ci.yml`), the tests on the Node floor `engines.node` claims and on the latest 24. The maps test files

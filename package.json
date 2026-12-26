@@ -39,6 +39,11 @@
       "types": "./dist/src/api.d.ts",
       "default": "./dist/src/api.js"
     },
+    "./lifecycle": {
+      "tsverify-source": "./src/lifecycle/index.ts",
+      "types": "./dist/src/lifecycle/index.d.ts",
+      "default": "./dist/src/lifecycle/index.js"
+    },
     "./mutants": {
       "tsverify-source": "./src/mutants.ts",
       "types": "./dist/src/mutants.d.ts",
