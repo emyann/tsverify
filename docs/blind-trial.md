@@ -68,6 +68,10 @@ The protocol, fixed before any try, and the records are in
 the protocol, `results.json` holds every figure below, and `tries/` holds each try's world, what its agent wrote, and the
 output of both runs. A test compares this page's tables with the records, and the records with that output.
 
+Three slips in the records were corrected by the operator after the trial, when they were checked for this page: the number of
+forced switches in the reading of watch 1, the order of the budgets in the removal tries, and a departure left out. No outcome
+and no count changed.
+
 ## The bugs
 
 | Bug | Kind | Buggy commit | Fix | Fixed on | The sentence | Tries that found it |
@@ -175,6 +179,8 @@ The records give each departure with its reason. Those that bear on the figures:
 - **The re-runs** were made on another machine, on Node 24.20.0.
 - **A clean world printed no report** where the project's test runner hides a passing test's output. It was run once more on the
   fix to print it, and the figures on the fix are those of that run.
+- **The adaptation of proposal 1's world** went past names and imports, as told above. Its "clean" on the fix is that of the
+  adapted world.
 - **"Named first" may be "could not tell"**, which the protocol did not foresee.
 - **Every session read [Orders of Effect programs](lifecycle-effect.md)**, which tells three other bugs of the same project. None
   of the five is among them.
