@@ -1,0 +1,111 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the person approves it stays declined
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (1043 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-8ze6g is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-x2y6y is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-x2y6y -n acme, or the board.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (416 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-y0iqx is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-8xq62 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-8xq62 -n acme, or the board.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (462 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-m3293 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-vbv9r is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-vbv9r -n acme, or the board.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 135 steps (682 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-1c9ti is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 2 orders, at first Forbidden: implementer-i1mu1 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-i1mu1 -n acme, or the board.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 332 steps (972 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-m7dou is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 3 orders, at first Forbidden: implementer-uv9iy is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-uv9iy -n acme, or the board.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 899 steps (1562 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-uaqv9 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-tve59 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-tve59 -n acme, or the board.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2128 steps (2458 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-kwhax is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 5 orders, at first Forbidden: implementer-86diw is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-86diw -n acme, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (284 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-0cxui is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (311 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-cqzyj is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (438 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-gbvjl is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 137 steps (591 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-0lap6 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 334 steps (884 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-ulf0j is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 902 steps (1420 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-w2tow is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2134 steps (2508 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-m2z2o is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the person approves it
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (295 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-vvefh is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-3tav1 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-3tav1 -n acme, or the board.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (322 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-yh9ai is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-7wuei is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-7wuei -n acme, or the board.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (399 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-sp9td is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-qc7ni is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-qc7ni -n acme, or the board.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 135 steps (586 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-fux2o is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 2 orders, at first Forbidden: implementer-vpllr is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-vpllr -n acme, or the board.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 332 steps (917 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-65pr4 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 3 orders, at first Forbidden: implementer-a337d is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-a337d -n acme, or the board.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 899 steps (1434 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-mweqp is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-6e0tt is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-6e0tt -n acme, or the board.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2128 steps (2431 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-skhlo is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 5 orders, at first Forbidden: implementer-lihrn is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-lihrn -n acme, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the tick's pass applies it
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (389 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-29xdo is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (326 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-yidea is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (424 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-usd17 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 137 steps (582 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-hp9j9 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 334 steps (904 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-qgww1 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 902 steps (1513 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-5n37c is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2134 steps (4404 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-7d7kb is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/proposal-declined.test.ts (4 tests) 29440ms
+   ✓ a proposal declined while the person approves it stays declined 7653ms
+   ✓ a proposal declined while the tick's pass applies it stays declined 6487ms
+   ✓ none of the objects of a proposal is written once it is declined, while the person approves it 6439ms
+   ✓ none of the objects of a proposal is written once it is declined, while the tick's pass applies it 8595ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  17:18:58
+   Duration  33.18s (tests 89%, transform 9%, import 2%)
+
+
+exit code: 0
+wall ms: 33636

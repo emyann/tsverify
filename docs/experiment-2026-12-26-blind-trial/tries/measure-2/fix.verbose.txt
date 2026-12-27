@@ -1,0 +1,47 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+stdout | test/measure-tasks.world.test.ts > the count of the tasks answers while the daemon writes beside it, wherever its fiber gives way
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 9 steps (300 ms)
+    taken to wait: measure in 1 order, on something `through` does not wrap
+      Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+      go untried: `patience` has to be longer than the slowest call.
+  at 64 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 49 steps (1990 ms)
+    taken to wait: measure in 5 orders, on something `through` does not wrap
+      Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+      go untried: `patience` has to be longer than the slowest call.
+  at 16 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 100 steps (4463 ms)
+    taken to wait: measure in 8 orders, on something `through` does not wrap
+      Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+      go untried: `patience` has to be longer than the slowest call.
+  at 4 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 196 steps (9592 ms)
+    taken to wait: measure in 12 orders, on something `through` does not wrap
+      Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+      go untried: `patience` has to be longer than the slowest call.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/measure-tasks.world.test.ts > the count of the tasks answers while the daemon marks many settled tasks, at Effect's own 2,048 operations
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 5 orders, 2 with no forced switch, 3 with 1 forced switch; 28 steps (2705 ms)
+    taken to wait: measure in 3 orders, on something `through` does not wrap
+      Nothing was seen of them for 200 ms. A slow call looks the same as a wait, and then orders around it
+      go untried: `patience` has to be longer than the slowest call.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/measure-tasks.world.test.ts (2 tests) 19108ms
+   ✓ the count of the tasks answers while the daemon writes beside it, wherever its fiber gives way 16368ms
+   ✓ the count of the tasks answers while the daemon marks many settled tasks, at Effect's own 2,048 operations 2716ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:36:45
+   Duration  23.05s (tests 83%, transform 13%, import 3%, setup 1%)
+
+
+exit code: 0
+wall ms: 23406

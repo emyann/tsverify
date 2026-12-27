@@ -1,0 +1,57 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+ ❯ test/proposal-declined.test.ts (2 tests | 2 failed) 773ms
+   ❯ a proposal the person declined stays declined, and none of its objects is written once it is (2)
+     × while the pass applies it 71ms
+     × while an approval applies it 64ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/proposal-declined.test.ts > a proposal the person declined stays declined, and none of its objects is written once it is > while the pass applies it
+NotSwept: broken, with 1 forced switch: declined, and then written: Role first, Role second
+  1. applier starts, calls proposals.proposals.read  (person could go)
+  2. person starts, calls proposals.proposals.read, proposals.proposals.write  (forced; applier could go)
+  3. person goes on from proposals.proposals.write  (applier could go)
+  4. applier goes on from a yield after proposals.proposals.read, calls roles.roles.read
+  5. applier goes on from a yield after roles.roles.read, calls roles.roles.read, roles.roles.write
+  6. applier goes on from roles.roles.write, calls roles.roles.write
+  7. applier goes on from roles.roles.write, calls proposals.proposals.write
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 16 steps (68 ms)
+  limits: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: person in 1 order, at first Conflict: implementer-7h8p2 is applied: only a proposal waiting or approved is declined.
+  ended in an error: applier in 1 order, at first Conflict: the proposal implementer-yi2pf of declined changed since it was read (it is at 28, not 27): read it again and write from what you read.
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/proposal-declined.test.ts > a proposal the person declined stays declined, and none of its objects is written once it is > while an approval applies it
+NotSwept: broken, with 1 forced switch: declined, and then written: Role first, Role second
+  1. applier starts, calls proposals.proposals.read, proposals.proposals.write  (person could go)
+  2. applier goes on from proposals.proposals.write, calls proposals.proposals.read  (person could go)
+  3. person starts, calls proposals.proposals.read, proposals.proposals.write  (forced; applier could go)
+  4. person goes on from proposals.proposals.write  (applier could go)
+  5. applier goes on from a yield after proposals.proposals.read, calls roles.roles.read
+  6. applier goes on from a yield after roles.roles.read, calls roles.roles.read
+  7. applier goes on from a yield after roles.roles.read, calls roles.roles.write
+  8. applier goes on from roles.roles.write, calls roles.roles.write
+  9. applier goes on from roles.roles.write, calls proposals.proposals.write
+  budgets: broken at 256; not tried: 64, 16, 4 (operations before a fiber gives way)
+  tried: 4 orders, 2 with no forced switch, 2 with 1 forced switch; 24 steps (64 ms)
+  limits: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: person in 1 order, at first Conflict: implementer-ss4kr is applied: only a proposal waiting or approved is declined.
+  ended in an error: applier in 2 orders, at first Forbidden: implementer-vnhsz is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-vnhsz -n declined, or the board.
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  17:35:02
+   Duration  4.41s (transform 64%, tests 18%, import 14%, setup 4%)
+
+
+exit code: 1
+wall ms: 4758

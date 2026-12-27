@@ -1,0 +1,14 @@
+
+ RUN  v5.1.2 <copy>/packages/agent-orchestrator
+
+ ✓ src/run-status/run-status-removed.test.ts (1 test) 708ms
+   ✓ a run removed while a pass writes the statuses gets nothing back, and every other run has its status 687ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:14:38
+   Duration  5.02s (transform 68%, import 15%, tests 14%, setup 3%)
+
+
+exit code: 0
+wall ms: 5402

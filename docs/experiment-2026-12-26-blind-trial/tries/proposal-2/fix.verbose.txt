@@ -1,0 +1,48 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal the person declined stays declined, and none of its objects is written once it is > while the pass applies it
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 46 steps (169 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-q24tx is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 64 operations: 13 orders, 2 with no forced switch, 11 with 1 forced switch; 136 steps (229 ms)
+    ended in an error: person in 7 orders, at first Conflict: the proposal implementer-kvl3w is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 16 operations: 18 orders, 2 with no forced switch, 16 with 1 forced switch; 267 steps (282 ms)
+    ended in an error: person in 9 orders, at first Conflict: the proposal implementer-m75bc is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  at 4 operations: 20 orders, 2 with no forced switch, 18 with 1 forced switch; 340 steps (319 ms)
+    ended in an error: person in 11 orders, at first Conflict: the proposal implementer-nf3yw is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+  limits at each budget: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > a proposal the person declined stays declined, and none of its objects is written once it is > while an approval applies it
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 256 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 67 steps (109 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-arx9q is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 2 orders, at first Forbidden: implementer-8qd8t is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-8qd8t -n declined, or the board.
+  at 64 operations: 16 orders, 2 with no forced switch, 14 with 1 forced switch; 197 steps (193 ms)
+    ended in an error: person in 7 orders, at first Conflict: the proposal implementer-6rsm5 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-6352o is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-6352o -n declined, or the board.
+  at 16 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 340 steps (236 ms)
+    ended in an error: person in 9 orders, at first Conflict: the proposal implementer-2xy0l is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-mmdp0 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-mmdp0 -n declined, or the board.
+  at 4 operations: 24 orders, 2 with no forced switch, 22 with 1 forced switch; 452 steps (289 ms)
+    ended in an error: person in 11 orders, at first Conflict: the proposal implementer-vxoh9 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 5 orders, at first Forbidden: implementer-5rf8v is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-5rf8v -n declined, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 25000 ms, 100000 steps an order, patience 200 ms
+
+ ✓ test/proposal-declined.test.ts (2 tests) 2508ms
+   ✓ a proposal the person declined stays declined, and none of its objects is written once it is (2)
+     ✓ while the pass applies it 1003ms
+     ✓ while an approval applies it 827ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:38:17
+   Duration  6.16s (transform 46%, tests 41%, import 10%, setup 2%)
+
+
+exit code: 0
+wall ms: 6514

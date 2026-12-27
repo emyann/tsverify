@@ -1,0 +1,15 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+ ✓ test/proposal-declined.test.ts (2 tests) 4307ms
+   ✓ a proposal declined while a tick applies it stays declined, and none of its objects is written once it is 2274ms
+   ✓ a proposal declined while its approval applies it stays declined, and none of its objects is written once it is 2020ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:05:17
+   Duration  8.02s (tests 54%, transform 36%, import 8%, setup 2%)
+
+
+exit code: 0
+wall ms: 8390

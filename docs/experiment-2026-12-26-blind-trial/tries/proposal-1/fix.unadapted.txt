@@ -1,0 +1,130 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the person approves it stays declined
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (1103 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-711t5 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-hzjn9 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-hzjn9 -n acme, or the board.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (416 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-bn9uu is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-1f3ez is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-1f3ez -n acme, or the board.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (525 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-2vr07 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-1v8f5 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-1v8f5 -n acme, or the board.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 135 steps (686 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-jc9ye is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 2 orders, at first Forbidden: implementer-uojt5 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-uojt5 -n acme, or the board.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 332 steps (1062 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-b1gt7 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 3 orders, at first Forbidden: implementer-zmd1f is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-zmd1f -n acme, or the board.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 899 steps (1599 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-ic3e9 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-mm2om is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-mm2om -n acme, or the board.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2128 steps (2586 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-6202j is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 5 orders, at first Forbidden: implementer-g25zs is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-g25zs -n acme, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the person approves it
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 38 steps (277 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-uey0h is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-3fx9w is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-3fx9w -n acme, or the board.
+  at 1024 operations: 8 orders, 2 with no forced switch, 6 with 1 forced switch; 49 steps (325 ms)
+    ended in an error: person in 4 orders, at first Conflict: the proposal implementer-5zc0p is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-hn0un is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-hn0un -n acme, or the board.
+  at 512 operations: 10 orders, 2 with no forced switch, 8 with 1 forced switch; 77 steps (478 ms)
+    ended in an error: person in 6 orders, at first Conflict: the proposal implementer-mmb45 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 1 order, at first Forbidden: implementer-qnefo is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-qnefo -n acme, or the board.
+  at 256 operations: 14 orders, 2 with no forced switch, 12 with 1 forced switch; 135 steps (579 ms)
+    ended in an error: person in 8 orders, at first Conflict: the proposal implementer-lyioa is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 2 orders, at first Forbidden: implementer-p4wg9 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-p4wg9 -n acme, or the board.
+  at 64 operations: 21 orders, 2 with no forced switch, 19 with 1 forced switch; 332 steps (994 ms)
+    ended in an error: person in 13 orders, at first Conflict: the proposal implementer-a2hhq is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 3 orders, at first Forbidden: implementer-9ved7 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-9ved7 -n acme, or the board.
+  at 16 operations: 34 orders, 2 with no forced switch, 32 with 1 forced switch; 899 steps (1565 ms)
+    ended in an error: person in 22 orders, at first Conflict: the proposal implementer-3hmv8 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 4 orders, at first Forbidden: implementer-ksngv is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-ksngv -n acme, or the board.
+  at 4 operations: 52 orders, 2 with no forced switch, 50 with 1 forced switch; 2128 steps (2482 ms)
+    ended in an error: person in 35 orders, at first Conflict: the proposal implementer-jx7r5 is applied, and decline does nothing to it: only a proposal that waits or stands approved is declined; one that is applying is undone once it applies: nemia propose --undo <name> -n <factory>.
+    ended in an error: applier in 5 orders, at first Forbidden: implementer-boozu is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-boozu -n acme, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+ ❯ test/proposal-declined.test.ts (4 tests | 2 failed) 15019ms
+   ✓ a proposal declined while the person approves it stays declined 8038ms
+   × a proposal declined while the tick's pass applies it stays declined 45ms
+   ✓ none of the objects of a proposal is written once it is declined, while the person approves it 6754ms
+   × none of the objects of a proposal is written once it is declined, while the tick's pass applies it 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+Error: the setup threw, in order 1: door.proposals.write is not a function
+ ❯ asked ../../node_modules/@emyann/tsverify/dist/src/lifecycle/part.js:15:15
+ ❯ run ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:65:23
+ ❯ search ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:147:40
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:145:25
+ ❯ test/proposal-declined.test.ts:167:3
+    165|
+    166| test("a proposal declined while the tick's pass applies it stays decli…
+    167|   await exploreEffects((stage) => world(stage, 'run-end', passing, mov…
+       |   ^
+    168| });
+    169|
+
+Caused by: TypeError: door.proposals.write is not a function
+ ❯ test/proposal-declined.test.ts:125:24
+ ❯ ContImpl.andThenCont [as ~effect/Effect/successCont] ../../node_modules/effect/dist/internal/effect.js:1117:10
+ ❯ ~effect/Effect/evaluate ../../node_modules/effect/dist/internal/core.js:343:30
+ ❯ FiberImpl.runLoop ../../node_modules/effect/dist/internal/effect.js:495:99
+ ❯ FiberImpl.evaluate ../../node_modules/effect/dist/internal/effect.js:426:23
+ ❯ ../../node_modules/effect/dist/internal/effect.js:2551:9
+ ❯ ../../node_modules/effect/dist/internal/effect.js:2603:19
+ ❯ Module.<anonymous> ../../node_modules/effect/dist/internal/effect.js:2614:31
+ ❯ run test/proposal-declined.test.ts:105:67
+ ❯ world test/proposal-declined.test.ts:123:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the tick's pass applies it
+Error: the setup threw, in order 1: door.proposals.write is not a function
+ ❯ asked ../../node_modules/@emyann/tsverify/dist/src/lifecycle/part.js:15:15
+ ❯ run ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:65:23
+ ❯ search ../../node_modules/@emyann/tsverify/dist/src/lifecycle/orders.js:147:40
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:145:25
+ ❯ test/proposal-declined.test.ts:175:3
+    173|
+    174| test("none of the objects of a proposal is written once it is declined…
+    175|   await exploreEffects((stage) => world(stage, 'run-end', passing, wri…
+       |   ^
+    176| });
+    177|
+
+Caused by: TypeError: door.proposals.write is not a function
+ ❯ test/proposal-declined.test.ts:125:24
+ ❯ ContImpl.andThenCont [as ~effect/Effect/successCont] ../../node_modules/effect/dist/internal/effect.js:1117:10
+ ❯ ~effect/Effect/evaluate ../../node_modules/effect/dist/internal/core.js:343:30
+ ❯ FiberImpl.runLoop ../../node_modules/effect/dist/internal/effect.js:495:99
+ ❯ FiberImpl.evaluate ../../node_modules/effect/dist/internal/effect.js:426:23
+ ❯ ../../node_modules/effect/dist/internal/effect.js:2551:9
+ ❯ ../../node_modules/effect/dist/internal/effect.js:2603:19
+ ❯ Module.<anonymous> ../../node_modules/effect/dist/internal/effect.js:2614:31
+ ❯ run test/proposal-declined.test.ts:105:67
+ ❯ world test/proposal-declined.test.ts:123:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  17:16:41
+   Duration  18.80s (tests 80%, transform 16%, import 3%, setup 1%)
+
+
+exit code: 1
+wall ms: 19217

@@ -50,7 +50,9 @@ experimental, and a clean search is no proof. Effect programs have an entry of t
 program before each of its file writes and asks what its recovery makes of it ([Kills between two writes](kills.md)). What
 comes next for them:
 
-- A world written blind, by someone who does not know the bug, shown to find one: until then they stay experimental.
+- The word experimental: worlds of orders written blind were tried once, on a few bugs ([The blind trial](blind-trial.md)),
+  and the owner has yet to decide whether these entries lose it. No kill was tried, so a world of kills written blind is
+  still to be shown to find one.
 - The kill joined to the orders, so one actor dies while another goes on, and two kills in a row, the second in the
   recovery.
 - Bugs planted in the code, and which of them a world's invariant catches.

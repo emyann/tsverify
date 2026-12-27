@@ -1,7 +1,8 @@
 # Orders of Effect programs
 
-> **Experimental.** Worlds written blind, by someone who does not already know the bug, are not yet shown to find one. A
-> clean search is no proof. And the functions and types on this page may change in any release.
+> **Experimental.** Worlds written blind, by an agent that did not know the bug, were tried once, on a few bugs:
+> blind-trial.md gives the figures. A clean search is no proof. And the functions and types on this page may change in any
+> release.
 
 `exploreEffects`, from `@emyann/tsverify/lifecycle/effect`, runs your real Effect programs in the orders their actors' steps
 can take, and asks after each order whether an invariant still holds. It is [the search of orders](lifecycle.md) with what

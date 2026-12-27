@@ -1,0 +1,413 @@
+
+ RUN  v5.1.0 <copy>/packages/agent-orchestrator
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the person approves it stays declined
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 44 steps (1037 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-s8h9h is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 6 orders, at first Forbidden: implementer-n50yf is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-n50yf -n acme, or the board.
+  at 1024 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 44 steps (375 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-ee58n is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 6 orders, at first Forbidden: implementer-n3m4p is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-n3m4p -n acme, or the board.
+  at 512 operations: 9 orders, 2 with no forced switch, 7 with 1 forced switch; 74 steps (472 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-zzcps is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 8 orders, at first Forbidden: implementer-fb2s7 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-fb2s7 -n acme, or the board.
+  at 256 operations: 13 orders, 2 with no forced switch, 11 with 1 forced switch; 139 steps (603 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-sqnzh is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 11 orders, at first Forbidden: implementer-vxw96 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-vxw96 -n acme, or the board.
+  at 64 operations: 19 orders, 2 with no forced switch, 17 with 1 forced switch; 306 steps (866 ms)
+    ended in an error: person in 3 orders, at first Conflict: implementer-4qnuz is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 15 orders, at first Forbidden: implementer-m7dv5 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-m7dv5 -n acme, or the board.
+  at 16 operations: 32 orders, 2 with no forced switch, 30 with 1 forced switch; 878 steps (1500 ms)
+    ended in an error: person in 4 orders, at first Conflict: implementer-orvnm is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 26 orders, at first Forbidden: implementer-i90s1 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-i90s1 -n acme, or the board.
+  at 4 operations: 50 orders, 2 with no forced switch, 48 with 1 forced switch; 2212 steps (2554 ms)
+    ended in an error: person in 5 orders, at first Conflict: implementer-m0smn is applied: only a proposal waiting or approved is declined.
+    ended in an error: applier in 43 orders, at first Forbidden: implementer-12dch is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-12dch -n acme, or the board.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.253] WARN (#6987): the proposal implementer-marzj of acme was not acted on this pass: the proposal implementer-marzj of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.303] WARN (#7042): the proposal implementer-e9dma of acme was not acted on this pass: the proposal implementer-e9dma of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.350] WARN (#7097): the proposal implementer-f31z8 of acme was not acted on this pass: the proposal implementer-f31z8 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.392] WARN (#7152): the proposal implementer-xahxo of acme was not acted on this pass: the proposal implementer-xahxo of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.439] WARN (#7207): the proposal implementer-96mwl of acme was not acted on this pass: the proposal implementer-96mwl of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.567] WARN (#7371): the proposal implementer-dzqce of acme was not acted on this pass: the proposal implementer-dzqce of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.615] WARN (#7426): the proposal implementer-ua19j of acme was not acted on this pass: the proposal implementer-ua19j of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.661] WARN (#7481): the proposal implementer-2lev9 of acme was not acted on this pass: the proposal implementer-2lev9 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.707] WARN (#7536): the proposal implementer-fr1qy of acme was not acted on this pass: the proposal implementer-fr1qy of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.756] WARN (#7591): the proposal implementer-5kpsc of acme was not acted on this pass: the proposal implementer-5kpsc of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.890] WARN (#7755): the proposal implementer-vq1fg of acme was not acted on this pass: the proposal implementer-vq1fg of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.943] WARN (#7810): the proposal implementer-uz72l of acme was not acted on this pass: the proposal implementer-uz72l of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:17.988] WARN (#7865): the proposal implementer-2bnyq of acme was not acted on this pass: the proposal implementer-2bnyq of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.040] WARN (#7920): the proposal implementer-aqc8b of acme was not acted on this pass: the proposal implementer-aqc8b of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.085] WARN (#7975): the proposal implementer-jb2oz of acme was not acted on this pass: the proposal implementer-jb2oz of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.131] WARN (#8030): the proposal implementer-43aes of acme was not acted on this pass: the proposal implementer-43aes of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.178] WARN (#8085): the proposal implementer-0xds3 of acme was not acted on this pass: the proposal implementer-0xds3 of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.342] WARN (#8304): the proposal implementer-57ggq of acme was not acted on this pass: the proposal implementer-57ggq of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.388] WARN (#8359): the proposal implementer-uq3tq of acme was not acted on this pass: the proposal implementer-uq3tq of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.439] WARN (#8414): the proposal implementer-2ohv9 of acme was not acted on this pass: the proposal implementer-2ohv9 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.497] WARN (#8469): the proposal implementer-s0pbv of acme was not acted on this pass: the proposal implementer-s0pbv of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.552] WARN (#8524): the proposal implementer-ps4g0 of acme was not acted on this pass: the proposal implementer-ps4g0 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.603] WARN (#8579): the proposal implementer-uaxxg of acme was not acted on this pass: the proposal implementer-uaxxg of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.651] WARN (#8634): the proposal implementer-eod85 of acme was not acted on this pass: the proposal implementer-eod85 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.700] WARN (#8689): the proposal implementer-e1ti9 of acme was not acted on this pass: the proposal implementer-e1ti9 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.751] WARN (#8744): the proposal implementer-gvpt2 of acme was not acted on this pass: the proposal implementer-gvpt2 of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.952] WARN (#9071): the proposal implementer-p3pde of acme was not acted on this pass: the proposal implementer-p3pde of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:18.995] WARN (#9126): the proposal implementer-c6q9n of acme was not acted on this pass: the proposal implementer-c6q9n of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.042] WARN (#9181): the proposal implementer-zdywh of acme was not acted on this pass: the proposal implementer-zdywh of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.083] WARN (#9236): the proposal implementer-yn8m1 of acme was not acted on this pass: the proposal implementer-yn8m1 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.128] WARN (#9291): the proposal implementer-smbvl of acme was not acted on this pass: the proposal implementer-smbvl of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.175] WARN (#9346): the proposal implementer-pqhp0 of acme was not acted on this pass: the proposal implementer-pqhp0 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.217] WARN (#9401): the proposal implementer-s6ikk of acme was not acted on this pass: the proposal implementer-s6ikk of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.266] WARN (#9456): the proposal implementer-3424k of acme was not acted on this pass: the proposal implementer-3424k of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.320] WARN (#9511): the proposal implementer-s2njf of acme was not acted on this pass: the proposal implementer-s2njf of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.370] WARN (#9566): the proposal implementer-p0st3 of acme was not acted on this pass: the proposal implementer-p0st3 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.424] WARN (#9621): the proposal implementer-vpwlh of acme was not acted on this pass: the proposal implementer-vpwlh of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.477] WARN (#9676): the proposal implementer-jtlvs of acme was not acted on this pass: the proposal implementer-jtlvs of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.856] WARN (#10222): the proposal implementer-h27wg of acme was not acted on this pass: the proposal implementer-h27wg of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.906] WARN (#10277): the proposal implementer-tuxvb of acme was not acted on this pass: the proposal implementer-tuxvb of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.952] WARN (#10332): the proposal implementer-mwm5u of acme was not acted on this pass: the proposal implementer-mwm5u of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:19.999] WARN (#10387): the proposal implementer-7xa96 of acme was not acted on this pass: the proposal implementer-7xa96 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.044] WARN (#10442): the proposal implementer-3kxzc of acme was not acted on this pass: the proposal implementer-3kxzc of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.091] WARN (#10497): the proposal implementer-p0jlu of acme was not acted on this pass: the proposal implementer-p0jlu of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.144] WARN (#10552): the proposal implementer-49slb of acme was not acted on this pass: the proposal implementer-49slb of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.195] WARN (#10607): the proposal implementer-q96zy of acme was not acted on this pass: the proposal implementer-q96zy of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.244] WARN (#10662): the proposal implementer-07emd of acme was not acted on this pass: the proposal implementer-07emd of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.298] WARN (#10717): the proposal implementer-m4qvi of acme was not acted on this pass: the proposal implementer-m4qvi of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.344] WARN (#10772): the proposal implementer-b5yls of acme was not acted on this pass: the proposal implementer-b5yls of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.395] WARN (#10827): the proposal implementer-n5yin of acme was not acted on this pass: the proposal implementer-n5yin of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.444] WARN (#10882): the proposal implementer-ehuex of acme was not acted on this pass: the proposal implementer-ehuex of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.491] WARN (#10937): the proposal implementer-rkvy7 of acme was not acted on this pass: the proposal implementer-rkvy7 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.546] WARN (#10992): the proposal implementer-17os5 of acme was not acted on this pass: the proposal implementer-17os5 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.598] WARN (#11047): the proposal implementer-pct1j of acme was not acted on this pass: the proposal implementer-pct1j of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.643] WARN (#11102): the proposal implementer-c4zm8 of acme was not acted on this pass: the proposal implementer-c4zm8 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.695] WARN (#11157): the proposal implementer-1rp1h of acme was not acted on this pass: the proposal implementer-1rp1h of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.739] WARN (#11212): the proposal implementer-by9mf of acme was not acted on this pass: the proposal implementer-by9mf of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.788] WARN (#11267): the proposal implementer-ed2dn of acme was not acted on this pass: the proposal implementer-ed2dn of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.834] WARN (#11322): the proposal implementer-0of3p of acme was not acted on this pass: the proposal implementer-0of3p of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:20.879] WARN (#11377): the proposal implementer-svsrg of acme was not acted on this pass: the proposal implementer-svsrg of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.374] WARN (#12032): the proposal implementer-af4j4 of acme was not acted on this pass: the proposal implementer-af4j4 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.426] WARN (#12087): the proposal implementer-2mkpe of acme was not acted on this pass: the proposal implementer-2mkpe of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.479] WARN (#12142): the proposal implementer-ipntf of acme was not acted on this pass: the proposal implementer-ipntf of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.530] WARN (#12197): the proposal implementer-zpnjk of acme was not acted on this pass: the proposal implementer-zpnjk of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.586] WARN (#12252): the proposal implementer-4yust of acme was not acted on this pass: the proposal implementer-4yust of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.636] WARN (#12307): the proposal implementer-sd4fp of acme was not acted on this pass: the proposal implementer-sd4fp of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.697] WARN (#12362): the proposal implementer-jxmmd of acme was not acted on this pass: the proposal implementer-jxmmd of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.749] WARN (#12417): the proposal implementer-7bq8c of acme was not acted on this pass: the proposal implementer-7bq8c of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.801] WARN (#12472): the proposal implementer-dj47i of acme was not acted on this pass: the proposal implementer-dj47i of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.852] WARN (#12527): the proposal implementer-jb25g of acme was not acted on this pass: the proposal implementer-jb25g of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.905] WARN (#12582): the proposal implementer-vlj9t of acme was not acted on this pass: the proposal implementer-vlj9t of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:21.959] WARN (#12637): the proposal implementer-iexge of acme was not acted on this pass: the proposal implementer-iexge of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.014] WARN (#12692): the proposal implementer-rko7z of acme was not acted on this pass: the proposal implementer-rko7z of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.068] WARN (#12747): the proposal implementer-ezhbi of acme was not acted on this pass: the proposal implementer-ezhbi of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.125] WARN (#12802): the proposal implementer-d83f8 of acme was not acted on this pass: the proposal implementer-d83f8 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.178] WARN (#12857): the proposal implementer-e356o of acme was not acted on this pass: the proposal implementer-e356o of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.239] WARN (#12912): the proposal implementer-dpruv of acme was not acted on this pass: the proposal implementer-dpruv of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.303] WARN (#12967): the proposal implementer-52ce3 of acme was not acted on this pass: the proposal implementer-52ce3 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.365] WARN (#13022): the proposal implementer-6noxb of acme was not acted on this pass: the proposal implementer-6noxb of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.419] WARN (#13077): the proposal implementer-i22bz of acme was not acted on this pass: the proposal implementer-i22bz of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.478] WARN (#13132): the proposal implementer-cb014 of acme was not acted on this pass: the proposal implementer-cb014 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.529] WARN (#13187): the proposal implementer-ofhaj of acme was not acted on this pass: the proposal implementer-ofhaj of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.582] WARN (#13242): the proposal implementer-mg0e5 of acme was not acted on this pass: the proposal implementer-mg0e5 of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.633] WARN (#13297): the proposal implementer-kz95g of acme was not acted on this pass: the proposal implementer-kz95g of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.689] WARN (#13352): the proposal implementer-mgoxo of acme was not acted on this pass: the proposal implementer-mgoxo of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.740] WARN (#13407): the proposal implementer-jgni5 of acme was not acted on this pass: the proposal implementer-jgni5 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.793] WARN (#13462): the proposal implementer-ahm6o of acme was not acted on this pass: the proposal implementer-ahm6o of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.846] WARN (#13517): the proposal implementer-f676x of acme was not acted on this pass: the proposal implementer-f676x of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.901] WARN (#13572): the proposal implementer-xvjfm of acme was not acted on this pass: the proposal implementer-xvjfm of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:22.952] WARN (#13627): the proposal implementer-a1vli of acme was not acted on this pass: the proposal implementer-a1vli of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.011] WARN (#13682): the proposal implementer-k5pfv of acme was not acted on this pass: the proposal implementer-k5pfv of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.066] WARN (#13737): the proposal implementer-nnak0 of acme was not acted on this pass: the proposal implementer-nnak0 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.126] WARN (#13792): the proposal implementer-mmab3 of acme was not acted on this pass: the proposal implementer-mmab3 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.177] WARN (#13847): the proposal implementer-87m4q of acme was not acted on this pass: the proposal implementer-87m4q of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.231] WARN (#13902): the proposal implementer-5lgfg of acme was not acted on this pass: the proposal implementer-5lgfg of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.279] WARN (#13957): the proposal implementer-flad8 of acme was not acted on this pass: the proposal implementer-flad8 of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.331] WARN (#14012): the proposal implementer-vknik of acme was not acted on this pass: the proposal implementer-vknik of acme changed since it was read (it is at 14, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+[17:16:23.381] WARN (#14067): the proposal implementer-0qpvx of acme was not acted on this pass: the proposal implementer-0qpvx of acme changed since it was read (it is at 15, not 12): read it again and write from what you read.
+
+stdout | test/proposal-declined.test.ts > a proposal declined while the tick's pass applies it stays declined
+explored: no order tried breaks the invariant, which is no proof that none does
+  budgets: clean at 2048, 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+    In production a fiber may give way where none of these budgets makes it.
+  at 2048 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 44 steps (314 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-bctbi is applied: only a proposal waiting or approved is declined.
+  at 1024 operations: 7 orders, 2 with no forced switch, 5 with 1 forced switch; 44 steps (317 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-rkuy1 is applied: only a proposal waiting or approved is declined.
+  at 512 operations: 9 orders, 2 with no forced switch, 7 with 1 forced switch; 74 steps (422 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-lckry is applied: only a proposal waiting or approved is declined.
+  at 256 operations: 13 orders, 2 with no forced switch, 11 with 1 forced switch; 141 steps (600 ms)
+    ended in an error: person in 1 order, at first Conflict: implementer-qsoav is applied: only a proposal waiting or approved is declined.
+  at 64 operations: 19 orders, 2 with no forced switch, 17 with 1 forced switch; 308 steps (839 ms)
+    ended in an error: person in 3 orders, at first Conflict: implementer-upuj4 is applied: only a proposal waiting or approved is declined.
+  at 16 operations: 32 orders, 2 with no forced switch, 30 with 1 forced switch; 881 steps (1428 ms)
+    ended in an error: person in 4 orders, at first Conflict: implementer-qa0md is applied: only a proposal waiting or approved is declined.
+  at 4 operations: 50 orders, 2 with no forced switch, 48 with 1 forced switch; 2218 steps (2583 ms)
+    ended in an error: person in 5 orders, at first Conflict: implementer-lb79x is applied: only a proposal waiting or approved is declined.
+  limits at each budget: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+
+stdout | test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the tick's pass applies it
+[17:16:23.953] WARN (#14654): the proposal implementer-emxoh of acme was not acted on this pass: the proposal implementer-emxoh of acme changed since it was read (it is at 13, not 12): read it again and write from what you read.
+
+ ❯ test/proposal-declined.test.ts (4 tests | 2 failed) 14447ms
+   ✓ a proposal declined while the person approves it stays declined 7463ms
+   ✓ a proposal declined while the tick's pass applies it stays declined 6555ms
+   × none of the objects of a proposal is written once it is declined, while the person approves it 151ms
+   × none of the objects of a proposal is written once it is declined, while the tick's pass applies it 132ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the person approves it
+NotSwept: broken, with 1 forced switch: the proposal is declined, and after it was declined: designer written, implementer written; the files now hold the proposed words of: designer, implementer
+  1. applier starts, calls proposalDoor.proposals.read, proposalDoor.proposals.write, proposalDoor.proposals.read  (person could go)
+  2. person starts, calls proposalDoor.proposals.read, proposalDoor.proposals.write  (forced; applier could go)
+  3. applier goes on from a yield after proposalDoor.proposals.read, calls agentDoor.agents.there, agentDoor.agents.read
+  4. applier goes on from a yield after agentDoor.agents.read, calls agentDoor.agents.there, agentDoor.agents.read
+  5. applier goes on from a yield after agentDoor.agents.read, calls agentDoor.agents.there, agentDoor.agents.read, agentDoor.agents.write, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there
+  6. applier goes on from a yield after agentDoor.agents.there, calls agentDoor.agents.there, agentDoor.agents.read, agentDoor.agents.write, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there
+  7. applier goes on from a yield after agentDoor.agents.there, calls proposalDoor.proposals.write
+  budgets: broken at 2048; not tried: 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 16 steps (138 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: person in 1 order, at first Conflict: implementer-7q581 is applied: only a proposal waiting or approved is declined.
+  ended in an error: applier in 2 orders, at first Forbidden: implementer-1cro8 is not approved by this caller (not-waiting): the person approves it, nemia proposals approve implementer-1cro8 -n acme, or the board.
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/proposal-declined.test.ts:171:3
+    169|
+    170| test('none of the objects of a proposal is written once it is declined…
+    171|   await exploreEffects((stage) => world(stage, 'approval', approving, …
+       |   ^
+    172| });
+    173|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/proposal-declined.test.ts > none of the objects of a proposal is written once it is declined, while the tick's pass applies it
+NotSwept: broken, with 1 forced switch: the proposal is declined, and after it was declined: designer written, implementer written; the files now hold the proposed words of: designer, implementer
+  1. applier starts, calls proposalDoor.proposals.factories, proposalDoor.proposals.list, proposalDoor.proposals.read  (person could go)
+  2. person starts, calls proposalDoor.proposals.read, proposalDoor.proposals.write  (forced; applier could go)
+  3. applier goes on from a yield after proposalDoor.proposals.read, calls agentDoor.agents.there, agentDoor.agents.read
+  4. applier goes on from a yield after agentDoor.agents.read, calls agentDoor.agents.there, agentDoor.agents.read
+  5. applier goes on from a yield after agentDoor.agents.read, calls agentDoor.agents.there, agentDoor.agents.read, agentDoor.agents.write, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there
+  6. applier goes on from a yield after agentDoor.agents.there, calls agentDoor.agents.there, agentDoor.agents.read, agentDoor.agents.write, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there, agentDoor.agents.there
+  7. applier goes on from a yield after agentDoor.agents.there, calls proposalDoor.proposals.write
+  budgets: broken at 2048; not tried: 1024, 512, 256, 64, 16, 4 (operations before a fiber gives way)
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 16 steps (122 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 200 ms
+  ended in an error: person in 1 order, at first Conflict: implementer-x13wm is applied: only a proposal waiting or approved is declined.
+ ❯ exploreEffects ../../node_modules/@emyann/tsverify/dist/src/adapters/effect/lifecycle/index.js:147:19
+ ❯ test/proposal-declined.test.ts:175:3
+    173|
+    174| test("none of the objects of a proposal is written once it is declined…
+    175|   await exploreEffects((stage) => world(stage, 'run-end', passing, wri…
+       |   ^
+    176| });
+    177|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  17:16:05
+   Duration  18.38s (tests 79%, transform 17%, import 3%, setup 1%)
+
+
+exit code: 1
+wall ms: 18803

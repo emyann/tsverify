@@ -1,0 +1,18 @@
+
+ RUN  v5.1.0 <copy>/apps/api
+
+stdout | test/forget-cookie.test.ts > once Forget has cleared the person's cookie, no answer of the api sets it again, whatever read is under way
+explored: no order tried breaks the invariant, which is no proof that none does
+  tried: 3 orders, 2 with no forced switch, 1 with 1 forced switch; 8 steps (80 ms)
+  limits: 1 forced switch, 10000 orders, 60000 ms, 100000 steps an order, patience 5000 ms
+
+ ✓ test/forget-cookie.test.ts (1 test) 97ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  18:08:15
+   Duration  5.08s (transform 75%, setup 20%, import 3%, tests 2%)
+
+
+exit code: 0
+wall ms: 5556

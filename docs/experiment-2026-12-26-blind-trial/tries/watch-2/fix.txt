@@ -1,0 +1,15 @@
+
+ RUN  v5.1.2 <copy>/apps/api
+
+ ✓ test/watch-state.test.ts (2 tests) 10449ms
+   ✓ a watch of the runs waiting says ADDED for a run at work that comes to wait, and MODIFIED only for a run it sent 3702ms
+   ✓ a watch of the runs waiting says ADDED for a run filed beside it that comes to wait, and MODIFIED only for a run it sent 6727ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:34:30
+   Duration  15.41s (tests 68%, transform 26%, setup 6%)
+
+
+exit code: 0
+wall ms: 15764
